@@ -238,6 +238,7 @@ class PlayerActivity : BaseActivity() {
     internal var currentPlayerFavCount: Long? = null
     internal var playerInfoShelfUsesRecommendFallback: Boolean = false
 
+    internal var feedScrollMode: Boolean = false
     internal var pageListToken: String? = null
     internal var pageListSource: String? = null
     internal var pageListItems: List<PlayerPlaylistItem> = emptyList()
@@ -723,6 +724,7 @@ class PlayerActivity : BaseActivity() {
         val startPositionMsExtra =
             intent.getLongExtra(EXTRA_START_POSITION_MS, -1L)
                 .takeIf { intent.hasExtra(EXTRA_START_POSITION_MS) && it > 0L }
+        feedScrollMode = intent.getBooleanExtra(EXTRA_FEED_SCROLL_MODE, false)
         pageListToken = intent.getStringExtra(EXTRA_PLAYLIST_TOKEN)?.trim()?.takeIf { it.isNotBlank() }
         pageListIndex = intent.getIntExtra(EXTRA_PLAYLIST_INDEX, -1)
         val pageListIndexExtra = pageListIndex
@@ -1575,7 +1577,12 @@ class PlayerActivity : BaseActivity() {
                 if (
                     osdMode == OsdMode.Hidden
                 ) {
-                    showSettingsPanel(openedFromMenuKey = true)
+                    if (feedScrollMode) {
+                        setControlsVisible(true)
+                        restoreLastOsdFocusOr { focusFirstControl() }
+                    } else {
+                        showSettingsPanel(openedFromMenuKey = true)
+                    }
                     return true
                 }
                 setControlsVisible(true)
@@ -1643,6 +1650,12 @@ class PlayerActivity : BaseActivity() {
             KeyEvent.KEYCODE_DPAD_UP -> {
                 if (isSidePanelVisible()) return super.dispatchKeyEvent(event)
                 val wasHidden = osdMode == OsdMode.Hidden
+                if (wasHidden && feedScrollMode && !isBottomCardPanelVisible()) {
+                    if (event.repeatCount == 0) {
+                        playPrev(userInitiated = true)
+                    }
+                    return true
+                }
                 // TV-style shortcut: when OSD is hidden, UP directly opens the playlist (video list)
                 // instead of first bringing up the OSD.
                 if (wasHidden) {
@@ -1661,6 +1674,12 @@ class PlayerActivity : BaseActivity() {
 
             KeyEvent.KEYCODE_DPAD_DOWN -> {
                 if (isSidePanelVisible()) return super.dispatchKeyEvent(event)
+                if (osdMode == OsdMode.Hidden && feedScrollMode && !isBottomCardPanelVisible()) {
+                    if (event.repeatCount == 0) {
+                        playNext(userInitiated = true)
+                    }
+                    return true
+                }
                 if (binding.seekProgress.isFocused) {
                     setControlsVisible(true)
                     focusFirstControl()
@@ -3716,6 +3735,7 @@ class PlayerActivity : BaseActivity() {
         const val EXTRA_START_POSITION_MS = "start_position_ms"
         const val EXTRA_PLAYLIST_TOKEN = "playlist_token"
         const val EXTRA_PLAYLIST_INDEX = "playlist_index"
+        const val EXTRA_FEED_SCROLL_MODE = "feed_scroll_mode"
         internal const val EXTRA_ENGINE_SWITCH_RESUME_POSITION_MS = "engine_switch_resume_position_ms"
         internal const val EXTRA_ENGINE_SWITCH_RESUME_PLAY_WHEN_READY = "engine_switch_resume_play_when_ready"
         internal const val EXTRA_ENGINE_SWITCH_SESSION_JSON = "engine_switch_session_json"

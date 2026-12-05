@@ -549,6 +549,10 @@ internal fun PlayerActivity.playNext(userInitiated: Boolean) {
             playPageListIndex(next, showTitleHint = userInitiated)
             return@ensurePlaylistIndexLoaded
         }
+        if (feedScrollMode) {
+            if (userInitiated) AppToast.show(this, "暂时没有更多推荐视频")
+            return@ensurePlaylistIndexLoaded
+        }
         if (userInitiated) AppToast.show(this, "无下一个视频，已退出播放器")
         finish()
     }
@@ -642,6 +646,9 @@ internal fun PlayerActivity.playPageListIndex(index: Int, showTitleHint: Boolean
 
     pageListIndex = index.coerceIn(0, list.lastIndex)
     pageListToken?.let { PlayerPlaylistStore.updateIndex(it, pageListIndex) }
+    if (feedScrollMode && pageListIndex >= list.size - 3) {
+        preloadNextPageForPlaylist(PlayerVideoListKind.PAGE)
+    }
     updatePlaylistControls()
     startPlayback(
         bvid = item.bvid,

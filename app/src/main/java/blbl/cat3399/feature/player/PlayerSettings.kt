@@ -602,6 +602,7 @@ private fun PlayerActivity.restartForEngineSwitch(picked: PlayerEngineKind) {
             currentAid?.takeIf { it > 0L }?.let { putExtra(PlayerActivity.EXTRA_AID, it) }
             pageListToken?.takeIf { it.isNotBlank() }?.let { putExtra(PlayerActivity.EXTRA_PLAYLIST_TOKEN, it) }
             pageListIndex.takeIf { it >= 0 }?.let { putExtra(PlayerActivity.EXTRA_PLAYLIST_INDEX, it) }
+            if (feedScrollMode) putExtra(PlayerActivity.EXTRA_FEED_SCROLL_MODE, true)
             putExtra(PlayerActivity.EXTRA_ENGINE_SWITCH_RESUME_POSITION_MS, resumePosMs)
             putExtra(PlayerActivity.EXTRA_ENGINE_SWITCH_RESUME_PLAY_WHEN_READY, resumePlayWhenReady)
             putExtra(PlayerActivity.EXTRA_ENGINE_SWITCH_SESSION_JSON, sessionJson)
@@ -828,7 +829,9 @@ private fun PlayerActivity.defaultPlaybackModeCode(): String {
 
 internal fun PlayerActivity.resolvedPlaybackMode(): String {
     val override = session.playbackModeOverride
-    return PlayerPlaybackModes.normalize(override ?: defaultPlaybackModeCode())
+    if (override != null) return PlayerPlaybackModes.normalize(override)
+    if (feedScrollMode) return AppPrefs.PLAYER_PLAYBACK_MODE_PAGE_LIST
+    return PlayerPlaybackModes.normalize(defaultPlaybackModeCode())
 }
 
 internal fun PlayerActivity.playbackModeLabel(code: String): String = PlayerPlaybackModes.label(code)

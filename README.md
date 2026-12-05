@@ -32,6 +32,7 @@
 ## 功能概览
 
 - 侧边栏导航：搜索 / 推荐 / 分类 / 动态 / 直播 / 我的
+- 刷视频（滚动模式）：左侧栏底部「设置」按钮上方独立入口，直接进入全屏推荐流连播，完整沿用现有播放器、弹幕与底部控制栏；控制栏隐藏时支持遥控器上/下键或触屏上下滑切换上一个/下一个视频，菜单键/左/右键/点击屏幕呼出底部控制栏，并自动无限翻页加载推荐流
 - 扫码登录入口
 - 视频播放：Media3(ExoPlayer)，支持分辨率/编码/倍速/字幕/弹幕等设置
 - 设置页：播放与弹幕偏好等
@@ -54,10 +55,10 @@
 ./gradlew assembleDebug
 ```
 
-发布包（已开启 R8 混淆 + 资源压缩）：
+发布包（已开启 R8 混淆 + 资源压缩，需配合 `keystore/release.keystore` 与签名参数）：
 
 ```
-./gradlew assembleRelease
+./gradlew assembleRelease -PRELEASE_STORE_PASSWORD=<store_password> -PRELEASE_KEY_ALIAS=<key_alias> -PRELEASE_KEY_PASSWORD=<key_password>
 ```
 
 可选版本参数（本地或 CI）：

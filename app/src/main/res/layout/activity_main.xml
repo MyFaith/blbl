@@ -61,6 +61,32 @@
             android:paddingVertical="0dp" />
 
         <com.google.android.material.card.MaterialCardView
+            android:id="@+id/btn_sidebar_feed_scroll"
+            android:layout_width="@dimen/sidebar_main_settings_size"
+            android:layout_height="@dimen/sidebar_main_settings_size"
+            android:layout_gravity="center_horizontal"
+            android:layout_marginBottom="8dp"
+            android:contentDescription="@string/tab_feed_scroll"
+            android:clickable="true"
+            android:focusable="true"
+            android:stateListAnimator="@animator/blbl_focus_scale"
+            android:padding="@dimen/sidebar_main_settings_padding"
+            app:cardBackgroundColor="@android:color/transparent"
+            app:cardCornerRadius="10dp"
+            app:cardElevation="0dp"
+            app:strokeColor="?attr/blblFocusStrokeFocusOnlyColor"
+            app:strokeWidth="2dp">
+
+            <ImageView
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:contentDescription="@null"
+                android:scaleType="fitCenter"
+                android:src="@drawable/ic_nav_feed_scroll"
+                app:tint="?attr/blblOnPageBackdropSecondary" />
+        </com.google.android.material.card.MaterialCardView>
+
+        <com.google.android.material.card.MaterialCardView
             android:id="@+id/btn_sidebar_settings"
             android:layout_width="@dimen/sidebar_main_settings_size"
             android:layout_height="@dimen/sidebar_main_settings_size"

@@ -43,6 +43,7 @@ import blbl.cat3399.core.update.ApkUpdater
 import blbl.cat3399.databinding.ActivityMainBinding
 import blbl.cat3399.databinding.DialogUserInfoBinding
 import blbl.cat3399.feature.following.FollowingListActivity
+import blbl.cat3399.feature.home.FeedScrollLauncher
 import blbl.cat3399.feature.login.QrLoginActivity
 import blbl.cat3399.feature.player.engine.IjkPlayerPlugin
 import blbl.cat3399.feature.player.engine.IjkPlayerPluginUi
@@ -121,6 +122,7 @@ class MainActivity : BaseActivity(), SidebarFocusHost {
             }
             showUserInfoOverlay()
         }
+        binding.btnSidebarFeedScroll.setOnClickListener { FeedScrollLauncher.launch(this, lifecycleScope) }
         binding.btnSidebarSettings.setOnClickListener { startActivity(Intent(this, SettingsActivity::class.java)) }
 
         val initialSelectedNavId =
@@ -1355,13 +1357,23 @@ class MainActivity : BaseActivity(), SidebarFocusHost {
 
         if (focused == binding.btnSidebarSettings) {
             if (!up) return true
-            return focusSidebarNavAt(navAdapter.itemCount - 1)
+            binding.btnSidebarFeedScroll.requestFocus()
+            return true
+        }
+
+        if (focused == binding.btnSidebarFeedScroll) {
+            return if (up) {
+                focusSidebarNavAt(navAdapter.itemCount - 1)
+            } else {
+                binding.btnSidebarSettings.requestFocus()
+                true
+            }
         }
 
         val inNav = FocusTreeUtils.isDescendantOf(focused, binding.recyclerSidebar)
         if (!inNav) {
             if (up) return true
-            binding.btnSidebarSettings.requestFocus()
+            binding.btnSidebarFeedScroll.requestFocus()
             return true
         }
 
@@ -1383,7 +1395,7 @@ class MainActivity : BaseActivity(), SidebarFocusHost {
             if (pos < navAdapter.itemCount - 1) {
                 focusSidebarNavAt(pos + 1)
             } else {
-                binding.btnSidebarSettings.requestFocus()
+                binding.btnSidebarFeedScroll.requestFocus()
                 true
             }
         }

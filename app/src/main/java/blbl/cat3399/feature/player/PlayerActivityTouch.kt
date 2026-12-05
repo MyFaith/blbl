@@ -66,6 +66,8 @@ internal interface PlayerTouchGestureHost {
         get() = null
     val boostDelegate: PlayerTouchBoostDelegate?
         get() = null
+    val feedScrollDelegate: PlayerTouchFeedScrollDelegate?
+        get() = null
 
     fun setControlsVisibleFromTouch(visible: Boolean)
     fun closeSidePanelFromTouch(): Boolean
@@ -91,9 +93,14 @@ internal interface PlayerTouchBoostDelegate {
     fun touchBoostSpeedText(speed: Float): String
 }
 
+internal interface PlayerTouchFeedScrollDelegate {
+    fun switchFeedPrevFromTouch()
+    fun switchFeedNextFromTouch()
+}
+
 private class VodPlayerTouchHost(
     private val playerActivity: PlayerActivity,
-) : PlayerTouchGestureHost, PlayerTouchSeekDelegate, PlayerTouchBoostDelegate {
+) : PlayerTouchGestureHost, PlayerTouchSeekDelegate, PlayerTouchBoostDelegate, PlayerTouchFeedScrollDelegate {
     override val activity: Activity
         get() = playerActivity
     override val binding: ActivityPlayerBinding
@@ -114,6 +121,8 @@ private class VodPlayerTouchHost(
         get() = this
     override val boostDelegate: PlayerTouchBoostDelegate
         get() = this
+    override val feedScrollDelegate: PlayerTouchFeedScrollDelegate?
+        get() = if (playerActivity.feedScrollMode) this else null
 
     override var tapSeekActiveDirection: Int
         get() = playerActivity.tapSeekActiveDirection
@@ -206,6 +215,14 @@ private class VodPlayerTouchHost(
     override fun touchBoostSpeed(): Float = playerActivity.holdSeekSpeed()
 
     override fun touchBoostSpeedText(speed: Float): String = playerActivity.holdSeekSpeedText(speed)
+
+    override fun switchFeedPrevFromTouch() {
+        playerActivity.playPrev(userInitiated = true)
+    }
+
+    override fun switchFeedNextFromTouch() {
+        playerActivity.playNext(userInitiated = true)
+    }
 }
 
 internal fun isSwipeGestureStartExcludedByEdge(
@@ -240,6 +257,7 @@ internal class PlayerTouchController(
         Seek,
         Brightness,
         Volume,
+        FeedSwitch,
         Blocked,
     }
 
@@ -262,6 +280,12 @@ internal class PlayerTouchController(
             displayDensity * PlayerActivity.TOUCH_GESTURE_VERTICAL_START_MIN_DP,
         )
     private val longPressTimeoutMs = ViewConfiguration.getLongPressTimeout().toLong()
+    private val feedSwitchCommitThresholdPx =
+        maxOf(
+            verticalActivationThresholdPx * 2f,
+            displayDensity * 56f,
+        )
+    private var feedSwitchDeltaY: Float = 0f
     private val audioManager = activity.getSystemService(Context.AUDIO_SERVICE) as? AudioManager
     private val tapDetector =
         GestureDetector(
@@ -502,6 +526,7 @@ internal class PlayerTouchController(
             TouchGestureMode.Seek -> updateSeekGesture(event.x)
             TouchGestureMode.Brightness -> updateBrightnessGesture(event.y)
             TouchGestureMode.Volume -> updateVolumeGesture(event.y)
+            TouchGestureMode.FeedSwitch -> updateFeedSwitchGesture(event.y)
             TouchGestureMode.Blocked -> Unit
             TouchGestureMode.None -> {
                 if (!swipeGestureStartAllowed) {
@@ -518,6 +543,12 @@ internal class PlayerTouchController(
                     } else {
                         updateSeekGesture(event.x)
                     }
+                    return
+                }
+
+                val feedDelegate = host.feedScrollDelegate
+                if (feedDelegate != null && absDy >= verticalActivationThresholdPx && absDy >= absDx * directionRatio) {
+                    startFeedSwitchGesture(event.y)
                     return
                 }
 
@@ -561,6 +592,7 @@ internal class PlayerTouchController(
     private fun finishActiveGesture(commitSeek: Boolean) {
         when (gestureMode) {
             TouchGestureMode.Seek -> finishSeekGesture(commitSeek = commitSeek)
+            TouchGestureMode.FeedSwitch -> finishFeedSwitchGesture(commit = commitSeek)
             TouchGestureMode.Brightness,
             TouchGestureMode.Volume,
             -> host.scheduleHideTouchHint()
@@ -570,6 +602,38 @@ internal class PlayerTouchController(
             -> Unit
         }
         gestureMode = TouchGestureMode.None
+    }
+
+    private fun startFeedSwitchGesture(currentY: Float) {
+        gestureMode = TouchGestureMode.FeedSwitch
+        tapSuppressed = true
+        updateFeedSwitchGesture(currentY)
+    }
+
+    private fun updateFeedSwitchGesture(currentY: Float) {
+        val dy = currentY - downY
+        feedSwitchDeltaY = dy
+        val ready = abs(dy) >= feedSwitchCommitThresholdPx
+        val text =
+            if (dy < 0f) {
+                if (ready) "松开切换到下一个视频" else "上滑切换下一个视频"
+            } else {
+                if (ready) "松开切换到上一个视频" else "下滑切换上一个视频"
+            }
+        host.showTouchHint(text, hold = true)
+    }
+
+    private fun finishFeedSwitchGesture(commit: Boolean) {
+        val dy = feedSwitchDeltaY
+        feedSwitchDeltaY = 0f
+        host.scheduleHideTouchHint()
+        if (!commit || abs(dy) < feedSwitchCommitThresholdPx) return
+        val delegate = host.feedScrollDelegate ?: return
+        if (dy < 0f) {
+            delegate.switchFeedNextFromTouch()
+        } else {
+            delegate.switchFeedPrevFromTouch()
+        }
     }
 
     private fun startSeekGesture(): Boolean {
