@@ -56,18 +56,24 @@ class SettingsLeftAdapter(
         fun bind(text: String, selected: Boolean, onClick: () -> Unit) {
             binding.tvTitle.text = text
             binding.root.isSelected = selected
-            val ctx = binding.root.context
-            binding.root.setCardBackgroundColor(
-                if (selected) {
-                    ThemeColor.resolve(
-                        context = ctx,
-                        attr = R.attr.blblAccentContainer,
-                        fallbackRes = R.color.blbl_accent_violet_container,
-                    )
-                } else {
-                    0x00000000
-                },
-            )
+            fun applyState(focused: Boolean) {
+                binding.root.setCardBackgroundColor(
+                    when {
+                        focused -> 0xF5FFFFFF.toInt()
+                        selected -> 0x2EFFFFFF
+                        else -> 0x00000000
+                    },
+                )
+                binding.tvTitle.setTextColor(
+                    when {
+                        focused -> 0xFF10131A.toInt()
+                        selected -> 0xFFFFFFFF.toInt()
+                        else -> 0xCCFFFFFF.toInt()
+                    },
+                )
+            }
+            applyState(binding.root.isFocused)
+            binding.root.setOnFocusChangeListener { _, hasFocus -> applyState(hasFocus) }
             binding.root.setOnClickListener { onClick() }
         }
     }

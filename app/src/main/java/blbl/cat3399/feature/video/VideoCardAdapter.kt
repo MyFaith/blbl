@@ -379,20 +379,20 @@ class VideoCardAdapter(
                 false
             }
 
-            TvOsFocusEffect.resetPosterCard(
-                posterCard = binding.cardPoster,
+            TvOsFocusEffect.resetWholeCard(
+                cardContainer = binding.cardRoot,
                 sheenView = binding.vTvosSheen,
                 titleView = binding.tvTitle,
-                subtitleView = binding.llSubtitle,
+                subtitleViews = listOf(binding.tvSubtitle, binding.tvPubdate),
                 focused = binding.root.isFocused,
             )
             binding.root.onFocusChangeListener =
                 View.OnFocusChangeListener { _, hasFocus ->
-                    TvOsFocusEffect.onPosterCardFocusChanged(
-                        posterCard = binding.cardPoster,
+                    TvOsFocusEffect.onWholeCardFocusChanged(
+                        cardContainer = binding.cardRoot,
                         sheenView = binding.vTvosSheen,
                         titleView = binding.tvTitle,
-                        subtitleView = binding.llSubtitle,
+                        subtitleViews = listOf(binding.tvSubtitle, binding.tvPubdate),
                         hasFocus = hasFocus,
                     )
                     if (hasFocus) {

@@ -84,19 +84,19 @@ class BangumiFollowAdapter(
             binding.tvSubtitle.isVisible = subtitle.isNotBlank()
             ImageLoader.loadInto(binding.ivCover, ImageUrl.poster(item.coverUrl))
 
-            TvOsFocusEffect.resetPosterCard(
-                posterCard = binding.cardPoster,
+            TvOsFocusEffect.resetWholeCard(
+                cardContainer = binding.cardRoot,
                 sheenView = binding.vTvosSheen,
                 titleView = binding.tvTitle,
-                subtitleView = binding.tvSubtitle,
+                subtitleViews = listOf(binding.tvSubtitle),
                 focused = binding.root.isFocused,
             )
             binding.root.setOnFocusChangeListener { _, hasFocus ->
-                TvOsFocusEffect.onPosterCardFocusChanged(
-                    posterCard = binding.cardPoster,
+                TvOsFocusEffect.onWholeCardFocusChanged(
+                    cardContainer = binding.cardRoot,
                     sheenView = binding.vTvosSheen,
                     titleView = binding.tvTitle,
-                    subtitleView = binding.tvSubtitle,
+                    subtitleViews = listOf(binding.tvSubtitle),
                     hasFocus = hasFocus,
                 )
                 if (hasFocus) {

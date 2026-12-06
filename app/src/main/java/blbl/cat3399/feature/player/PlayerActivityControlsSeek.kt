@@ -107,6 +107,7 @@ internal fun PlayerActivity.updateTopBarUi() {
     val contentVisibility = if (showContent) View.VISIBLE else View.INVISIBLE
     binding.btnBack.visibility = contentVisibility
     binding.titleRow.visibility = contentVisibility
+    binding.tvTitle.isSelected = showContent
     updateClockVisibility()
 }
 

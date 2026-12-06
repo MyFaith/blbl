@@ -1,8 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
-    <item
-        android:width="@dimen/player_seekbar_height"
-        android:height="@dimen/player_seekbar_height"
-        android:drawable="@drawable/ic_player_seek_thumb_tv"
-        android:gravity="center" />
+    <item android:gravity="center">
+        <shape android:shape="oval">
+            <size
+                android:width="18dp"
+                android:height="18dp" />
+            <solid android:color="#33000000" />
+        </shape>
+    </item>
+    <item android:gravity="center">
+        <shape android:shape="oval">
+            <size
+                android:width="14dp"
+                android:height="14dp" />
+            <solid android:color="#FFFFFFFF" />
+        </shape>
+    </item>
 </layer-list>

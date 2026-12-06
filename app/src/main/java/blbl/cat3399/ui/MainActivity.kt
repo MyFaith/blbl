@@ -110,9 +110,11 @@ class MainActivity : BaseActivity(), SidebarFocusHost {
         binding = ActivityMainBinding.inflate(layoutInflater.cloneInUserScale(this))
         setContentView(binding.root)
         TvOsAmbientBackdrop.registerHost(binding.ivAmbientBackdrop)
-        binding.glassSidebar.cornerRadiusPx = 24f * resources.displayMetrics.density
-        binding.glassSidebar.glassTintColor = 0x5E151B28
-        binding.glassSidebar.blurRadius = 7
+        binding.glassSidebar.cornerRadiusPx = 0f
+        binding.glassSidebar.drawBorder = false
+        binding.glassSidebar.drawRightHairline = true
+        binding.glassSidebar.glassTintColor = 0x26121622
+        binding.glassSidebar.blurRadius = 6
         binding.glassSidebar.attachTo(binding.ambientBackdropLayer)
         Immersive.apply(this, BiliClient.prefs.fullscreenEnabled)
         setSidebarExpanded(expanded = true)

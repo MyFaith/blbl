@@ -20,7 +20,7 @@
     <View
         android:layout_width="0dp"
         android:layout_height="0dp"
-        android:background="#B0080B12"
+        android:background="#78080B12"
         android:importantForAccessibility="no"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"

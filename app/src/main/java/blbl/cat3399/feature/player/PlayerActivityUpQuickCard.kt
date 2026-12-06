@@ -212,13 +212,16 @@ internal class PlayerUpQuickCardController(
                         activity.getString(R.string.player_up_quick_follow)
                     }
 
-                val fg =
+                val colorRes =
                     if (isFollowed) {
-                        ThemeColor.resolve(activity, android.R.attr.textColorSecondary, R.color.blbl_text_secondary)
+                        R.color.tvos_settings_text_secondary
                     } else {
-                        ThemeColor.resolve(activity, android.R.attr.textColorPrimary, R.color.blbl_text)
+                        R.color.tvos_settings_text_primary
                     }
-                binding.btnUpQuickFollow.setTextColor(fg)
+                val fgColors = androidx.core.content.ContextCompat.getColorStateList(activity, colorRes)
+                if (fgColors != null) {
+                    binding.btnUpQuickFollow.setTextColor(fgColors)
+                }
             }
         }
         onUiUpdated()

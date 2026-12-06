@@ -83,13 +83,15 @@ object TvOsAmbientBackdrop {
     private fun createAmbientBitmap(src: Bitmap): Bitmap? {
         return runCatching {
             val scaled = Bitmap.createScaledBitmap(src, 48, 27, true)
-            val argb =
-                if (scaled.config == Bitmap.Config.ARGB_8888) {
-                    scaled
-                } else {
-                    scaled.copy(Bitmap.Config.ARGB_8888, true).also { scaled.recycle() }
-                }
-            FastBlur.blurInPlace(argb, radius = 8, passes = 3)
+            val argb = Bitmap.createBitmap(48, 27, Bitmap.Config.ARGB_8888)
+            val canvas = android.graphics.Canvas(argb)
+            val cm = android.graphics.ColorMatrix().apply { setSaturation(1.35f) }
+            val paint = android.graphics.Paint(android.graphics.Paint.FILTER_BITMAP_FLAG).apply {
+                colorFilter = android.graphics.ColorMatrixColorFilter(cm)
+            }
+            canvas.drawBitmap(scaled, 0f, 0f, paint)
+            scaled.recycle()
+            FastBlur.blurInPlace(argb, radius = 7, passes = 3)
             argb
         }.getOrNull()
     }

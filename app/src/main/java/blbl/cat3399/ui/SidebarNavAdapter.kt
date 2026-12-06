@@ -95,22 +95,21 @@ class SidebarNavAdapter(
         ) {
             binding.ivIcon.setImageResource(item.iconRes)
             binding.tvLabel.text = item.title
-            binding.tvLabel.visibility = if (showLabelsAlways || selected) View.VISIBLE else View.GONE
+            binding.tvLabel.visibility = View.GONE
             binding.card.isSelected = selected
 
             fun applyTvOsPillVisual(focused: Boolean) {
-                val ctx = binding.root.context
                 val cardBg =
                     when {
                         focused -> 0xF5FFFFFF.toInt()
-                        selected -> 0x2BFFFFFF
+                        selected -> 0x33FFFFFF
                         else -> 0x00000000
                     }
                 val fgTint =
                     when {
                         focused -> 0xFF10131A.toInt()
-                        selected -> ThemeColor.resolve(ctx, R.attr.blblOnPageBackdrop, R.color.blbl_text)
-                        else -> ThemeColor.resolve(ctx, R.attr.blblOnPageBackdropSecondary, R.color.blbl_text_secondary)
+                        selected -> 0xFFFFFFFF.toInt()
+                        else -> 0xB8FFFFFF.toInt()
                     }
                 binding.card.setCardBackgroundColor(cardBg)
                 binding.ivIcon.imageTintList = ColorStateList.valueOf(fgTint)
@@ -121,20 +120,7 @@ class SidebarNavAdapter(
             binding.card.setOnFocusChangeListener { _, hasFocus ->
                 applyTvOsPillVisual(hasFocus)
             }
-
-            val heightRes =
-                when {
-                    showLabelsAlways -> R.dimen.sidebar_nav_item_height_labeled
-                    selected -> R.dimen.sidebar_nav_item_height_selected
-                    else -> R.dimen.sidebar_nav_item_height_default
-                }
-            val heightPx = binding.root.resources.getDimensionPixelSize(heightRes).coerceAtLeast(1)
-            val lp = binding.card.layoutParams
-            if (lp.height != heightPx) {
-                lp.height = heightPx
-                binding.card.layoutParams = lp
-            }
-            binding.root.setOnClickListener { onClick() }
+            binding.card.setOnClickListener { onClick() }
         }
     }
 

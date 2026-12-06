@@ -54,6 +54,18 @@ class TvOsGlassBlurView @JvmOverloads constructor(
             invalidate()
         }
 
+    var drawBorder: Boolean = true
+        set(value) {
+            field = value
+            invalidate()
+        }
+
+    var drawRightHairline: Boolean = false
+        set(value) {
+            field = value
+            invalidate()
+        }
+
     var blurRadius: Int = 6
     var downsampleFactor: Int = 8
 
@@ -211,9 +223,15 @@ class TvOsGlassBlurView @JvmOverloads constructor(
 
         canvas.restoreToCount(saveCount)
 
-        val halfStroke = borderPaint.strokeWidth / 2f
-        val borderRect = RectF(halfStroke, halfStroke, width - halfStroke, height - halfStroke)
-        canvas.drawRoundRect(borderRect, max(0f, r - halfStroke), max(0f, r - halfStroke), borderPaint)
+        if (drawBorder) {
+            val halfStroke = borderPaint.strokeWidth / 2f
+            val borderRect = RectF(halfStroke, halfStroke, width - halfStroke, height - halfStroke)
+            canvas.drawRoundRect(borderRect, max(0f, r - halfStroke), max(0f, r - halfStroke), borderPaint)
+        } else if (drawRightHairline) {
+            val hairlineX = width - 0.5f * resources.displayMetrics.density
+            tintPaint.color = 0x1FFFFFFF
+            canvas.drawRect(hairlineX, 0f, width.toFloat(), height.toFloat(), tintPaint)
+        }
     }
 
     private fun captureAndBlur() {

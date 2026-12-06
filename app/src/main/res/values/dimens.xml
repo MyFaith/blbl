@@ -4,29 +4,29 @@
     <dimen name="splash_logo_height">186dp</dimen>
 
     <!-- Sidebar (baseline 1080p@1.5) -->
-    <dimen name="sidebar_width">77dp</dimen>
-    <dimen name="sidebar_user_size">48dp</dimen>
-    <dimen name="sidebar_user_margin_top">12dp</dimen>
-    <dimen name="sidebar_login_size">56dp</dimen>
-    <dimen name="sidebar_login_margin_top">12dp</dimen>
-    <dimen name="sidebar_login_text_size">16sp</dimen>
-    <dimen name="sidebar_nav_margin_top">16dp</dimen>
+    <dimen name="sidebar_width">82dp</dimen>
+    <dimen name="sidebar_user_size">46dp</dimen>
+    <dimen name="sidebar_user_margin_top">14dp</dimen>
+    <dimen name="sidebar_login_size">46dp</dimen>
+    <dimen name="sidebar_login_margin_top">14dp</dimen>
+    <dimen name="sidebar_login_text_size">13sp</dimen>
+    <dimen name="sidebar_nav_margin_top">10dp</dimen>
     <dimen name="sidebar_settings_size">44dp</dimen>
-    <dimen name="sidebar_settings_padding">6dp</dimen>
-    <dimen name="sidebar_main_settings_size">34dp</dimen>
-    <dimen name="sidebar_main_settings_padding">4.5dp</dimen>
-    <dimen name="sidebar_settings_margin_bottom">12dp</dimen>
+    <dimen name="sidebar_settings_padding">10dp</dimen>
+    <dimen name="sidebar_main_settings_size">44dp</dimen>
+    <dimen name="sidebar_main_settings_padding">10dp</dimen>
+    <dimen name="sidebar_settings_margin_bottom">14dp</dimen>
 
     <!-- Sidebar nav item -->
-    <dimen name="sidebar_nav_card_margin_v">2dp</dimen>
-    <dimen name="sidebar_nav_card_margin_h">6dp</dimen>
-    <dimen name="sidebar_nav_container_padding_v">8dp</dimen>
-    <dimen name="sidebar_nav_icon_size">32dp</dimen>
-    <dimen name="sidebar_nav_label_margin_top">4dp</dimen>
-    <dimen name="sidebar_nav_label_text_size">14sp</dimen>
-    <dimen name="sidebar_nav_item_height_default">48dp</dimen>
-    <dimen name="sidebar_nav_item_height_selected">84dp</dimen>
-    <dimen name="sidebar_nav_item_height_labeled">72dp</dimen>
+    <dimen name="sidebar_nav_card_margin_v">4dp</dimen>
+    <dimen name="sidebar_nav_card_margin_h">10dp</dimen>
+    <dimen name="sidebar_nav_container_padding_v">6dp</dimen>
+    <dimen name="sidebar_nav_icon_size">24dp</dimen>
+    <dimen name="sidebar_nav_label_margin_top">3dp</dimen>
+    <dimen name="sidebar_nav_label_text_size">11sp</dimen>
+    <dimen name="sidebar_nav_item_height_default">46dp</dimen>
+    <dimen name="sidebar_nav_item_height_selected">60dp</dimen>
+    <dimen name="sidebar_nav_item_height_labeled">60dp</dimen>
 
     <!-- Video card -->
     <dimen name="video_card_margin">8dp</dimen>
@@ -123,7 +123,7 @@
 
     <dimen name="player_title_margin_start">12dp</dimen>
     <dimen name="player_title_margin_end">12dp</dimen>
-    <dimen name="player_title_text_size">22sp</dimen>
+    <dimen name="player_title_text_size">34sp</dimen>
 
     <dimen name="player_online_text_size">16sp</dimen>
 

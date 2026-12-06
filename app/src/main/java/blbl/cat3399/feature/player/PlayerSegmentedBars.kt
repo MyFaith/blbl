@@ -1,5 +1,6 @@
 package blbl.cat3399.feature.player
 
+import android.animation.ValueAnimator
 import android.content.Context
 import android.graphics.Canvas
 import android.graphics.Paint
@@ -7,13 +8,17 @@ import android.graphics.RectF
 import android.graphics.drawable.Drawable
 import android.util.AttributeSet
 import android.view.View
+import android.view.animation.PathInterpolator
 import android.widget.ProgressBar
 import androidx.appcompat.widget.AppCompatSeekBar
 import androidx.core.content.ContextCompat
 import androidx.core.graphics.drawable.DrawableCompat
 import blbl.cat3399.R
+import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.roundToInt
+
+private val tvOsProgressEase = PathInterpolator(0.22f, 1.0f, 0.36f, 1.0f)
 
 class SegmentedSeekBar : AppCompatSeekBar {
     private val skipSegmentPaint =
@@ -37,12 +42,62 @@ class SegmentedSeekBar : AppCompatSeekBar {
     private val tmpRect = RectF()
 
     private var trackHeightPx: Int = 0
+    private var progressAnimator: ValueAnimator? = null
+    private var lastAnimatedTarget: Int = -1
+    private var applyingAnimatedProgress: Boolean = false
 
     constructor(context: Context) : super(context)
 
     constructor(context: Context, attrs: AttributeSet?) : super(context, attrs)
 
     constructor(context: Context, attrs: AttributeSet?, defStyleAttr: Int) : super(context, attrs, defStyleAttr)
+
+    override fun setProgress(progress: Int) {
+        if (applyingAnimatedProgress || isPressed || !isAttachedToWindow || width <= 0) {
+            if (!applyingAnimatedProgress) {
+                progressAnimator?.cancel()
+                progressAnimator = null
+                lastAnimatedTarget = progress
+            }
+            super.setProgress(progress)
+            return
+        }
+        val clamped = progress.coerceIn(0, max)
+        val current = getProgress()
+        val delta = abs(clamped - current)
+        if (delta == 0) return
+        if (clamped == 0 && current > max / 4) {
+            progressAnimator?.cancel()
+            progressAnimator = null
+            lastAnimatedTarget = 0
+            super.setProgress(0)
+            return
+        }
+        if (progressAnimator?.isRunning == true && lastAnimatedTarget == clamped) return
+        progressAnimator?.cancel()
+        lastAnimatedTarget = clamped
+        val dur = if (delta > max / 12) 320L else 240L
+        progressAnimator =
+            ValueAnimator.ofInt(current, clamped).apply {
+                duration = dur
+                interpolator = tvOsProgressEase
+                addUpdateListener { anim ->
+                    applyingAnimatedProgress = true
+                    try {
+                        super.setProgress(anim.animatedValue as Int)
+                    } finally {
+                        applyingAnimatedProgress = false
+                    }
+                }
+                start()
+            }
+    }
+
+    override fun onDetachedFromWindow() {
+        progressAnimator?.cancel()
+        progressAnimator = null
+        super.onDetachedFromWindow()
+    }
 
     fun setTrackHeightPx(heightPx: Int) {
         val v = heightPx.coerceAtLeast(0)
@@ -191,12 +246,62 @@ class SegmentedProgressBar : ProgressBar {
 
     private var thumbDrawable: Drawable? = null
     private var thumbOffsetPx: Int = 0
+    private var progressAnimator: ValueAnimator? = null
+    private var lastAnimatedTarget: Int = -1
+    private var applyingAnimatedProgress: Boolean = false
 
     constructor(context: Context) : super(context)
 
     constructor(context: Context, attrs: AttributeSet?) : super(context, attrs)
 
     constructor(context: Context, attrs: AttributeSet?, defStyleAttr: Int) : super(context, attrs, defStyleAttr)
+
+    override fun setProgress(progress: Int) {
+        if (applyingAnimatedProgress || !isAttachedToWindow || width <= 0) {
+            if (!applyingAnimatedProgress) {
+                progressAnimator?.cancel()
+                progressAnimator = null
+                lastAnimatedTarget = progress
+            }
+            super.setProgress(progress)
+            return
+        }
+        val clamped = progress.coerceIn(0, max)
+        val current = getProgress()
+        val delta = abs(clamped - current)
+        if (delta == 0) return
+        if (clamped == 0 && current > max / 4) {
+            progressAnimator?.cancel()
+            progressAnimator = null
+            lastAnimatedTarget = 0
+            super.setProgress(0)
+            return
+        }
+        if (progressAnimator?.isRunning == true && lastAnimatedTarget == clamped) return
+        progressAnimator?.cancel()
+        lastAnimatedTarget = clamped
+        val dur = if (delta > max / 12) 320L else 240L
+        progressAnimator =
+            ValueAnimator.ofInt(current, clamped).apply {
+                duration = dur
+                interpolator = tvOsProgressEase
+                addUpdateListener { anim ->
+                    applyingAnimatedProgress = true
+                    try {
+                        super.setProgress(anim.animatedValue as Int)
+                    } finally {
+                        applyingAnimatedProgress = false
+                    }
+                }
+                start()
+            }
+    }
+
+    override fun onDetachedFromWindow() {
+        progressAnimator?.cancel()
+        progressAnimator = null
+        super.onDetachedFromWindow()
+    }
 
     fun setTrackHeightPx(heightPx: Int) {
         val v = heightPx.coerceAtLeast(0)

@@ -20,8 +20,8 @@ android {
         applicationId = "blbl.myfaith"
         minSdk = 21
         targetSdk = 36
-        versionCode = (project.findProperty("versionCode") as String?)?.toInt() ?: 30
-        versionName = project.findProperty("versionName") as String? ?: "0.1.30"
+        versionCode = (project.findProperty("versionCode") as String?)?.toInt() ?: 100
+        versionName = project.findProperty("versionName") as String? ?: "1.0.0"
 
         vectorDrawables {
             useSupportLibrary = true

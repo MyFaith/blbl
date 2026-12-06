@@ -13,6 +13,107 @@ object TvOsFocusEffect {
     private val decelerate = DecelerateInterpolator(2.0f)
     private val modalSpring = OvershootInterpolator(1.1f)
 
+    fun onWholeCardFocusChanged(
+        cardContainer: com.google.android.material.card.MaterialCardView,
+        sheenView: View?,
+        titleView: android.widget.TextView?,
+        subtitleViews: List<android.widget.TextView?>,
+        hasFocus: Boolean,
+    ) {
+        val density = cardContainer.resources.displayMetrics.density
+        val startBg = cardContainer.cardBackgroundColor.defaultColor
+        val endBg = if (hasFocus) 0xF7FFFFFF.toInt() else 0x00FFFFFF
+
+        (cardContainer.getTag(blbl.cat3399.R.id.tag_tvos_bg_anim) as? android.animation.ValueAnimator)?.cancel()
+        val bgAnim =
+            android.animation.ValueAnimator.ofObject(android.animation.ArgbEvaluator(), startBg, endBg).apply {
+                duration = if (hasFocus) 220L else 180L
+                interpolator = decelerate
+                addUpdateListener { anim ->
+                    cardContainer.setCardBackgroundColor(anim.animatedValue as Int)
+                }
+            }
+        cardContainer.setTag(blbl.cat3399.R.id.tag_tvos_bg_anim, bgAnim)
+        bgAnim.start()
+
+        val targetTitleColor = if (hasFocus) 0xFF10131A.toInt() else 0xFFF5F7FA.toInt()
+        val targetSubColor = if (hasFocus) 0xFF474E5E.toInt() else 0xFFA3ACBF.toInt()
+        titleView?.setTextColor(targetTitleColor)
+        for (sv in subtitleViews) {
+            sv?.setTextColor(targetSubColor)
+        }
+
+        if (hasFocus) {
+            cardContainer.cameraDistance = 8000f * density
+            cardContainer.animate().cancel()
+            cardContainer.rotationX = -1.2f
+            cardContainer.rotationY = 1.2f
+            cardContainer.animate()
+                .scaleX(1.06f)
+                .scaleY(1.06f)
+                .translationZ(18f * density)
+                .rotationX(0f)
+                .rotationY(0f)
+                .setDuration(240L)
+                .setInterpolator(modalSpring)
+                .start()
+
+            if (sheenView != null) {
+                playSheenSweep(sheenView, cardContainer.width)
+            }
+        } else {
+            cardContainer.animate().cancel()
+            cardContainer.animate()
+                .scaleX(1f)
+                .scaleY(1f)
+                .translationZ(0f)
+                .rotationX(0f)
+                .rotationY(0f)
+                .setDuration(180L)
+                .setInterpolator(decelerate)
+                .start()
+
+            if (sheenView != null) {
+                sheenView.animate().cancel()
+                sheenView.alpha = 0f
+                sheenView.visibility = View.GONE
+            }
+        }
+    }
+
+    fun resetWholeCard(
+        cardContainer: com.google.android.material.card.MaterialCardView,
+        sheenView: View?,
+        titleView: android.widget.TextView?,
+        subtitleViews: List<android.widget.TextView?>,
+        focused: Boolean,
+    ) {
+        val density = cardContainer.resources.displayMetrics.density
+        (cardContainer.getTag(blbl.cat3399.R.id.tag_tvos_bg_anim) as? android.animation.ValueAnimator)?.cancel()
+        cardContainer.setTag(blbl.cat3399.R.id.tag_tvos_bg_anim, null)
+        cardContainer.animate().cancel()
+        cardContainer.rotationX = 0f
+        cardContainer.rotationY = 0f
+        cardContainer.scaleX = if (focused) 1.06f else 1f
+        cardContainer.scaleY = if (focused) 1.06f else 1f
+        cardContainer.translationZ = if (focused) 18f * density else 0f
+        cardContainer.setCardBackgroundColor(if (focused) 0xF7FFFFFF.toInt() else 0x00FFFFFF)
+
+        val targetTitleColor = if (focused) 0xFF10131A.toInt() else 0xFFF5F7FA.toInt()
+        val targetSubColor = if (focused) 0xFF474E5E.toInt() else 0xFFA3ACBF.toInt()
+        titleView?.setTextColor(targetTitleColor)
+        for (sv in subtitleViews) {
+            sv?.setTextColor(targetSubColor)
+        }
+
+        if (sheenView != null) {
+            sheenView.animate().cancel()
+            sheenView.alpha = 0f
+            sheenView.translationX = 0f
+            sheenView.visibility = View.GONE
+        }
+    }
+
     fun onPosterCardFocusChanged(
         posterCard: com.google.android.material.card.MaterialCardView,
         sheenView: View?,
