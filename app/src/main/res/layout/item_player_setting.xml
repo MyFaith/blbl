@@ -7,23 +7,24 @@
     android:clickable="true"
     android:focusable="true"
     android:stateListAnimator="@animator/blbl_focus_scale"
-    app:cardBackgroundColor="?attr/colorSurface"
-    app:cardCornerRadius="@dimen/player_setting_item_corner_radius"
-    app:strokeColor="?attr/blblFocusStrokeColor"
-    app:strokeWidth="@dimen/player_setting_item_stroke_width">
+    app:cardBackgroundColor="@color/tvos_pill_bg"
+    app:cardCornerRadius="14dp"
+    app:strokeWidth="0dp">
 
     <androidx.constraintlayout.widget.ConstraintLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:duplicateParentState="true"
         android:padding="@dimen/player_setting_item_padding">
 
         <TextView
             android:id="@+id/tv_title"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
+            android:duplicateParentState="true"
             android:ellipsize="end"
             android:maxLines="1"
-            android:textColor="?attr/colorOnSurface"
+            android:textColor="@color/tvos_settings_text_primary"
             android:textSize="@dimen/player_setting_item_title_text_size"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toStartOf="@id/tv_subtitle"
@@ -35,10 +36,11 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginStart="@dimen/player_setting_item_subtitle_margin_start"
+            android:duplicateParentState="true"
             android:ellipsize="end"
             android:gravity="end"
             android:maxLines="1"
-            android:textColor="?android:attr/textColorSecondary"
+            android:textColor="@color/tvos_settings_text_secondary"
             android:textSize="@dimen/player_setting_item_subtitle_text_size"
             app:layout_constraintBaseline_toBaselineOf="@id/tv_title"
             app:layout_constraintEnd_toEndOf="parent"

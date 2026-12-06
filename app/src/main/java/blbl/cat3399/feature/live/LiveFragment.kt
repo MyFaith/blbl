@@ -59,6 +59,7 @@ class LiveFragment : Fragment(), LiveGridTabSwitchFocusHost, BackPressHandler, L
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        binding.glassTopBar.bindFloatingTabBar(binding.tabLayout, binding.viewPager, childFragmentManager)
         setTabs(LiveTabs.visibleTabs(BiliClient.prefs, isLoggedIn = BiliClient.cookies.hasSessData()), force = true)
         backStackListener =
             FragmentManager.OnBackStackChangedListener {
@@ -97,6 +98,7 @@ class LiveFragment : Fragment(), LiveGridTabSwitchFocusHost, BackPressHandler, L
         val b = _binding ?: return false
         val showDetail = childFragmentManager.backStackEntryCount > 0
         b.detailContainer.visibility = if (showDetail) View.VISIBLE else View.GONE
+        b.tabBarGlassContainer.visibility = if (showDetail) View.GONE else View.VISIBLE
         b.tabLayout.visibility = if (showDetail) View.GONE else View.VISIBLE
         b.viewPager.visibility = if (showDetail) View.GONE else View.VISIBLE
         return showDetail

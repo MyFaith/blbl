@@ -7,7 +7,7 @@
 
     <style name="ShapeAppearanceOverlay_Blbl_Rounded">
         <item name="cornerFamily">rounded</item>
-        <item name="cornerSize">12dp</item>
+        <item name="cornerSize">16dp</item>
     </style>
 
     <style name="ThemeOverlay.Blbl.Accent.Violet" parent="ThemeOverlay.MaterialComponents">
@@ -29,6 +29,13 @@
         <item name="blblAccentContainer">@color/blbl_accent_classic_container</item>
         <item name="blblAccentWeak">@color/blbl_accent_classic_weak</item>
         <item name="blblAccentPressed">@color/blbl_accent_classic_pressed</item>
+    </style>
+
+    <style name="ThemeOverlay.Blbl.Accent.TvOs" parent="ThemeOverlay.MaterialComponents">
+        <item name="blblAccent">@color/blbl_accent_tvos</item>
+        <item name="blblAccentContainer">@color/blbl_accent_tvos_container</item>
+        <item name="blblAccentWeak">@color/blbl_accent_tvos_weak</item>
+        <item name="blblAccentPressed">@color/blbl_accent_tvos_pressed</item>
     </style>
 
     <style name="ThemeOverlay.Blbl.TransparentDialog" parent="ThemeOverlay.MaterialComponents.Dialog">
@@ -74,19 +81,26 @@
     </style>
 
     <style name="TextAppearance.Blbl.Tab" parent="TextAppearance.MaterialComponents.Button">
-        <item name="android:textSize">21sp</item>
+        <item name="android:textSize">19sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:letterSpacing">0.01</item>
     </style>
 
     <style name="Widget.Blbl.TabLayout" parent="Widget.MaterialComponents.TabLayout">
         <item name="tabTextAppearance">@style/TextAppearance.Blbl.Tab</item>
-        <item name="tabIndicator">@drawable/blbl_tab_indicator</item>
-        <item name="tabIndicatorColor">?attr/blblAccent</item>
-        <item name="tabIndicatorFullWidth">false</item>
-        <item name="tabBackground">?attr/blblFocusBgRound</item>
-        <item name="tabSelectedTextColor">?attr/blblOnPageBackdrop</item>
-        <item name="tabTextColor">?attr/blblOnPageBackdropSecondary</item>
-        <item name="tabPaddingTop">4dp</item>
-        <item name="tabPaddingBottom">2dp</item>
+        <item name="tabIndicator">@null</item>
+        <item name="tabIndicatorHeight">0dp</item>
+        <item name="tabIndicatorColor">@android:color/transparent</item>
+        <item name="tabBackground">@drawable/bg_tvos_tab_pill</item>
+        <item name="tabSelectedTextColor">#FF10131A</item>
+        <item name="tabTextColor">#EBFFFFFF</item>
+        <item name="tabRippleColor">@android:color/transparent</item>
+        <item name="tabPaddingStart">20dp</item>
+        <item name="tabPaddingEnd">20dp</item>
+        <item name="tabPaddingTop">0dp</item>
+        <item name="tabPaddingBottom">0dp</item>
+        <item name="tabContentStart">0dp</item>
+        <item name="tabMinWidth">68dp</item>
     </style>
 
     <!-- Player OSD sizing overlay: baseline values (scaled at runtime by userScale + autoScale). -->

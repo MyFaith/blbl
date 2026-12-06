@@ -7,16 +7,16 @@
     android:clickable="true"
     android:focusable="true"
     android:stateListAnimator="@animator/blbl_focus_scale"
-    app:cardBackgroundColor="@android:color/transparent"
-    app:cardCornerRadius="10dp"
+    app:cardBackgroundColor="@color/tvos_pill_bg"
+    app:cardCornerRadius="16dp"
     app:cardElevation="0dp"
     app:cardUseCompatPadding="false"
-    app:strokeColor="?attr/blblFocusStrokeColor"
-    app:strokeWidth="2dp">
+    app:strokeWidth="0dp">
 
     <androidx.constraintlayout.widget.ConstraintLayout
         android:layout_width="match_parent"
-        android:layout_height="wrap_content">
+        android:layout_height="wrap_content"
+        android:duplicateParentState="true">
 
         <ImageView
             android:id="@+id/iv_cover"
@@ -34,12 +34,13 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_margin="@dimen/video_card_text_margin"
-            android:background="#CCFF3B30"
-            android:paddingHorizontal="@dimen/video_card_duration_padding_h"
-            android:paddingVertical="@dimen/video_card_duration_padding_v"
+            android:background="@drawable/bg_tvos_live_badge"
+            android:paddingHorizontal="8dp"
+            android:paddingVertical="2dp"
             android:text="热门"
             android:textColor="@android:color/white"
             android:textSize="@dimen/video_card_duration_text_size"
+            android:textStyle="bold"
             android:visibility="gone"
             app:layout_constraintStart_toStartOf="@id/iv_cover"
             app:layout_constraintTop_toTopOf="@id/iv_cover" />
@@ -49,11 +50,13 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_margin="@dimen/video_card_text_margin"
+            android:duplicateParentState="true"
             android:ellipsize="end"
             android:lines="2"
             android:maxLines="2"
-            android:textColor="?attr/colorOnSurface"
+            android:textColor="@color/tvos_settings_text_primary"
             android:textSize="@dimen/video_card_title_text_size"
+            android:textStyle="bold"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@id/iv_cover" />

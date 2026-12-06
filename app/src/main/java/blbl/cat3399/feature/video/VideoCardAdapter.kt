@@ -13,6 +13,8 @@ import blbl.cat3399.core.image.ImageLoader
 import blbl.cat3399.core.image.ImageUrl
 import blbl.cat3399.core.model.VideoCard
 import blbl.cat3399.core.ui.DpadItemKeyHandler
+import blbl.cat3399.core.ui.TvOsAmbientBackdrop
+import blbl.cat3399.core.ui.TvOsFocusEffect
 import blbl.cat3399.core.ui.cloneInUserScale
 import blbl.cat3399.core.ui.setDpadItemKeyHandler
 import blbl.cat3399.core.util.Format
@@ -377,8 +379,25 @@ class VideoCardAdapter(
                 false
             }
 
+            TvOsFocusEffect.resetPosterCard(
+                posterCard = binding.cardPoster,
+                sheenView = binding.vTvosSheen,
+                titleView = binding.tvTitle,
+                subtitleView = binding.llSubtitle,
+                focused = binding.root.isFocused,
+            )
             binding.root.onFocusChangeListener =
                 View.OnFocusChangeListener { _, hasFocus ->
+                    TvOsFocusEffect.onPosterCardFocusChanged(
+                        posterCard = binding.cardPoster,
+                        sheenView = binding.vTvosSheen,
+                        titleView = binding.tvTitle,
+                        subtitleView = binding.llSubtitle,
+                        hasFocus = hasFocus,
+                    )
+                    if (hasFocus) {
+                        TvOsAmbientBackdrop.updateFromCoverView(binding.ivCover)
+                    }
                     if (!hasFocus) {
                         binding.root.post {
                             if (bindingAdapterPosition != RecyclerView.NO_POSITION && !binding.root.hasFocus()) {

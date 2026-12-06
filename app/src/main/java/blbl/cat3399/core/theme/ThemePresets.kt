@@ -22,18 +22,29 @@ object ThemePresets {
     }
 
     fun resolve(context: Context): Spec {
-        // Player is frozen for this iteration: do not follow preset.
-        val activity = context.findActivity()
-        if (activity is PlayerActivity || activity is LivePlayerActivity) {
-            return Spec(baseThemeRes = R.style.Theme_Blbl_Player_Fixed, overlayRes = null)
-        }
-
         val preset =
             AppPrefs.normalizeThemePreset(
                 runCatching { BiliClient.prefs.themePreset }.getOrNull(),
             )
 
+        val activity = context.findActivity()
+        if (activity is PlayerActivity || activity is LivePlayerActivity) {
+            val playerTheme =
+                if (preset == AppPrefs.THEME_PRESET_TVOS) {
+                    R.style.Theme_Blbl_Player_TvOs
+                } else {
+                    R.style.Theme_Blbl_Player_Fixed
+                }
+            return Spec(baseThemeRes = playerTheme, overlayRes = null)
+        }
+
         return when (preset) {
+            AppPrefs.THEME_PRESET_TVOS ->
+                Spec(
+                    baseThemeRes = R.style.Theme_Blbl_Base_TvOs,
+                    overlayRes = R.style.ThemeOverlay_Blbl_Accent_TvOs,
+                )
+
             AppPrefs.THEME_PRESET_TV_PINK ->
                 Spec(
                     baseThemeRes = R.style.Theme_Blbl_Base_PinkLight,

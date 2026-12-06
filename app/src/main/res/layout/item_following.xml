@@ -8,16 +8,16 @@
     android:clickable="true"
     android:focusable="true"
     android:stateListAnimator="@animator/blbl_focus_scale"
-    app:cardBackgroundColor="@android:color/transparent"
-    app:cardCornerRadius="10dp"
+    app:cardBackgroundColor="@color/blbl_settings_left_card_bg"
+    app:cardCornerRadius="16dp"
     app:cardElevation="0dp"
-    app:strokeColor="?attr/blblFocusStrokeFocusOnlyColor"
-    app:strokeWidth="2dp">
+    app:strokeWidth="0dp">
 
     <LinearLayout
         android:id="@+id/container"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
+        android:duplicateParentState="true"
         android:gravity="center_vertical"
         android:orientation="horizontal"
         android:paddingHorizontal="@dimen/following_container_padding_h">
@@ -58,10 +58,11 @@
             android:layout_height="@dimen/following_avatar_size"
             android:layout_marginStart="@dimen/following_name_margin_start"
             android:layout_weight="1"
+            android:duplicateParentState="true"
             android:ellipsize="end"
             android:gravity="center_vertical"
             android:maxLines="1"
-            android:textColor="?attr/colorOnSurface"
+            android:textColor="@color/tvos_settings_text_primary"
             android:textSize="@dimen/following_name_text_size" />
     </LinearLayout>
 </com.google.android.material.card.MaterialCardView>

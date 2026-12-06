@@ -406,6 +406,7 @@ class VideoDetailActivity : BaseActivity() {
                     title = detail.title?.trim()?.takeIf { it.isNotBlank() } ?: title
                     desc = detail.description?.trim().orEmpty()
                     coverUrl = detail.coverUrl?.trim()?.takeIf { it.isNotBlank() } ?: coverUrl
+                    blbl.cat3399.core.ui.TvOsAmbientBackdrop.loadUrlInto(binding.ivDetailAmbientBackdrop, coverUrl, lifecycleScope)
                     tabId = detail.tabId ?: tabId
                     tabName = detail.tabName?.trim()?.takeIf { it.isNotBlank() }
 

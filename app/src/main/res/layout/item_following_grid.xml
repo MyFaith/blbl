@@ -37,12 +37,13 @@
             android:layout_height="wrap_content"
             android:layout_gravity="top|end"
             android:layout_margin="@dimen/video_card_duration_padding_v"
-            android:background="#CCFF3B30"
-            android:paddingHorizontal="@dimen/video_card_duration_padding_h"
-            android:paddingVertical="@dimen/video_card_duration_padding_v"
+            android:background="@drawable/bg_tvos_live_badge"
+            android:paddingHorizontal="7dp"
+            android:paddingVertical="2dp"
             android:text="LIVE"
             android:textColor="@android:color/white"
             android:textSize="@dimen/video_card_duration_text_size"
+            android:textStyle="bold"
             android:visibility="gone" />
     </FrameLayout>
 

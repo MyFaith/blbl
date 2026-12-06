@@ -100,21 +100,23 @@
         android:clickable="true"
         android:focusable="true"
         android:stateListAnimator="@animator/blbl_focus_scale"
-        app:cardBackgroundColor="@android:color/transparent"
-        app:cardCornerRadius="14dp"
+        app:cardBackgroundColor="@color/tvos_pill_bg"
+        app:cardCornerRadius="999dp"
         app:cardElevation="0dp"
-        app:strokeColor="?attr/blblFocusStrokeColor"
-        app:strokeWidth="2dp"
+        app:strokeWidth="0dp"
         app:layout_constraintStart_toStartOf="@id/tv_title"
         app:layout_constraintTop_toBottomOf="@id/tv_meta">
 
         <LinearLayout
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:duplicateParentState="true"
             android:gravity="center_vertical"
             android:orientation="horizontal"
-            android:paddingHorizontal="12dp"
-            android:paddingVertical="10dp">
+            android:paddingStart="8dp"
+            android:paddingTop="6dp"
+            android:paddingEnd="18dp"
+            android:paddingBottom="6dp">
 
             <com.google.android.material.imageview.ShapeableImageView
                 android:id="@+id/iv_up_avatar"
@@ -129,11 +131,13 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="12dp"
+                android:duplicateParentState="true"
                 android:ellipsize="end"
                 android:maxWidth="320dp"
                 android:maxLines="1"
-                android:textColor="?attr/colorOnSurface"
-                android:textSize="22sp" />
+                android:textColor="@color/tvos_settings_text_primary"
+                android:textSize="22sp"
+                android:textStyle="bold" />
 
         </LinearLayout>
     </com.google.android.material.card.MaterialCardView>
@@ -196,11 +200,10 @@
         android:focusable="true"
         android:stateListAnimator="@animator/blbl_focus_scale"
         android:visibility="gone"
-        app:cardBackgroundColor="@android:color/transparent"
-        app:cardCornerRadius="14dp"
+        app:cardBackgroundColor="@color/tvos_pill_bg"
+        app:cardCornerRadius="999dp"
         app:cardElevation="0dp"
-        app:strokeColor="?attr/blblFocusStrokeColor"
-        app:strokeWidth="2dp"
+        app:strokeWidth="0dp"
         app:layout_constraintStart_toStartOf="@id/tv_title"
         app:layout_constraintTop_toBottomOf="@id/chip_group_tags">
 
@@ -208,27 +211,33 @@
             android:id="@+id/tv_tab"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:duplicateParentState="true"
             android:ellipsize="end"
             android:maxLines="1"
-            android:paddingHorizontal="12dp"
+            android:paddingHorizontal="16dp"
             android:paddingVertical="10dp"
-            android:textColor="?android:attr/textColorSecondary"
-            android:textSize="18sp" />
+            android:textColor="@color/tvos_settings_text_primary"
+            android:textSize="18sp"
+            android:textStyle="bold" />
     </com.google.android.material.card.MaterialCardView>
 
     <com.google.android.material.button.MaterialButton
         android:id="@+id/btn_play"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginTop="12dp"
+        android:layout_marginTop="14dp"
         android:focusable="true"
+        android:minHeight="48dp"
+        android:paddingHorizontal="28dp"
         android:stateListAnimator="@animator/blbl_focus_scale"
         android:text="播放"
-        android:textSize="22sp"
         android:textAllCaps="false"
-        app:cornerRadius="14dp"
-        app:strokeColor="?attr/blblFocusStrokeColor"
-        app:strokeWidth="2dp"
+        android:textColor="#FF10131A"
+        android:textSize="20sp"
+        android:textStyle="bold"
+        app:backgroundTint="#F5FFFFFF"
+        app:cornerRadius="999dp"
+        app:strokeWidth="0dp"
         app:layout_constraintStart_toStartOf="@id/tv_title"
         app:layout_constraintTop_toBottomOf="@id/card_tab" />
 
@@ -241,11 +250,10 @@
         android:contentDescription="@string/player_btn_comments"
         android:focusable="true"
         android:stateListAnimator="@animator/blbl_focus_scale"
-        app:cardBackgroundColor="@android:color/transparent"
-        app:cardCornerRadius="14dp"
+        app:cardBackgroundColor="@color/tvos_pill_bg"
+        app:cardCornerRadius="999dp"
         app:cardElevation="0dp"
-        app:strokeColor="?attr/blblFocusStrokeColor"
-        app:strokeWidth="2dp"
+        app:strokeWidth="0dp"
         app:layout_constraintBottom_toBottomOf="@id/btn_play"
         app:layout_constraintStart_toEndOf="@id/btn_play"
         app:layout_constraintTop_toTopOf="@id/btn_play">
@@ -255,9 +263,10 @@
             android:layout_width="match_parent"
             android:layout_height="match_parent"
             android:contentDescription="@string/app_name"
+            android:duplicateParentState="true"
             android:padding="10dp"
             android:src="@drawable/ic_action_like"
-            app:tint="?android:attr/textColorSecondary" />
+            app:tint="@color/tvos_settings_text_primary" />
     </blbl.cat3399.feature.player.HoldProgressCardView>
 
     <com.google.android.material.card.MaterialCardView
@@ -268,11 +277,10 @@
         android:clickable="true"
         android:focusable="true"
         android:stateListAnimator="@animator/blbl_focus_scale"
-        app:cardBackgroundColor="@android:color/transparent"
-        app:cardCornerRadius="14dp"
+        app:cardBackgroundColor="@color/tvos_pill_bg"
+        app:cardCornerRadius="999dp"
         app:cardElevation="0dp"
-        app:strokeColor="?attr/blblFocusStrokeColor"
-        app:strokeWidth="2dp"
+        app:strokeWidth="0dp"
         app:layout_constraintBottom_toBottomOf="@id/btn_like"
         app:layout_constraintStart_toEndOf="@id/btn_like"
         app:layout_constraintTop_toTopOf="@id/btn_like">
@@ -282,9 +290,10 @@
             android:layout_width="match_parent"
             android:layout_height="match_parent"
             android:contentDescription="@string/app_name"
+            android:duplicateParentState="true"
             android:padding="10dp"
             android:src="@drawable/ic_action_coin"
-            app:tint="?android:attr/textColorSecondary" />
+            app:tint="@color/tvos_settings_text_primary" />
     </com.google.android.material.card.MaterialCardView>
 
     <com.google.android.material.card.MaterialCardView
@@ -295,11 +304,10 @@
         android:clickable="true"
         android:focusable="true"
         android:stateListAnimator="@animator/blbl_focus_scale"
-        app:cardBackgroundColor="@android:color/transparent"
-        app:cardCornerRadius="14dp"
+        app:cardBackgroundColor="@color/tvos_pill_bg"
+        app:cardCornerRadius="999dp"
         app:cardElevation="0dp"
-        app:strokeColor="?attr/blblFocusStrokeColor"
-        app:strokeWidth="2dp"
+        app:strokeWidth="0dp"
         app:layout_constraintBottom_toBottomOf="@id/btn_coin"
         app:layout_constraintStart_toEndOf="@id/btn_coin"
         app:layout_constraintTop_toTopOf="@id/btn_coin">
@@ -309,9 +317,10 @@
             android:layout_width="match_parent"
             android:layout_height="match_parent"
             android:contentDescription="@string/app_name"
+            android:duplicateParentState="true"
             android:padding="10dp"
             android:src="@drawable/ic_action_fav"
-            app:tint="?android:attr/textColorSecondary" />
+            app:tint="@color/tvos_settings_text_primary" />
     </com.google.android.material.card.MaterialCardView>
 
     <com.google.android.material.card.MaterialCardView
@@ -322,11 +331,10 @@
         android:clickable="true"
         android:focusable="true"
         android:stateListAnimator="@animator/blbl_focus_scale"
-        app:cardBackgroundColor="@android:color/transparent"
-        app:cardCornerRadius="14dp"
+        app:cardBackgroundColor="@color/tvos_pill_bg"
+        app:cardCornerRadius="999dp"
         app:cardElevation="0dp"
-        app:strokeColor="?attr/blblFocusStrokeColor"
-        app:strokeWidth="2dp"
+        app:strokeWidth="0dp"
         app:layout_constraintBottom_toBottomOf="@id/btn_fav"
         app:layout_constraintStart_toEndOf="@id/btn_fav"
         app:layout_constraintTop_toTopOf="@id/btn_fav">
@@ -336,9 +344,10 @@
             android:layout_width="match_parent"
             android:layout_height="match_parent"
             android:contentDescription="@string/player_btn_comments"
+            android:duplicateParentState="true"
             android:padding="10dp"
             android:src="@drawable/ic_comment"
-            app:tint="?android:attr/textColorSecondary" />
+            app:tint="@color/tvos_settings_text_primary" />
     </com.google.android.material.card.MaterialCardView>
 
     <androidx.constraintlayout.widget.Barrier
@@ -357,12 +366,14 @@
         android:focusable="true"
         android:stateListAnimator="@animator/blbl_focus_scale"
         android:text="@string/my_btn_followed"
-        android:textSize="22sp"
         android:textAllCaps="false"
+        android:textColor="@color/tvos_settings_text_primary"
+        android:textSize="20sp"
+        android:textStyle="bold"
         android:visibility="gone"
-        app:cornerRadius="14dp"
-        app:strokeColor="?attr/blblFocusStrokeColor"
-        app:strokeWidth="2dp"
+        app:backgroundTint="@color/tvos_pill_bg"
+        app:cornerRadius="999dp"
+        app:strokeWidth="0dp"
         app:layout_constraintBottom_toBottomOf="@id/btn_play"
         app:layout_constraintStart_toEndOf="@id/barrier_play_row_end"
         app:layout_constraintTop_toTopOf="@id/btn_play" />
@@ -394,20 +405,20 @@
         android:focusable="true"
         android:stateListAnimator="@animator/blbl_focus_scale"
         android:visibility="gone"
-        app:cardBackgroundColor="?attr/colorSurface"
-        app:cardCornerRadius="12dp"
+        app:cardBackgroundColor="@color/tvos_pill_bg"
+        app:cardCornerRadius="999dp"
         app:cardElevation="0dp"
-        app:strokeColor="?attr/blblFocusStrokeColor"
-        app:strokeWidth="2dp"
+        app:strokeWidth="0dp"
         app:layout_constraintStart_toEndOf="@id/tv_parts_header"
         app:layout_constraintTop_toTopOf="@id/tv_parts_header">
 
         <LinearLayout
             android:layout_width="wrap_content"
             android:layout_height="match_parent"
+            android:duplicateParentState="true"
             android:gravity="center"
             android:orientation="horizontal"
-            android:paddingHorizontal="10dp">
+            android:paddingHorizontal="12dp">
 
             <ImageView
                 android:id="@+id/iv_parts_order_icon"
@@ -415,14 +426,16 @@
                 android:layout_height="18dp"
                 android:layout_marginEnd="6dp"
                 android:contentDescription="@string/my_episode_order"
+                android:duplicateParentState="true"
                 android:src="@drawable/ic_sort"
-                app:tint="?android:attr/textColorSecondary" />
+                app:tint="@color/tvos_settings_text_primary" />
 
             <TextView
                 android:id="@+id/tv_parts_order"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:textColor="?android:attr/textColorSecondary"
+                android:duplicateParentState="true"
+                android:textColor="@color/tvos_settings_text_primary"
                 android:textSize="14sp" />
         </LinearLayout>
     </com.google.android.material.card.MaterialCardView>
@@ -466,20 +479,20 @@
         android:focusable="true"
         android:stateListAnimator="@animator/blbl_focus_scale"
         android:visibility="gone"
-        app:cardBackgroundColor="?attr/colorSurface"
-        app:cardCornerRadius="12dp"
+        app:cardBackgroundColor="@color/tvos_pill_bg"
+        app:cardCornerRadius="999dp"
         app:cardElevation="0dp"
-        app:strokeColor="?attr/blblFocusStrokeColor"
-        app:strokeWidth="2dp"
+        app:strokeWidth="0dp"
         app:layout_constraintStart_toEndOf="@id/tv_season_header"
         app:layout_constraintTop_toTopOf="@id/tv_season_header">
 
         <LinearLayout
             android:layout_width="wrap_content"
             android:layout_height="match_parent"
+            android:duplicateParentState="true"
             android:gravity="center"
             android:orientation="horizontal"
-            android:paddingHorizontal="10dp">
+            android:paddingHorizontal="12dp">
 
             <ImageView
                 android:id="@+id/iv_season_order_icon"
@@ -487,6 +500,7 @@
                 android:layout_height="18dp"
                 android:layout_marginEnd="6dp"
                 android:contentDescription="@string/my_episode_order"
+                android:duplicateParentState="true"
                 android:src="@drawable/ic_sort"
                 app:tint="?android:attr/textColorSecondary" />
 

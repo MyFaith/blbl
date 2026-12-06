@@ -20,6 +20,7 @@ import androidx.core.view.WindowInsetsCompat
 import blbl.cat3399.R
 import blbl.cat3399.core.ui.FocusReturn
 import blbl.cat3399.core.ui.FocusTreeUtils
+import blbl.cat3399.core.ui.TvOsFocusEffect
 import blbl.cat3399.core.ui.userScaledContext
 import java.lang.ref.WeakReference
 import kotlin.math.max
@@ -371,13 +372,8 @@ internal class PopupHost private constructor(
 
         onModalAttached?.invoke(overlay)
 
-        // Animate in.
-        overlay.alpha = 0f
-        card.alpha = 0f
-        card.scaleX = 0.96f
-        card.scaleY = 0.96f
-        overlay.animate().alpha(1f).setDuration(160L).start()
-        card.animate().alpha(1f).scaleX(1f).scaleY(1f).setDuration(180L).start()
+        // Animate in with tvOS spring physics.
+        TvOsFocusEffect.playModalEntrance(overlay, card)
 
         val entry =
             ModalEntry(

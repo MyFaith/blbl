@@ -33,6 +33,8 @@ import blbl.cat3399.core.ui.BaseActivity
 import blbl.cat3399.core.ui.FocusReturn
 import blbl.cat3399.core.ui.FocusTreeUtils
 import blbl.cat3399.core.ui.Immersive
+import blbl.cat3399.core.ui.ThemeColor
+import blbl.cat3399.core.ui.TvOsAmbientBackdrop
 import blbl.cat3399.core.ui.TabContentSwitchFocusHost
 import blbl.cat3399.core.ui.cloneInUserScale
 import blbl.cat3399.core.ui.dispatchToAncestorDpadItemKeyHandler
@@ -107,6 +109,11 @@ class MainActivity : BaseActivity(), SidebarFocusHost {
         needForceInitialSidebarFocus = safeState == null
         binding = ActivityMainBinding.inflate(layoutInflater.cloneInUserScale(this))
         setContentView(binding.root)
+        TvOsAmbientBackdrop.registerHost(binding.ivAmbientBackdrop)
+        binding.glassSidebar.cornerRadiusPx = 24f * resources.displayMetrics.density
+        binding.glassSidebar.glassTintColor = 0x5E151B28
+        binding.glassSidebar.blurRadius = 7
+        binding.glassSidebar.attachTo(binding.ambientBackdropLayer)
         Immersive.apply(this, BiliClient.prefs.fullscreenEnabled)
         setSidebarExpanded(expanded = true)
         launchNavId = resolveLaunchNavId()
@@ -122,6 +129,25 @@ class MainActivity : BaseActivity(), SidebarFocusHost {
             }
             showUserInfoOverlay()
         }
+        fun bindTvOsCircleButtonFocus(
+            card: com.google.android.material.card.MaterialCardView,
+            icon: android.widget.ImageView,
+        ) {
+            fun applyState(focused: Boolean) {
+                card.setCardBackgroundColor(if (focused) 0xF5FFFFFF.toInt() else 0x1FFFFFFF)
+                val tint =
+                    if (focused) {
+                        0xFF10131A.toInt()
+                    } else {
+                        ThemeColor.resolve(this, R.attr.blblOnPageBackdrop, R.color.blbl_text)
+                    }
+                icon.imageTintList = android.content.res.ColorStateList.valueOf(tint)
+            }
+            applyState(card.isFocused)
+            card.setOnFocusChangeListener { _, hasFocus -> applyState(hasFocus) }
+        }
+        bindTvOsCircleButtonFocus(binding.btnSidebarFeedScroll, binding.ivSidebarFeedScroll)
+        bindTvOsCircleButtonFocus(binding.btnSidebarSettings, binding.ivSidebarSettings)
         binding.btnSidebarFeedScroll.setOnClickListener { FeedScrollLauncher.launch(this, lifecycleScope) }
         binding.btnSidebarSettings.setOnClickListener { startActivity(Intent(this, SettingsActivity::class.java)) }
 
@@ -240,6 +266,7 @@ class MainActivity : BaseActivity(), SidebarFocusHost {
     }
 
     override fun onDestroy() {
+        TvOsAmbientBackdrop.unregisterHost(binding.ivAmbientBackdrop)
         focusListener?.let { binding.root.viewTreeObserver.removeOnGlobalFocusChangeListener(it) }
         focusListener = null
         super.onDestroy()
@@ -1289,10 +1316,12 @@ class MainActivity : BaseActivity(), SidebarFocusHost {
         val mainLayoutParams = binding.mainContainer.layoutParams as? ConstraintLayout.LayoutParams ?: return
         if (expanded) {
             binding.sidebar.visibility = View.VISIBLE
+            binding.glassSidebar.visibility = View.VISIBLE
             mainLayoutParams.startToStart = ConstraintLayout.LayoutParams.UNSET
             mainLayoutParams.startToEnd = R.id.sidebar
         } else {
             binding.sidebar.visibility = View.GONE
+            binding.glassSidebar.visibility = View.GONE
             mainLayoutParams.startToEnd = ConstraintLayout.LayoutParams.UNSET
             mainLayoutParams.startToStart = ConstraintLayout.LayoutParams.PARENT_ID
         }

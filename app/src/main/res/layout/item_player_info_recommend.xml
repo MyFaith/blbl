@@ -7,11 +7,10 @@
     android:clickable="true"
     android:focusable="true"
     android:stateListAnimator="@animator/blbl_focus_scale"
-    app:cardBackgroundColor="#1AFFFFFF"
-    app:cardCornerRadius="12dp"
+    app:cardBackgroundColor="@color/tvos_pill_bg"
+    app:cardCornerRadius="14dp"
     app:cardElevation="0dp"
-    app:strokeColor="?attr/blblFocusStrokeColor"
-    app:strokeWidth="2dp">
+    app:strokeWidth="0dp">
 
     <LinearLayout
         android:layout_width="match_parent"

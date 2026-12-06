@@ -43,6 +43,7 @@ class CategoryFragment : Fragment(), VideoGridTabSwitchFocusHost, BackPressHandl
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        binding.glassTopBar.bindFloatingTabBar(binding.tabLayout, binding.viewPager, childFragmentManager)
         setZones(CategoryZones.visibleZones(BiliClient.prefs), force = true)
         binding.tabLayout.addOnTabSelectedListener(
             object : TabLayout.OnTabSelectedListener {

@@ -50,9 +50,11 @@
                 android:stateListAnimator="@animator/blbl_focus_scale"
                 android:text="关注"
                 android:textAllCaps="false"
-                app:cornerRadius="20dp"
-                app:strokeColor="?attr/blblFocusStrokeColor"
-                app:strokeWidth="2dp"
+                android:textColor="@color/tvos_settings_text_primary"
+                android:textStyle="bold"
+                app:backgroundTint="@color/tvos_pill_bg"
+                app:cornerRadius="999dp"
+                app:strokeWidth="0dp"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintTop_toTopOf="@id/iv_avatar" />
 

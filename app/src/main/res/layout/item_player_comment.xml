@@ -7,10 +7,10 @@
     android:clickable="true"
     android:focusable="true"
     android:stateListAnimator="@animator/blbl_comment_card_focus_scale"
-    app:cardBackgroundColor="@android:color/black"
-    app:cardCornerRadius="@dimen/player_comment_item_corner_radius"
+    app:cardBackgroundColor="#B3141822"
+    app:cardCornerRadius="16dp"
     app:strokeColor="?attr/blblFocusStrokeColor"
-    app:strokeWidth="@dimen/player_comment_item_stroke_width">
+    app:strokeWidth="1.5dp">
 
     <androidx.constraintlayout.widget.ConstraintLayout
         android:layout_width="match_parent"

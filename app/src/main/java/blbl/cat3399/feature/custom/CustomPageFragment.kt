@@ -55,6 +55,7 @@ class CustomPageFragment : Fragment(), TabContentSwitchFocusHost, BackPressHandl
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        binding.glassTopBar.bindFloatingTabBar(binding.tabLayout, binding.viewPager, childFragmentManager)
         syncTabs(force = true)
     }
 
@@ -150,6 +151,7 @@ class CustomPageFragment : Fragment(), TabContentSwitchFocusHost, BackPressHandl
         pageCallback?.let { b.viewPager.unregisterOnPageChangeCallback(it) }
         pageCallback = null
         b.tabLayout.removeOnTabSelectedListener(tabReselectRefreshListener)
+        b.tabBarGlassContainer.visibility = View.GONE
         b.tabLayout.visibility = View.GONE
         b.viewPager.visibility = View.GONE
         b.tvEmpty.visibility = View.VISIBLE
@@ -162,6 +164,7 @@ class CustomPageFragment : Fragment(), TabContentSwitchFocusHost, BackPressHandl
     ) {
         val b = _binding ?: return
         b.tvEmpty.visibility = View.GONE
+        b.tabBarGlassContainer.visibility = View.VISIBLE
         b.tabLayout.visibility = View.VISIBLE
         b.viewPager.visibility = View.VISIBLE
 

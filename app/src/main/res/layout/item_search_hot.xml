@@ -8,16 +8,16 @@
     android:clickable="true"
     android:focusable="true"
     android:stateListAnimator="@animator/blbl_focus_scale"
-    app:cardBackgroundColor="?attr/colorSurface"
-    app:cardCornerRadius="18dp"
+    app:cardBackgroundColor="@color/tvos_pill_bg"
+    app:cardCornerRadius="999dp"
     app:cardElevation="0dp"
-    app:strokeColor="?attr/blblFocusStrokeColor"
-    app:strokeWidth="2dp">
+    app:strokeWidth="0dp">
 
     <LinearLayout
         android:id="@+id/container"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:duplicateParentState="true"
         android:gravity="center_vertical"
         android:orientation="horizontal"
         android:paddingHorizontal="@dimen/search_hot_padding_h"
@@ -29,18 +29,20 @@
             android:layout_height="@dimen/search_hot_icon_size"
             android:layout_marginEnd="@dimen/search_hot_icon_margin_end"
             android:contentDescription="@string/tab_search"
+            android:duplicateParentState="true"
             android:src="@drawable/ic_hot_fire"
-            app:tint="?android:attr/textColorSecondary" />
+            app:tint="@color/tvos_settings_text_secondary" />
 
         <TextView
             android:id="@+id/tv_keyword"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
+            android:duplicateParentState="true"
             android:ellipsize="end"
             android:maxLines="1"
             android:text="hot"
-            android:textColor="?attr/colorOnSurface"
+            android:textColor="@color/tvos_settings_text_primary"
             android:textSize="@dimen/search_hot_text_size" />
     </LinearLayout>
 </com.google.android.material.card.MaterialCardView>

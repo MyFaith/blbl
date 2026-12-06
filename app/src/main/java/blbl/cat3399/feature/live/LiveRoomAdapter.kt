@@ -8,6 +8,8 @@ import blbl.cat3399.R
 import blbl.cat3399.core.image.ImageLoader
 import blbl.cat3399.core.image.ImageUrl
 import blbl.cat3399.core.model.LiveRoomCard
+import blbl.cat3399.core.ui.TvOsAmbientBackdrop
+import blbl.cat3399.core.ui.TvOsFocusEffect
 import blbl.cat3399.core.ui.cloneInUserScale
 import blbl.cat3399.core.util.Format
 import blbl.cat3399.databinding.ItemLiveCardBinding
@@ -76,6 +78,26 @@ class LiveRoomAdapter(
             ImageLoader.loadInto(binding.ivCover, ImageUrl.cover(item.coverUrl))
 
             applyStatsOverlayTranslation()
+
+            TvOsFocusEffect.resetPosterCard(
+                posterCard = binding.cardPoster,
+                sheenView = binding.vTvosSheen,
+                titleView = binding.tvTitle,
+                subtitleView = binding.tvSubtitle,
+                focused = binding.root.isFocused,
+            )
+            binding.root.setOnFocusChangeListener { _, hasFocus ->
+                TvOsFocusEffect.onPosterCardFocusChanged(
+                    posterCard = binding.cardPoster,
+                    sheenView = binding.vTvosSheen,
+                    titleView = binding.tvTitle,
+                    subtitleView = binding.tvSubtitle,
+                    hasFocus = hasFocus,
+                )
+                if (hasFocus) {
+                    TvOsAmbientBackdrop.updateFromCoverView(binding.ivCover)
+                }
+            }
 
             binding.root.setOnClickListener {
                 val pos = bindingAdapterPosition.takeIf { it != RecyclerView.NO_POSITION } ?: return@setOnClickListener

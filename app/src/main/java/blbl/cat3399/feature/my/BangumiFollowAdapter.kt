@@ -7,6 +7,8 @@ import androidx.recyclerview.widget.RecyclerView
 import blbl.cat3399.core.image.ImageLoader
 import blbl.cat3399.core.image.ImageUrl
 import blbl.cat3399.core.model.BangumiSeason
+import blbl.cat3399.core.ui.TvOsAmbientBackdrop
+import blbl.cat3399.core.ui.TvOsFocusEffect
 import blbl.cat3399.core.ui.cloneInUserScale
 import blbl.cat3399.core.util.pgcAccessBadgeTextOf
 import blbl.cat3399.databinding.ItemBangumiFollowBinding
@@ -81,6 +83,26 @@ class BangumiFollowAdapter(
             binding.tvSubtitle.text = subtitle
             binding.tvSubtitle.isVisible = subtitle.isNotBlank()
             ImageLoader.loadInto(binding.ivCover, ImageUrl.poster(item.coverUrl))
+
+            TvOsFocusEffect.resetPosterCard(
+                posterCard = binding.cardPoster,
+                sheenView = binding.vTvosSheen,
+                titleView = binding.tvTitle,
+                subtitleView = binding.tvSubtitle,
+                focused = binding.root.isFocused,
+            )
+            binding.root.setOnFocusChangeListener { _, hasFocus ->
+                TvOsFocusEffect.onPosterCardFocusChanged(
+                    posterCard = binding.cardPoster,
+                    sheenView = binding.vTvosSheen,
+                    titleView = binding.tvTitle,
+                    subtitleView = binding.tvSubtitle,
+                    hasFocus = hasFocus,
+                )
+                if (hasFocus) {
+                    TvOsAmbientBackdrop.updateFromCoverView(binding.ivCover)
+                }
+            }
 
             binding.root.setOnClickListener {
                 val pos = bindingAdapterPosition.takeIf { it != RecyclerView.NO_POSITION } ?: return@setOnClickListener

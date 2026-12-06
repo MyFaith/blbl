@@ -67,7 +67,7 @@ class AppPrefs(context: Context) {
 
     var themePreset: String
         get() {
-            return normalizeThemePreset(prefs.getString(KEY_THEME_PRESET, THEME_PRESET_DEFAULT))
+            return normalizeThemePreset(prefs.getString(KEY_THEME_PRESET, THEME_PRESET_TVOS))
         }
         set(value) {
             prefs.edit().putString(KEY_THEME_PRESET, normalizeThemePreset(value)).apply()
@@ -1029,6 +1029,7 @@ class AppPrefs(context: Context) {
         const val UI_SCALE_FACTOR_STEP = 0.05f
         const val UI_SCALE_FACTOR_DEFAULT = 1.00f
 
+        const val THEME_PRESET_TVOS = "tvos"
         const val THEME_PRESET_DEFAULT = "default"
         const val THEME_PRESET_TV_PINK = "tv_pink"
         const val THEME_PRESET_TV_PINK_ILLUSTRATION = "tv_pink_illustration"
@@ -1389,9 +1390,11 @@ class AppPrefs(context: Context) {
 
         fun normalizeThemePreset(value: String?): String {
             return when (value?.trim()) {
+                THEME_PRESET_TVOS -> THEME_PRESET_TVOS
                 THEME_PRESET_TV_PINK -> THEME_PRESET_TV_PINK
                 THEME_PRESET_TV_PINK_ILLUSTRATION -> THEME_PRESET_TV_PINK_ILLUSTRATION
-                else -> THEME_PRESET_DEFAULT
+                THEME_PRESET_DEFAULT -> THEME_PRESET_DEFAULT
+                else -> THEME_PRESET_TVOS
             }
         }
 

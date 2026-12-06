@@ -3,29 +3,51 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="?attr/blblPageBackdrop">
-
-    <blbl.cat3399.core.ui.UserScaleTabLayout
-        android:id="@+id/tab_layout"
-        style="@style/Widget.Blbl.TabLayout"
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:background="@android:color/transparent"
-        android:focusable="false"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent"
-        app:tabMode="scrollable" />
+    android:background="@android:color/transparent"
+    android:clipChildren="false"
+    android:clipToPadding="false">
 
     <androidx.viewpager2.widget.ViewPager2
         android:id="@+id/view_pager"
         android:layout_width="0dp"
         android:layout_height="0dp"
-        android:background="?attr/blblContentBackground"
+        android:background="@android:color/transparent"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/tab_layout" />
+        app:layout_constraintTop_toTopOf="parent" />
+
+    <FrameLayout
+        android:id="@+id/tab_bar_glass_container"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginHorizontal="16dp"
+        android:layout_marginTop="10dp"
+        android:clipChildren="false"
+        android:clipToPadding="false"
+        android:elevation="12dp"
+        app:layout_constrainedWidth="true"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent">
+
+        <blbl.cat3399.core.ui.TvOsGlassBlurView
+            android:id="@+id/glass_top_bar"
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            android:layout_gravity="fill" />
+
+        <blbl.cat3399.core.ui.UserScaleTabLayout
+            android:id="@+id/tab_layout"
+            style="@style/Widget.Blbl.TabLayout"
+            android:layout_width="wrap_content"
+            android:layout_height="52dp"
+            android:background="@android:color/transparent"
+            android:focusable="false"
+            android:padding="0dp"
+            app:tabContentStart="0dp"
+            app:tabMode="scrollable" />
+    </FrameLayout>
 
     <TextView
         android:id="@+id/tv_empty"

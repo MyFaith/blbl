@@ -96,18 +96,31 @@ class SidebarNavAdapter(
             binding.ivIcon.setImageResource(item.iconRes)
             binding.tvLabel.text = item.title
             binding.tvLabel.visibility = if (showLabelsAlways || selected) View.VISIBLE else View.GONE
-            val ctx = binding.root.context
-            binding.card.setCardBackgroundColor(
-                if (selected) ThemeColor.resolve(ctx, R.attr.blblAccentContainer, R.color.blbl_surface) else 0x00000000,
-            )
             binding.card.isSelected = selected
-            val iconTint =
-                if (selected) {
-                    ThemeColor.resolve(ctx, R.attr.blblAccent, R.color.blbl_purple)
-                } else {
-                    ThemeColor.resolve(ctx, R.attr.blblOnPageBackdropSecondary, R.color.blbl_text_secondary)
-                }
-            binding.ivIcon.imageTintList = ColorStateList.valueOf(iconTint)
+
+            fun applyTvOsPillVisual(focused: Boolean) {
+                val ctx = binding.root.context
+                val cardBg =
+                    when {
+                        focused -> 0xF5FFFFFF.toInt()
+                        selected -> 0x2BFFFFFF
+                        else -> 0x00000000
+                    }
+                val fgTint =
+                    when {
+                        focused -> 0xFF10131A.toInt()
+                        selected -> ThemeColor.resolve(ctx, R.attr.blblOnPageBackdrop, R.color.blbl_text)
+                        else -> ThemeColor.resolve(ctx, R.attr.blblOnPageBackdropSecondary, R.color.blbl_text_secondary)
+                    }
+                binding.card.setCardBackgroundColor(cardBg)
+                binding.ivIcon.imageTintList = ColorStateList.valueOf(fgTint)
+                binding.tvLabel.setTextColor(fgTint)
+            }
+
+            applyTvOsPillVisual(binding.card.isFocused)
+            binding.card.setOnFocusChangeListener { _, hasFocus ->
+                applyTvOsPillVisual(hasFocus)
+            }
 
             val heightRes =
                 when {

@@ -243,7 +243,7 @@ class UserScaleTabLayout @JvmOverloads constructor(
             changed = true
         }
 
-        val colors = tabTextColors
+        val colors = androidx.core.content.ContextCompat.getColorStateList(context, R.color.tvos_tab_text_color) ?: tabTextColors
         if (colors != null && tv.textColors != colors) {
             tv.setTextColor(colors)
             changed = true

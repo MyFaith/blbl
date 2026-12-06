@@ -8,19 +8,19 @@
     android:clickable="true"
     android:focusable="true"
     android:stateListAnimator="@animator/blbl_focus_scale"
-    app:cardBackgroundColor="?attr/colorSurface"
-    app:cardCornerRadius="12dp"
+    app:cardBackgroundColor="@color/tvos_pill_bg"
+    app:cardCornerRadius="14dp"
     app:cardElevation="0dp"
-    app:strokeColor="?attr/blblFocusStrokeColor"
-    app:strokeWidth="2dp">
+    app:strokeWidth="0dp">
 
     <TextView
         android:id="@+id/tv_label"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
+        android:duplicateParentState="true"
         android:gravity="center"
         android:text="A"
-        android:textColor="?attr/colorOnSurface"
+        android:textColor="@color/tvos_settings_text_primary"
         android:textSize="18sp"
         android:textStyle="bold" />
 </com.google.android.material.card.MaterialCardView>
