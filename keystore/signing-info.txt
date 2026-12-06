@@ -1,0 +1,7 @@
+Keystore File: keystore/release.keystore
+Key Alias: myfaith
+Store Password: blblmyfaith
+Key Password: blblmyfaith
+
+Build Command:
+./gradlew :app:assembleRelease -PRELEASE_STORE_PASSWORD=blblmyfaith -PRELEASE_KEY_ALIAS=myfaith -PRELEASE_KEY_PASSWORD=blblmyfaith
