@@ -5,12 +5,13 @@
     android:layout_height="wrap_content"
     android:layout_marginBottom="@dimen/player_comment_item_margin_bottom"
     android:clickable="true"
+    android:clipChildren="false"
+    android:clipToPadding="false"
     android:focusable="true"
-    android:stateListAnimator="@animator/blbl_comment_card_focus_scale"
-    app:cardBackgroundColor="#B3141822"
+    app:cardBackgroundColor="#B31E1E20"
     app:cardCornerRadius="16dp"
-    app:strokeColor="?attr/blblFocusStrokeColor"
-    app:strokeWidth="1.5dp">
+    app:cardElevation="0dp"
+    app:strokeWidth="0dp">
 
     <androidx.constraintlayout.widget.ConstraintLayout
         android:layout_width="match_parent"

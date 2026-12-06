@@ -3,29 +3,89 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="?attr/blblPageBackdrop">
+    android:background="@android:color/transparent"
+    android:clipChildren="false"
+    android:clipToPadding="false">
 
-    <TextView
-        android:id="@+id/tv_tip"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="@string/my_need_login"
-        android:textColor="?attr/blblOnPageBackdrop"
-        android:textSize="18sp"
-        app:layout_constraintBottom_toTopOf="@id/btn_login"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintVertical_chainStyle="packed" />
+    <blbl.cat3399.core.ui.TvOsGlassBlurView
+        android:id="@+id/glass_login_card"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:elevation="10dp"
+        app:layout_constraintBottom_toBottomOf="@id/card_login_content"
+        app:layout_constraintEnd_toEndOf="@id/card_login_content"
+        app:layout_constraintStart_toStartOf="@id/card_login_content"
+        app:layout_constraintTop_toTopOf="@id/card_login_content" />
 
-    <com.google.android.material.button.MaterialButton
-        android:id="@+id/btn_login"
-        android:layout_width="wrap_content"
+    <LinearLayout
+        android:id="@+id/card_login_content"
+        android:layout_width="460dp"
         android:layout_height="wrap_content"
-        android:text="@string/my_qr_login"
+        android:clipChildren="false"
+        android:clipToPadding="false"
+        android:elevation="12dp"
+        android:gravity="center_horizontal"
+        android:orientation="vertical"
+        android:paddingHorizontal="36dp"
+        android:paddingVertical="36dp"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/tv_tip" />
+        app:layout_constraintTop_toTopOf="parent">
+
+        <FrameLayout
+            android:layout_width="68dp"
+            android:layout_height="68dp"
+            android:background="@drawable/bg_tvos_login_icon_badge">
+
+            <ImageView
+                android:layout_width="32dp"
+                android:layout_height="32dp"
+                android:layout_gravity="center"
+                android:contentDescription="@null"
+                android:src="@drawable/ic_nav_my"
+                app:tint="?attr/blblOnPageBackdrop" />
+        </FrameLayout>
+
+        <TextView
+            android:id="@+id/tv_tip"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="20dp"
+            android:gravity="center"
+            android:text="@string/my_need_login"
+            android:textColor="?attr/blblOnPageBackdrop"
+            android:textSize="24sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/tv_sub_tip"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:gravity="center"
+            android:lineSpacingExtra="3dp"
+            android:text="@string/my_need_login_subtitle"
+            android:textColor="?attr/blblOnPageBackdropSecondary"
+            android:textSize="14sp" />
+
+        <TextView
+            android:id="@+id/btn_login"
+            android:layout_width="wrap_content"
+            android:layout_height="48dp"
+            android:layout_marginTop="26dp"
+            android:background="@drawable/bg_tvos_login_pill_btn"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center"
+            android:minWidth="208dp"
+            android:paddingHorizontal="30dp"
+            android:stateListAnimator="@animator/blbl_focus_scale"
+            android:text="@string/my_qr_login"
+            android:textColor="@color/tvos_settings_text_primary"
+            android:textSize="16sp"
+            android:textStyle="bold" />
+
+    </LinearLayout>
 
 </androidx.constraintlayout.widget.ConstraintLayout>

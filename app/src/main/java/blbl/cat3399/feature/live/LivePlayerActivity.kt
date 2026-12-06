@@ -1924,8 +1924,15 @@ class LivePlayerActivity : BaseActivity() {
     }
 
     private fun updateDanmakuButton() {
-        binding.btnDanmaku.imageTintList = null
-        binding.btnDanmaku.isSelected = session.danmaku.enabled
+        val enabled = session.danmaku.enabled
+        binding.btnDanmaku.isSelected = enabled
+        val colorRes =
+            if (enabled) {
+                blbl.cat3399.R.color.tvos_player_btn_tint_active
+            } else {
+                blbl.cat3399.R.color.tvos_player_btn_tint
+            }
+        binding.btnDanmaku.imageTintList = androidx.core.content.ContextCompat.getColorStateList(this, colorRes)
     }
 
     private fun updateDebugOverlay() {

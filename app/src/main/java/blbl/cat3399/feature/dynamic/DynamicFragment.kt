@@ -5,6 +5,7 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.FrameLayout
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.GridLayoutManager
@@ -55,6 +56,8 @@ class DynamicFragment : Fragment(), RefreshKeyHandler, BackPressHandler {
         val offset: String?,
     )
 
+    private var rootContainer: FrameLayout? = null
+    private var renderedLoggedIn: Boolean? = null
     private var _bindingLogin: FragmentDynamicLoginBinding? = null
     private var _binding: FragmentDynamicBinding? = null
 
@@ -88,23 +91,54 @@ class DynamicFragment : Fragment(), RefreshKeyHandler, BackPressHandler {
     private var pendingFocusFirstFeedCardAfterRefresh: Boolean = false
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
-        if (!loggedIn) {
-            _bindingLogin = FragmentDynamicLoginBinding.inflate(inflater, container, false)
-            return _bindingLogin!!.root
-        }
-        _binding = FragmentDynamicBinding.inflate(inflater, container, false)
-        return _binding!!.root
+        val frame =
+            FrameLayout(requireContext()).apply {
+                layoutParams =
+                    ViewGroup.LayoutParams(
+                        ViewGroup.LayoutParams.MATCH_PARENT,
+                        ViewGroup.LayoutParams.MATCH_PARENT,
+                    )
+                clipChildren = false
+                clipToPadding = false
+            }
+        rootContainer = frame
+        renderedLoggedIn = null
+        return frame
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
-        if (!loggedIn) {
-            _bindingLogin?.btnLogin?.setOnClickListener {
+        syncLoginState()
+    }
+
+    fun syncLoginState() {
+        val container = rootContainer ?: return
+        if (!isAdded) return
+        val isLoggedIn = loggedIn
+        if (renderedLoggedIn == isLoggedIn) return
+
+        releaseContentViews()
+        container.removeAllViews()
+        renderedLoggedIn = isLoggedIn
+        val inflater = LayoutInflater.from(requireContext())
+
+        if (!isLoggedIn) {
+            val loginBinding = FragmentDynamicLoginBinding.inflate(inflater, container, false)
+            _bindingLogin = loginBinding
+            container.addView(loginBinding.root)
+            loginBinding.glassLoginCard.bindFrostedCard(activity?.findViewById(R.id.ambient_backdrop_layer))
+            loginBinding.btnLogin.setOnClickListener {
                 startActivity(Intent(requireContext(), QrLoginActivity::class.java))
             }
             return
         }
 
-        val binding = _binding ?: return
+        val binding = FragmentDynamicBinding.inflate(inflater, container, false)
+        _binding = binding
+        container.addView(binding.root)
+        bindDynamicContent(binding)
+    }
+
+    private fun bindDynamicContent(binding: FragmentDynamicBinding) {
 
         followAdapter = FollowingAdapter(::onFollowingClicked)
         binding.recyclerFollowing.layoutManager = LinearLayoutManager(requireContext())
@@ -577,19 +611,27 @@ class DynamicFragment : Fragment(), RefreshKeyHandler, BackPressHandler {
         return true
     }
 
-    override fun onDestroyView() {
+    private fun releaseContentViews() {
         _bindingLogin = null
         dynamicGridController?.release()
         dynamicGridController = null
         followingListController?.release()
         followingListController = null
+        requestToken++
         followRequestToken++
         _binding = null
+    }
+
+    override fun onDestroyView() {
+        releaseContentViews()
+        rootContainer = null
+        renderedLoggedIn = null
         super.onDestroyView()
     }
 
     override fun onResume() {
         super.onResume()
+        syncLoginState()
         (_binding?.recyclerDynamic?.layoutManager as? GridLayoutManager)?.let { lm ->
             val desired = spanCountForWidth()
             if (lm.spanCount != desired) lm.spanCount = desired

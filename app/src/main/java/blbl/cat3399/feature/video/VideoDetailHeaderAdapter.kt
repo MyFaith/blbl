@@ -453,13 +453,13 @@ class VideoDetailHeaderAdapter(
             binding.btnCoin.isVisible = showActions
             binding.btnFav.isVisible = showActions
             binding.btnComments.isVisible = showCommentsAction && onCommentsClick != null
+            val activeColor = ContextCompat.getColorStateList(binding.root.context, blbl.cat3399.R.color.tvos_player_btn_tint_active)
+            val inactiveColor = ContextCompat.getColorStateList(binding.root.context, blbl.cat3399.R.color.tvos_player_btn_tint)
+            binding.ivComments.imageTintList = inactiveColor
             if (showActions) {
-                val activeColor = ContextCompat.getColorStateList(binding.root.context, blbl.cat3399.R.color.blbl_blue)
-                val inactiveColor = ContextCompat.getColorStateList(binding.root.context, blbl.cat3399.R.color.blbl_text_secondary)
                 binding.ivLike.imageTintList = if (actionLiked) activeColor else inactiveColor
                 binding.ivCoin.imageTintList = if (actionCoinCount > 0) activeColor else inactiveColor
                 binding.ivFav.imageTintList = if (actionFavored) activeColor else inactiveColor
-                binding.ivComments.imageTintList = inactiveColor
             } else {
                 likeHoldController.cancel(resetTriggered = true)
             }

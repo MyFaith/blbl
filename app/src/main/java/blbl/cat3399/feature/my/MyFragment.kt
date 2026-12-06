@@ -30,6 +30,10 @@ class MyFragment : Fragment(), BackPressHandler, MyNavigator, TabContentSwitchFo
 
     override fun onResume() {
         super.onResume()
+        syncLoginState()
+    }
+
+    fun syncLoginState() {
         if (childFragmentManager.backStackEntryCount == 0) {
             showRootForLoginState()
         }

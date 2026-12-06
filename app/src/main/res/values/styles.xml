@@ -1,5 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <style name="Widget.Blbl.CardView" parent="Widget.MaterialComponents.CardView">
+        <item name="rippleColor">@android:color/transparent</item>
+        <item name="cardForegroundColor">@android:color/transparent</item>
+        <item name="cardPreventCornerOverlap">false</item>
+        <item name="android:defaultFocusHighlightEnabled">false</item>
+    </style>
+
     <style name="ShapeAppearanceOverlay_Blbl_Circular">
         <item name="cornerFamily">rounded</item>
         <item name="cornerSize">50%</item>

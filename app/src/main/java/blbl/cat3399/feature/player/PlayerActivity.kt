@@ -239,6 +239,14 @@ class PlayerActivity : BaseActivity() {
     internal var playerInfoShelfUsesRecommendFallback: Boolean = false
 
     internal var feedScrollMode: Boolean = false
+    internal var feedScrollHoldKeyCode: Int = 0
+    internal var feedScrollHoldStartMs: Long = 0L
+    internal var feedScrollHoldDownCount: Int = 0
+    internal var feedScrollHoldKeyDown: Boolean = false
+    internal var feedScrollHoldTriggered: Boolean = false
+    internal var feedScrollHoldJob: Job? = null
+    internal var feedScrollReleaseGraceJob: Job? = null
+    internal var feedScrollHoldHintText: String? = null
     internal var pageListToken: String? = null
     internal var pageListSource: String? = null
     internal var pageListItems: List<PlayerPlaylistItem> = emptyList()
@@ -1547,10 +1555,21 @@ class PlayerActivity : BaseActivity() {
                     return true
                 }
             }
+
+            if (
+                (keyCode == KeyEvent.KEYCODE_DPAD_UP || keyCode == KeyEvent.KEYCODE_DPAD_DOWN) &&
+                feedScrollHoldKeyCode == keyCode
+            ) {
+                onFeedScrollKeyUp(keyCode)
+                return true
+            }
             return super.dispatchKeyEvent(event)
         }
 
         if (event.action != KeyEvent.ACTION_DOWN) return super.dispatchKeyEvent(event)
+        if (feedScrollHoldKeyCode != 0 && keyCode != feedScrollHoldKeyCode) {
+            cancelFeedScrollHold()
+        }
 
         when (keyCode) {
             KeyEvent.KEYCODE_MENU,
@@ -1651,9 +1670,7 @@ class PlayerActivity : BaseActivity() {
                 if (isSidePanelVisible()) return super.dispatchKeyEvent(event)
                 val wasHidden = osdMode == OsdMode.Hidden
                 if (wasHidden && feedScrollMode && !isBottomCardPanelVisible()) {
-                    if (event.repeatCount == 0) {
-                        playPrev(userInitiated = true)
-                    }
+                    onFeedScrollKeyDown(KeyEvent.KEYCODE_DPAD_UP)
                     return true
                 }
                 // TV-style shortcut: when OSD is hidden, UP directly opens the playlist (video list)
@@ -1675,9 +1692,7 @@ class PlayerActivity : BaseActivity() {
             KeyEvent.KEYCODE_DPAD_DOWN -> {
                 if (isSidePanelVisible()) return super.dispatchKeyEvent(event)
                 if (osdMode == OsdMode.Hidden && feedScrollMode && !isBottomCardPanelVisible()) {
-                    if (event.repeatCount == 0) {
-                        playNext(userInitiated = true)
-                    }
+                    onFeedScrollKeyDown(KeyEvent.KEYCODE_DPAD_DOWN)
                     return true
                 }
                 if (binding.seekProgress.isFocused) {
@@ -1881,7 +1896,143 @@ class PlayerActivity : BaseActivity() {
         }
     }
 
+    private fun cancelFeedScrollHold(hideHint: Boolean = true) {
+        feedScrollHoldJob?.cancel()
+        feedScrollHoldJob = null
+        feedScrollReleaseGraceJob?.cancel()
+        feedScrollReleaseGraceJob = null
+        feedScrollHoldKeyCode = 0
+        feedScrollHoldStartMs = 0L
+        feedScrollHoldDownCount = 0
+        feedScrollHoldKeyDown = false
+        feedScrollHoldTriggered = false
+        val hint = feedScrollHoldHintText
+        feedScrollHoldHintText = null
+        if (hideHint && hint != null && binding.tvSeekHint.text?.toString() == hint) {
+            seekHintJob?.cancel()
+            binding.tvSeekHint.visibility = View.GONE
+        }
+    }
+
+    private fun feedScrollHoldHintFor(keyCode: Int): String =
+        if (keyCode == KeyEvent.KEYCODE_DPAD_UP) {
+            "继续按住切换上一个…"
+        } else {
+            "继续按住切换下一个…"
+        }
+
+    private fun triggerFeedScrollHoldSwitch(keyCode: Int) {
+        if (osdMode != OsdMode.Hidden || isSidePanelVisible() || isBottomCardPanelVisible()) {
+            cancelFeedScrollHold()
+            return
+        }
+        feedScrollHoldJob?.cancel()
+        feedScrollHoldJob = null
+        feedScrollHoldTriggered = true
+        val shownHint = feedScrollHoldHintText
+        feedScrollHoldHintText = null
+        if (shownHint != null && binding.tvSeekHint.text?.toString() == shownHint) {
+            seekHintJob?.cancel()
+            binding.tvSeekHint.visibility = View.GONE
+        }
+        AppLog.d("FeedScroll", "hold switch triggered key=$keyCode downCount=$feedScrollHoldDownCount")
+        if (keyCode == KeyEvent.KEYCODE_DPAD_UP) {
+            playPrev(userInitiated = true)
+        } else {
+            playNext(userInitiated = true)
+        }
+    }
+
+    private fun scheduleFeedScrollHoldTimer(keyCode: Int) {
+        feedScrollHoldJob?.cancel()
+        val elapsedMs = (SystemClock.uptimeMillis() - feedScrollHoldStartMs).coerceAtLeast(0L)
+        if (elapsedMs >= FEED_SCROLL_HOLD_SWITCH_MS) {
+            triggerFeedScrollHoldSwitch(keyCode)
+            return
+        }
+        val hintText = feedScrollHoldHintFor(keyCode)
+        val remainingToHintMs = (FEED_SCROLL_HOLD_HINT_DELAY_MS - elapsedMs).coerceAtLeast(0L)
+        feedScrollHoldJob =
+            lifecycleScope.launch {
+                if (feedScrollHoldHintText == null) {
+                    if (remainingToHintMs > 0L) delay(remainingToHintMs)
+                    if (feedScrollHoldKeyCode != keyCode || !feedScrollHoldKeyDown || feedScrollHoldTriggered) return@launch
+                    if (osdMode != OsdMode.Hidden || isSidePanelVisible() || isBottomCardPanelVisible()) {
+                        cancelFeedScrollHold()
+                        return@launch
+                    }
+                    feedScrollHoldHintText = hintText
+                    showSeekHint(hintText, hold = true)
+                }
+                val afterHintWaitMs =
+                    (FEED_SCROLL_HOLD_SWITCH_MS - (SystemClock.uptimeMillis() - feedScrollHoldStartMs))
+                        .coerceAtLeast(0L)
+                if (afterHintWaitMs > 0L) delay(afterHintWaitMs)
+                if (feedScrollHoldKeyCode != keyCode || !feedScrollHoldKeyDown || feedScrollHoldTriggered) return@launch
+                triggerFeedScrollHoldSwitch(keyCode)
+            }
+    }
+
+    private fun onFeedScrollKeyDown(keyCode: Int) {
+        val now = SystemClock.uptimeMillis()
+        if (feedScrollHoldKeyCode == keyCode) {
+            feedScrollReleaseGraceJob?.cancel()
+            feedScrollReleaseGraceJob = null
+            if (feedScrollHoldTriggered) return
+
+            feedScrollHoldDownCount++
+            val wasDown = feedScrollHoldKeyDown
+            feedScrollHoldKeyDown = true
+
+            val elapsedMs = (now - feedScrollHoldStartMs).coerceAtLeast(0L)
+            if (elapsedMs >= FEED_SCROLL_HOLD_SWITCH_MS) {
+                triggerFeedScrollHoldSwitch(keyCode)
+                return
+            }
+
+            if (feedScrollHoldDownCount >= 2 && feedScrollHoldHintText == null) {
+                val hintText = feedScrollHoldHintFor(keyCode)
+                feedScrollHoldHintText = hintText
+                showSeekHint(hintText, hold = true)
+            }
+
+            if (!wasDown || feedScrollHoldJob?.isActive != true) {
+                scheduleFeedScrollHoldTimer(keyCode)
+            }
+            return
+        }
+
+        cancelFeedScrollHold()
+        feedScrollHoldKeyCode = keyCode
+        feedScrollHoldStartMs = now
+        feedScrollHoldDownCount = 1
+        feedScrollHoldKeyDown = true
+        feedScrollHoldTriggered = false
+        scheduleFeedScrollHoldTimer(keyCode)
+    }
+
+    private fun onFeedScrollKeyUp(keyCode: Int) {
+        feedScrollHoldKeyDown = false
+        feedScrollHoldJob?.cancel()
+        feedScrollHoldJob = null
+
+        val bridgeMs =
+            when {
+                feedScrollHoldTriggered -> FEED_SCROLL_POST_TRIGGER_QUIET_MS
+                feedScrollHoldDownCount >= 2 -> FEED_SCROLL_BURST_CONTINUE_MS
+                else -> FEED_SCROLL_BURST_INITIAL_BRIDGE_MS
+            }
+        feedScrollReleaseGraceJob?.cancel()
+        feedScrollReleaseGraceJob =
+            lifecycleScope.launch {
+                delay(bridgeMs)
+                if (feedScrollHoldKeyCode != keyCode || feedScrollHoldKeyDown) return@launch
+                cancelFeedScrollHold()
+            }
+    }
+
     override fun onPause() {
+        cancelFeedScrollHold()
         exitTracePauseAtMs = SystemClock.elapsedRealtime()
         if (exitCleanupRequested || isFinishing || exitTraceStartAtMs > 0L) {
             exitTraceStart("onPause")
@@ -1939,6 +2090,7 @@ class PlayerActivity : BaseActivity() {
         autoHideJob?.cancel()
         seekOsdHideJob?.cancel()
         holdSeekJob?.cancel()
+        cancelFeedScrollHold()
         seekHintJob?.cancel()
         keyScrubEndJob?.cancel()
         videoShotPreviewHideJob?.cancel()
@@ -2413,8 +2565,15 @@ class PlayerActivity : BaseActivity() {
     }
 
     internal fun updateDanmakuButton() {
-        binding.btnDanmaku.imageTintList = null
-        binding.btnDanmaku.isSelected = session.danmaku.enabled
+        val enabled = session.danmaku.enabled
+        binding.btnDanmaku.isSelected = enabled
+        val colorRes =
+            if (enabled) {
+                blbl.cat3399.R.color.tvos_player_btn_tint_active
+            } else {
+                blbl.cat3399.R.color.tvos_player_btn_tint
+            }
+        binding.btnDanmaku.imageTintList = ContextCompat.getColorStateList(this, colorRes)
     }
 
     internal fun setDanmakuEnabled(enabled: Boolean) {
@@ -2426,14 +2585,14 @@ class PlayerActivity : BaseActivity() {
             binding.btnSubtitle.isEnabled = true
             binding.btnSubtitle.alpha = 1.0f
             binding.btnSubtitle.imageTintList =
-                ContextCompat.getColorStateList(this, blbl.cat3399.R.color.player_button_tint)
+                ContextCompat.getColorStateList(this, blbl.cat3399.R.color.tvos_player_btn_tint)
             return
         }
         if (!subtitleAvailable) {
             binding.btnSubtitle.isEnabled = false
-            binding.btnSubtitle.alpha = 0.35f
+            binding.btnSubtitle.alpha = 0.4f
             binding.btnSubtitle.imageTintList =
-                ContextCompat.getColorStateList(this, blbl.cat3399.R.color.player_button_tint)
+                ContextCompat.getColorStateList(this, blbl.cat3399.R.color.tvos_player_btn_tint)
             return
         }
 
@@ -2441,9 +2600,9 @@ class PlayerActivity : BaseActivity() {
         binding.btnSubtitle.alpha = 1.0f
         val colorRes =
             if (session.subtitleEnabled) {
-                blbl.cat3399.R.color.blbl_blue
+                blbl.cat3399.R.color.tvos_player_btn_tint_active
             } else {
-                blbl.cat3399.R.color.player_button_tint
+                blbl.cat3399.R.color.tvos_player_btn_tint
             }
         binding.btnSubtitle.imageTintList = ContextCompat.getColorStateList(this, colorRes)
     }
@@ -3749,6 +3908,11 @@ class PlayerActivity : BaseActivity() {
         internal const val HOLD_SCRUB_TICK_MS = 40L
         internal const val HOLD_SCRUB_FIXED_STEP_BASE_TICK_MS = 120L
         private const val BACK_DOUBLE_PRESS_WINDOW_MS = 2_500L
+        private const val FEED_SCROLL_HOLD_SWITCH_MS = 1_000L
+        private const val FEED_SCROLL_HOLD_HINT_DELAY_MS = 180L
+        private const val FEED_SCROLL_BURST_INITIAL_BRIDGE_MS = 650L
+        private const val FEED_SCROLL_BURST_CONTINUE_MS = 300L
+        private const val FEED_SCROLL_POST_TRIGGER_QUIET_MS = 160L
         internal const val TOUCH_LOCK_UI_HIDE_DELAY_MS = 2_500L
         internal const val TOUCH_GESTURE_EXCLUDED_EDGE_RATIO = 0.03f
         internal const val TOUCH_GESTURE_EDGE_LONG_PRESS_THRESHOLD = 0.18f

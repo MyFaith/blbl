@@ -98,8 +98,11 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_marginHorizontal="@dimen/video_card_action_group_margin_h"
+                android:clipChildren="false"
+                android:clipToPadding="false"
                 android:gravity="center_vertical"
                 android:orientation="horizontal"
+                android:paddingVertical="6dp"
                 android:visibility="gone"
                 app:layout_constraintBottom_toBottomOf="parent"
                 app:layout_constraintEnd_toEndOf="parent"
@@ -122,8 +125,9 @@
                         android:layout_height="@dimen/video_card_action_icon_watch_later_size"
                         android:layout_gravity="center"
                         android:contentDescription="@string/video_card_action_watch_later"
+                        android:duplicateParentState="true"
                         android:src="@drawable/ic_video_card_watch_later"
-                        android:tint="@android:color/white" />
+                        app:tint="@color/tvos_action_button_icon_tint" />
                 </FrameLayout>
 
                 <FrameLayout
@@ -143,8 +147,9 @@
                         android:layout_height="@dimen/video_card_action_icon_detail_size"
                         android:layout_gravity="center"
                         android:contentDescription="@string/video_card_action_open_detail"
+                        android:duplicateParentState="true"
                         android:src="@drawable/ic_player_detail"
-                        android:tint="@android:color/white" />
+                        app:tint="@color/tvos_action_button_icon_tint" />
                 </FrameLayout>
 
                 <FrameLayout
@@ -164,8 +169,9 @@
                         android:layout_height="@dimen/video_card_action_icon_up_size"
                         android:layout_gravity="center"
                         android:contentDescription="@string/video_card_action_open_up"
+                        android:duplicateParentState="true"
                         android:src="@drawable/ic_player_up"
-                        android:tint="@android:color/white" />
+                        app:tint="@color/tvos_action_button_icon_tint" />
                 </FrameLayout>
 
                 <FrameLayout
@@ -185,8 +191,9 @@
                         android:layout_height="@dimen/video_card_action_icon_dismiss_size"
                         android:layout_gravity="center"
                         android:contentDescription="@string/video_card_action_not_interested"
+                        android:duplicateParentState="true"
                         android:src="@drawable/ic_video_card_delete"
-                        android:tint="@android:color/white" />
+                        app:tint="@color/tvos_action_button_icon_tint" />
                 </FrameLayout>
             </LinearLayout>
 

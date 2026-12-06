@@ -7,23 +7,21 @@
     android:clipToPadding="false"
     android:paddingVertical="5dp">
 
-    <com.google.android.material.card.MaterialCardView
+    <FrameLayout
         android:id="@+id/card"
         android:layout_width="48dp"
         android:layout_height="48dp"
         android:layout_gravity="center"
+        android:background="@drawable/bg_tvos_sidebar_circle"
         android:clickable="true"
         android:focusable="true"
-        android:stateListAnimator="@animator/blbl_focus_scale"
-        app:cardBackgroundColor="@android:color/transparent"
-        app:cardCornerRadius="999dp"
-        app:cardElevation="0dp"
-        app:strokeWidth="0dp">
+        android:stateListAnimator="@animator/blbl_focus_scale">
 
         <LinearLayout
             android:id="@+id/container"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
+            android:duplicateParentState="true"
             android:gravity="center"
             android:orientation="vertical">
 
@@ -33,13 +31,17 @@
                 android:layout_height="@dimen/sidebar_nav_icon_size"
                 android:layout_gravity="center"
                 android:contentDescription="@string/app_name"
-                android:scaleType="fitCenter" />
+                android:duplicateParentState="true"
+                android:scaleType="fitCenter"
+                app:tint="@color/tvos_sidebar_icon_tint" />
 
             <TextView
                 android:id="@+id/tv_label"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:duplicateParentState="true"
+                android:textColor="@color/tvos_sidebar_icon_tint"
                 android:visibility="gone" />
         </LinearLayout>
-    </com.google.android.material.card.MaterialCardView>
+    </FrameLayout>
 </FrameLayout>

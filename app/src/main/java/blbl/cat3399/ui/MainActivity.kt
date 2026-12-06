@@ -113,7 +113,7 @@ class MainActivity : BaseActivity(), SidebarFocusHost {
         binding.glassSidebar.cornerRadiusPx = 0f
         binding.glassSidebar.drawBorder = false
         binding.glassSidebar.drawRightHairline = true
-        binding.glassSidebar.glassTintColor = 0x26121622
+        binding.glassSidebar.glassTintColor = 0x261A1A1C
         binding.glassSidebar.blurRadius = 6
         binding.glassSidebar.attachTo(binding.ambientBackdropLayer)
         Immersive.apply(this, BiliClient.prefs.fullscreenEnabled)
@@ -1047,6 +1047,7 @@ class MainActivity : BaseActivity(), SidebarFocusHost {
     }
 
     private fun refreshSidebarUser() {
+        syncCachedAuthFragments()
         val hasCookie = BiliClient.cookies.hasSessData()
         if (!hasCookie) {
             showLoggedOut()
@@ -1067,6 +1068,16 @@ class MainActivity : BaseActivity(), SidebarFocusHost {
                 AppLog.w("MainActivity", "refreshSidebarUser failed", it)
             }
         }
+    }
+
+    private fun syncCachedAuthFragments() {
+        val fm = supportFragmentManager
+        (fm.findFragmentByTag(rootTagFor(SidebarNavAdapter.ID_DYNAMIC)) as? blbl.cat3399.feature.dynamic.DynamicFragment)
+            ?.takeIf { it.isAdded && it.view != null }
+            ?.syncLoginState()
+        (fm.findFragmentByTag(rootTagFor(SidebarNavAdapter.ID_MY)) as? blbl.cat3399.feature.my.MyFragment)
+            ?.takeIf { it.isAdded && it.view != null }
+            ?.syncLoginState()
     }
 
     private fun showLoggedIn(avatarUrl: String?) {

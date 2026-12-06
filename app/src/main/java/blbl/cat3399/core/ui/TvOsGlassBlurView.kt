@@ -48,7 +48,7 @@ class TvOsGlassBlurView @JvmOverloads constructor(
             }
         }
 
-    var glassTintColor: Int = 0x70161B28
+    var glassTintColor: Int = 0x701C1C1E
         set(value) {
             field = value
             invalidate()
@@ -81,6 +81,7 @@ class TvOsGlassBlurView @JvmOverloads constructor(
     private val dstRect = Rect()
     private val selfLoc = IntArray(2)
     private val targetLoc = IntArray(2)
+    private val backdropLoc = IntArray(2)
 
     private val bitmapPaint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
     private val tintPaint = Paint(Paint.ANTI_ALIAS_FLAG)
@@ -118,8 +119,8 @@ class TvOsGlassBlurView @JvmOverloads constructor(
         topPaddingDp: Int = 82,
     ) {
         pillShape = true
-        glassTintColor = 0x36141926
-        blurRadius = 4
+        glassTintColor = 0x42242426
+        blurRadius = 6
         attachTo(target)
         tabLayout.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ ->
             val lp = layoutParams
@@ -151,6 +152,19 @@ class TvOsGlassBlurView @JvmOverloads constructor(
         }
     }
 
+    fun bindFrostedCard(
+        target: View?,
+        cornerRadiusDp: Float = 28f,
+    ) {
+        pillShape = false
+        cornerRadiusPx = cornerRadiusDp * resources.displayMetrics.density
+        glassTintColor = 0x42242426
+        blurRadius = 6
+        if (target != null) {
+            attachTo(target)
+        }
+    }
+
     fun detachTarget() {
         val old = blurTarget
         if (old != null && old.viewTreeObserver.isAlive) {
@@ -177,8 +191,8 @@ class TvOsGlassBlurView @JvmOverloads constructor(
                     0f,
                     0f,
                     h.toFloat(),
-                    intArrayOf(0x1AFFFFFF, 0x06FFFFFF, 0x00FFFFFF, 0x0AFFFFFF),
-                    floatArrayOf(0f, 0.35f, 0.78f, 1f),
+                    intArrayOf(0x28FFFFFF, 0x0EFFFFFF, 0x04FFFFFF, 0x12FFFFFF),
+                    floatArrayOf(0f, 0.38f, 0.78f, 1f),
                     Shader.TileMode.CLAMP,
                 )
             borderPaint.shader =
@@ -187,7 +201,7 @@ class TvOsGlassBlurView @JvmOverloads constructor(
                     0f,
                     0f,
                     h.toFloat(),
-                    intArrayOf(0x52FFFFFF, 0x1FFFFFFF, 0x29FFFFFF),
+                    intArrayOf(0x5CFFFFFF, 0x24FFFFFF, 0x33FFFFFF),
                     floatArrayOf(0f, 0.5f, 1f),
                     Shader.TileMode.CLAMP,
                 )
@@ -257,9 +271,44 @@ class TvOsGlassBlurView @JvmOverloads constructor(
 
         isCapturing = true
         try {
-            bmp.eraseColor(Color.TRANSPARENT)
+            val scaleX = bw.toFloat() / width.toFloat()
+            val scaleY = bh.toFloat() / height.toFloat()
+            bmp.eraseColor(0xFF141416.toInt())
+
+            val backdropLayer = rootView?.findViewById<View>(blbl.cat3399.R.id.ambient_backdrop_layer)
+            val backdropHost = (backdropLayer?.parent as? View) ?: (target.parent as? View)
+            val hostBackground = backdropHost?.background
+            if (backdropHost != null && hostBackground != null && backdropHost.width > 0 && backdropHost.height > 0) {
+                backdropHost.getLocationInWindow(backdropLoc)
+                val bdx = (selfLoc[0] - backdropLoc[0]).toFloat()
+                val bdy = (selfLoc[1] - backdropLoc[1]).toFloat()
+                val scBg = c.save()
+                c.scale(scaleX, scaleY)
+                c.translate(-bdx, -bdy)
+                hostBackground.setBounds(0, 0, backdropHost.width, backdropHost.height)
+                hostBackground.draw(c)
+                c.restoreToCount(scBg)
+            }
+
+            if (
+                backdropLayer != null &&
+                backdropLayer !== target &&
+                backdropLayer.isAttachedToWindow &&
+                backdropLayer.width > 0 &&
+                backdropLayer.height > 0
+            ) {
+                backdropLayer.getLocationInWindow(backdropLoc)
+                val bdx = (selfLoc[0] - backdropLoc[0]).toFloat()
+                val bdy = (selfLoc[1] - backdropLoc[1]).toFloat()
+                val scBackdrop = c.save()
+                c.scale(scaleX, scaleY)
+                c.translate(-bdx, -bdy)
+                backdropLayer.draw(c)
+                c.restoreToCount(scBackdrop)
+            }
+
             val sc = c.save()
-            c.scale(bw.toFloat() / width.toFloat(), bh.toFloat() / height.toFloat())
+            c.scale(scaleX, scaleY)
             c.translate(-dx, -dy)
             target.draw(c)
             c.restoreToCount(sc)

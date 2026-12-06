@@ -97,29 +97,6 @@ class SidebarNavAdapter(
             binding.tvLabel.text = item.title
             binding.tvLabel.visibility = View.GONE
             binding.card.isSelected = selected
-
-            fun applyTvOsPillVisual(focused: Boolean) {
-                val cardBg =
-                    when {
-                        focused -> 0xF5FFFFFF.toInt()
-                        selected -> 0x33FFFFFF
-                        else -> 0x00000000
-                    }
-                val fgTint =
-                    when {
-                        focused -> 0xFF10131A.toInt()
-                        selected -> 0xFFFFFFFF.toInt()
-                        else -> 0xB8FFFFFF.toInt()
-                    }
-                binding.card.setCardBackgroundColor(cardBg)
-                binding.ivIcon.imageTintList = ColorStateList.valueOf(fgTint)
-                binding.tvLabel.setTextColor(fgTint)
-            }
-
-            applyTvOsPillVisual(binding.card.isFocused)
-            binding.card.setOnFocusChangeListener { _, hasFocus ->
-                applyTvOsPillVisual(hasFocus)
-            }
             binding.card.setOnClickListener { onClick() }
         }
     }

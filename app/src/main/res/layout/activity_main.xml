@@ -27,7 +27,7 @@
         <View
             android:layout_width="match_parent"
             android:layout_height="match_parent"
-            android:background="#6B090C14" />
+            android:background="#6B0C0C0E" />
     </FrameLayout>
 
     <blbl.cat3399.core.ui.TvOsGlassBlurView

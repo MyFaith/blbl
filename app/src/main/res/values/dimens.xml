@@ -191,18 +191,18 @@
     <dimen name="player_side_panel_corner_radius">16dp</dimen>
     <dimen name="player_side_panel_elevation">10dp</dimen>
     <dimen name="player_side_panel_padding">8dp</dimen>
-    <dimen name="player_comments_panel_padding">4dp</dimen>
+    <dimen name="player_comments_panel_padding">6dp</dimen>
     <dimen name="player_side_panel_recycler_padding">4dp</dimen>
     <dimen name="player_settings_recycler_padding_h">4dp</dimen>
-    <dimen name="player_comments_recycler_padding_h">6dp</dimen>
-    <dimen name="player_comments_recycler_padding_v">6dp</dimen>
+    <dimen name="player_comments_recycler_padding_h">14dp</dimen>
+    <dimen name="player_comments_recycler_padding_v">12dp</dimen>
     <dimen name="player_side_panel_content_margin_top">8dp</dimen>
-    <dimen name="player_comments_content_margin_top">4dp</dimen>
+    <dimen name="player_comments_content_margin_top">8dp</dimen>
 
     <dimen name="player_comment_sort_label_text_size">14sp</dimen>
     <dimen name="player_comment_sort_chip_text_size">14sp</dimen>
     <dimen name="player_comment_sort_chip_margin_start">10dp</dimen>
-    <dimen name="player_comment_sort_chip_padding_h">12dp</dimen>
+    <dimen name="player_comment_sort_chip_padding_h">16dp</dimen>
     <dimen name="player_comment_sort_chip_padding_v">6dp</dimen>
 
     <dimen name="player_comments_hint_padding">16dp</dimen>
@@ -232,7 +232,7 @@
     <dimen name="player_info_shelf_card_margin">4dp</dimen>
 
     <!-- Player: comment panel item -->
-    <dimen name="player_comment_item_margin_bottom">4dp</dimen>
+    <dimen name="player_comment_item_margin_bottom">10dp</dimen>
     <dimen name="player_comment_item_corner_radius">8dp</dimen>
     <dimen name="player_comment_item_stroke_width">1dp</dimen>
     <dimen name="player_comment_item_padding">12dp</dimen>

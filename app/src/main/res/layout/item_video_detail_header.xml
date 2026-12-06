@@ -229,15 +229,17 @@
         android:id="@+id/btn_play"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginTop="14dp"
+        android:layout_marginTop="16dp"
         android:focusable="true"
-        android:minHeight="48dp"
-        android:paddingHorizontal="28dp"
+        android:minWidth="176dp"
+        android:minHeight="60dp"
+        android:paddingHorizontal="44dp"
+        android:paddingVertical="12dp"
         android:stateListAnimator="@animator/blbl_focus_scale"
         android:text="播放"
         android:textAllCaps="false"
         android:textColor="#FF10131A"
-        android:textSize="20sp"
+        android:textSize="23sp"
         android:textStyle="bold"
         app:backgroundTint="#F5FFFFFF"
         app:cornerRadius="999dp"
@@ -247,9 +249,9 @@
 
     <blbl.cat3399.feature.player.HoldProgressCardView
         android:id="@+id/btn_like"
-        android:layout_width="48dp"
-        android:layout_height="48dp"
-        android:layout_marginStart="12dp"
+        android:layout_width="54dp"
+        android:layout_height="54dp"
+        android:layout_marginStart="14dp"
         android:clickable="true"
         android:contentDescription="@string/player_btn_comments"
         android:focusable="true"
@@ -268,16 +270,16 @@
             android:layout_height="match_parent"
             android:contentDescription="@string/app_name"
             android:duplicateParentState="true"
-            android:padding="10dp"
+            android:padding="12dp"
             android:src="@drawable/ic_action_like"
-            app:tint="@color/tvos_settings_text_primary" />
+            app:tint="@color/tvos_player_btn_tint" />
     </blbl.cat3399.feature.player.HoldProgressCardView>
 
     <com.google.android.material.card.MaterialCardView
         android:id="@+id/btn_coin"
-        android:layout_width="48dp"
-        android:layout_height="48dp"
-        android:layout_marginStart="12dp"
+        android:layout_width="54dp"
+        android:layout_height="54dp"
+        android:layout_marginStart="14dp"
         android:clickable="true"
         android:focusable="true"
         android:stateListAnimator="@animator/blbl_focus_scale"
@@ -295,16 +297,16 @@
             android:layout_height="match_parent"
             android:contentDescription="@string/app_name"
             android:duplicateParentState="true"
-            android:padding="10dp"
+            android:padding="12dp"
             android:src="@drawable/ic_action_coin"
-            app:tint="@color/tvos_settings_text_primary" />
+            app:tint="@color/tvos_player_btn_tint" />
     </com.google.android.material.card.MaterialCardView>
 
     <com.google.android.material.card.MaterialCardView
         android:id="@+id/btn_fav"
-        android:layout_width="48dp"
-        android:layout_height="48dp"
-        android:layout_marginStart="12dp"
+        android:layout_width="54dp"
+        android:layout_height="54dp"
+        android:layout_marginStart="14dp"
         android:clickable="true"
         android:focusable="true"
         android:stateListAnimator="@animator/blbl_focus_scale"
@@ -322,16 +324,16 @@
             android:layout_height="match_parent"
             android:contentDescription="@string/app_name"
             android:duplicateParentState="true"
-            android:padding="10dp"
+            android:padding="12dp"
             android:src="@drawable/ic_action_fav"
-            app:tint="@color/tvos_settings_text_primary" />
+            app:tint="@color/tvos_player_btn_tint" />
     </com.google.android.material.card.MaterialCardView>
 
     <com.google.android.material.card.MaterialCardView
         android:id="@+id/btn_comments"
-        android:layout_width="48dp"
-        android:layout_height="48dp"
-        android:layout_marginStart="12dp"
+        android:layout_width="54dp"
+        android:layout_height="54dp"
+        android:layout_marginStart="14dp"
         android:clickable="true"
         android:focusable="true"
         android:stateListAnimator="@animator/blbl_focus_scale"
@@ -349,9 +351,9 @@
             android:layout_height="match_parent"
             android:contentDescription="@string/player_btn_comments"
             android:duplicateParentState="true"
-            android:padding="10dp"
+            android:padding="12dp"
             android:src="@drawable/ic_comment"
-            app:tint="@color/tvos_settings_text_primary" />
+            app:tint="@color/tvos_player_btn_tint" />
     </com.google.android.material.card.MaterialCardView>
 
     <androidx.constraintlayout.widget.Barrier
@@ -366,8 +368,10 @@
         android:id="@+id/btn_secondary"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginStart="12dp"
+        android:layout_marginStart="14dp"
         android:focusable="true"
+        android:minHeight="54dp"
+        android:paddingHorizontal="28dp"
         android:stateListAnimator="@animator/blbl_focus_scale"
         android:text="@string/my_btn_followed"
         android:textAllCaps="false"

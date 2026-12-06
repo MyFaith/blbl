@@ -59,7 +59,7 @@ internal fun PlayerActivity.updateActionButtonsUi() {
 
 internal fun PlayerActivity.updateLikeButtonUi() {
     val active = actionLiked
-    val colorRes = if (active) R.color.blbl_blue else R.color.blbl_text
+    val colorRes = if (active) R.color.tvos_player_btn_tint_active else R.color.tvos_player_btn_tint
     binding.btnLike.imageTintList = ContextCompat.getColorStateList(this, colorRes)
     binding.btnLike.isEnabled = true
     binding.btnLike.alpha = 1.0f
@@ -67,7 +67,7 @@ internal fun PlayerActivity.updateLikeButtonUi() {
 
 internal fun PlayerActivity.updateCoinButtonUi() {
     val active = actionCoinCount > 0
-    val colorRes = if (active) R.color.blbl_blue else R.color.blbl_text
+    val colorRes = if (active) R.color.tvos_player_btn_tint_active else R.color.tvos_player_btn_tint
     binding.btnCoin.imageTintList = ContextCompat.getColorStateList(this, colorRes)
     binding.btnCoin.isEnabled = true
     binding.btnCoin.alpha = 1.0f
@@ -75,7 +75,7 @@ internal fun PlayerActivity.updateCoinButtonUi() {
 
 internal fun PlayerActivity.updateFavButtonUi() {
     val active = actionFavored
-    val colorRes = if (active) R.color.blbl_blue else R.color.blbl_text
+    val colorRes = if (active) R.color.tvos_player_btn_tint_active else R.color.tvos_player_btn_tint
     binding.btnFav.imageTintList = ContextCompat.getColorStateList(this, colorRes)
     binding.btnFav.isEnabled = true
     binding.btnFav.alpha = 1.0f

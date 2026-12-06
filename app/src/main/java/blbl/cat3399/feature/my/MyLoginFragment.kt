@@ -6,6 +6,7 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.fragment.app.Fragment
+import blbl.cat3399.R
 import blbl.cat3399.databinding.FragmentMyLoginBinding
 import blbl.cat3399.feature.login.QrLoginActivity
 
@@ -19,6 +20,7 @@ class MyLoginFragment : Fragment() {
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        binding.glassLoginCard.bindFrostedCard(activity?.findViewById(R.id.ambient_backdrop_layer))
         binding.btnLogin.setOnClickListener {
             startActivity(Intent(requireContext(), QrLoginActivity::class.java))
         }

@@ -1,5 +1,7 @@
 package blbl.cat3399.feature.video.comment
 
+import android.content.res.ColorStateList
+import android.text.Spannable
 import android.text.SpannableStringBuilder
 import android.text.Spanned
 import android.text.style.ForegroundColorSpan
@@ -8,13 +10,13 @@ import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
-import androidx.core.content.ContextCompat
 import androidx.recyclerview.widget.RecyclerView
 import blbl.cat3399.R
 import blbl.cat3399.core.emote.EmoteSpannable
 import blbl.cat3399.core.image.ImageLoader
 import blbl.cat3399.core.image.ImageUrl
 import blbl.cat3399.core.note.NoteImageRepository
+import blbl.cat3399.core.ui.TvOsFocusEffect
 import blbl.cat3399.core.ui.cloneInUserScale
 import blbl.cat3399.core.util.Format
 import blbl.cat3399.databinding.ItemPlayerCommentBinding
@@ -124,9 +126,8 @@ internal class VideoCommentsAdapter(
         ) {
             boundRpid = item.rpid
             rootClickFromTouch = false
-            val ctx = binding.root.context
-            val previewUserColor = ContextCompat.getColor(ctx, R.color.blbl_blue)
-            binding.root.setCardBackgroundColor(ContextCompat.getColor(ctx, android.R.color.black))
+            val initialFocused = binding.root.isFocused
+            val previewUserColor = if (initialFocused) COMMENT_ACCENT_FOCUSED else COMMENT_ACCENT_UNFOCUSED
 
             binding.tvContextTag.text = item.contextTag.orEmpty()
             binding.tvContextTag.visibility = if (item.contextTag.isNullOrBlank()) View.GONE else View.VISIBLE
@@ -209,6 +210,68 @@ internal class VideoCommentsAdapter(
             binding.root.setOnLongClickListener {
                 onLongClick(item)
             }
+
+            applyFocusVisuals(focused = initialFocused, animate = false)
+            binding.root.onFocusChangeListener =
+                View.OnFocusChangeListener { _, hasFocus ->
+                    applyFocusVisuals(focused = hasFocus, animate = true)
+                }
+        }
+
+        private fun applyFocusVisuals(focused: Boolean, animate: Boolean) {
+            val subtitleViews =
+                listOf(
+                    binding.tvContextTag,
+                    binding.tvTime,
+                    binding.tvLike,
+                    binding.tvReplyPreview1,
+                    binding.tvReplyPreview2,
+                )
+            if (animate) {
+                TvOsFocusEffect.onWholeCardFocusChanged(
+                    cardContainer = binding.root,
+                    sheenView = null,
+                    titleView = binding.tvUser,
+                    subtitleViews = subtitleViews,
+                    hasFocus = focused,
+                    unfocusedBg = COMMENT_UNFOCUSED_BG,
+                )
+            } else {
+                TvOsFocusEffect.resetWholeCard(
+                    cardContainer = binding.root,
+                    sheenView = null,
+                    titleView = binding.tvUser,
+                    subtitleViews = subtitleViews,
+                    focused = focused,
+                    unfocusedBg = COMMENT_UNFOCUSED_BG,
+                )
+            }
+
+            val primaryColor = if (focused) COMMENT_TEXT_PRIMARY_FOCUSED else COMMENT_TEXT_PRIMARY_UNFOCUSED
+            val secondaryColor = if (focused) COMMENT_TEXT_SECONDARY_FOCUSED else COMMENT_TEXT_SECONDARY_UNFOCUSED
+            val accentColor = if (focused) COMMENT_ACCENT_FOCUSED else COMMENT_ACCENT_UNFOCUSED
+
+            binding.tvMessage.setTextColor(primaryColor)
+            binding.ivLike.imageTintList = ColorStateList.valueOf(secondaryColor)
+            binding.tvExpand.setTextColor(accentColor)
+            binding.tvReply.setTextColor(accentColor)
+            binding.tvUpBadge.setTextColor(accentColor)
+            updateReplyPreviewUserColor(binding.tvReplyPreview1, accentColor)
+            updateReplyPreviewUserColor(binding.tvReplyPreview2, accentColor)
+        }
+
+        private fun updateReplyPreviewUserColor(view: TextView, color: Int) {
+            val sp = view.text as? Spannable ?: return
+            val spans = sp.getSpans(0, sp.length, ForegroundColorSpan::class.java)
+            if (spans.isEmpty()) return
+            for (span in spans) {
+                val start = sp.getSpanStart(span)
+                val end = sp.getSpanEnd(span)
+                val flags = sp.getSpanFlags(span)
+                sp.removeSpan(span)
+                sp.setSpan(ForegroundColorSpan(color), start, end, flags)
+            }
+            view.invalidate()
         }
 
         private fun updateExpandHint(itemRpid: Long, isExpanded: Boolean) {
@@ -295,6 +358,16 @@ internal class VideoCommentsAdapter(
             view.setTag(R.id.tag_emote_text_key, s)
             EmoteSpannable.applyEmotes(view, ssb, start = 0, end = ssb.length, emotes = preview.emotes)
             view.setText(ssb, android.widget.TextView.BufferType.SPANNABLE)
+        }
+
+        private companion object {
+            private const val COMMENT_UNFOCUSED_BG = 0xB31E1E20.toInt()
+            private const val COMMENT_TEXT_PRIMARY_FOCUSED = 0xFF10131A.toInt()
+            private const val COMMENT_TEXT_PRIMARY_UNFOCUSED = 0xFFF5F5F7.toInt()
+            private const val COMMENT_TEXT_SECONDARY_FOCUSED = 0xFF48484A.toInt()
+            private const val COMMENT_TEXT_SECONDARY_UNFOCUSED = 0xFFA1A1A6.toInt()
+            private const val COMMENT_ACCENT_FOCUSED = 0xFF0066CC.toInt()
+            private const val COMMENT_ACCENT_UNFOCUSED = 0xFF38B6FF.toInt()
         }
     }
 }

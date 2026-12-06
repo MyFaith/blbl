@@ -28,6 +28,11 @@
     <string name="my_tab_like">最近点赞</string>
 
     <string name="my_need_login">该页面需要登录</string>
+    <string name="my_need_login_subtitle">使用哔哩哔哩 App 扫码登录，同步历史记录、收藏与追番</string>
+    <string name="dynamic_need_login">动态页需要登录</string>
+    <string name="dynamic_need_login_subtitle">使用哔哩哔哩 App 扫码登录，查看关注 UP 主的最新动态</string>
+    <string name="following_need_login">关注列表需要登录</string>
+    <string name="following_need_login_subtitle">使用哔哩哔哩 App 扫码登录，查看已关注的 UP 主列表</string>
     <string name="my_qr_login">二维码登录</string>
     <string name="my_fav_default_title">默认收藏夹</string>
     <string name="my_fav_item_count_fmt">%1$d个内容</string>

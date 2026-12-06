@@ -19,10 +19,11 @@ object TvOsFocusEffect {
         titleView: android.widget.TextView?,
         subtitleViews: List<android.widget.TextView?>,
         hasFocus: Boolean,
+        unfocusedBg: Int = 0x00FFFFFF,
     ) {
         val density = cardContainer.resources.displayMetrics.density
         val startBg = cardContainer.cardBackgroundColor.defaultColor
-        val endBg = if (hasFocus) 0xF7FFFFFF.toInt() else 0x00FFFFFF
+        val endBg = if (hasFocus) 0xF7FFFFFF.toInt() else unfocusedBg
 
         (cardContainer.getTag(blbl.cat3399.R.id.tag_tvos_bg_anim) as? android.animation.ValueAnimator)?.cancel()
         val bgAnim =
@@ -36,8 +37,8 @@ object TvOsFocusEffect {
         cardContainer.setTag(blbl.cat3399.R.id.tag_tvos_bg_anim, bgAnim)
         bgAnim.start()
 
-        val targetTitleColor = if (hasFocus) 0xFF10131A.toInt() else 0xFFF5F7FA.toInt()
-        val targetSubColor = if (hasFocus) 0xFF474E5E.toInt() else 0xFFA3ACBF.toInt()
+        val targetTitleColor = if (hasFocus) 0xFF10131A.toInt() else 0xFFF5F5F7.toInt()
+        val targetSubColor = if (hasFocus) 0xFF48484A.toInt() else 0xFFA1A1A6.toInt()
         titleView?.setTextColor(targetTitleColor)
         for (sv in subtitleViews) {
             sv?.setTextColor(targetSubColor)
@@ -63,10 +64,10 @@ object TvOsFocusEffect {
             }
         } else {
             cardContainer.animate().cancel()
+            cardContainer.translationZ = 0f
             cardContainer.animate()
                 .scaleX(1f)
                 .scaleY(1f)
-                .translationZ(0f)
                 .rotationX(0f)
                 .rotationY(0f)
                 .setDuration(180L)
@@ -87,6 +88,7 @@ object TvOsFocusEffect {
         titleView: android.widget.TextView?,
         subtitleViews: List<android.widget.TextView?>,
         focused: Boolean,
+        unfocusedBg: Int = 0x00FFFFFF,
     ) {
         val density = cardContainer.resources.displayMetrics.density
         (cardContainer.getTag(blbl.cat3399.R.id.tag_tvos_bg_anim) as? android.animation.ValueAnimator)?.cancel()
@@ -97,10 +99,10 @@ object TvOsFocusEffect {
         cardContainer.scaleX = if (focused) 1.06f else 1f
         cardContainer.scaleY = if (focused) 1.06f else 1f
         cardContainer.translationZ = if (focused) 18f * density else 0f
-        cardContainer.setCardBackgroundColor(if (focused) 0xF7FFFFFF.toInt() else 0x00FFFFFF)
+        cardContainer.setCardBackgroundColor(if (focused) 0xF7FFFFFF.toInt() else unfocusedBg)
 
-        val targetTitleColor = if (focused) 0xFF10131A.toInt() else 0xFFF5F7FA.toInt()
-        val targetSubColor = if (focused) 0xFF474E5E.toInt() else 0xFFA3ACBF.toInt()
+        val targetTitleColor = if (focused) 0xFF10131A.toInt() else 0xFFF5F5F7.toInt()
+        val targetSubColor = if (focused) 0xFF48484A.toInt() else 0xFFA1A1A6.toInt()
         titleView?.setTextColor(targetTitleColor)
         for (sv in subtitleViews) {
             sv?.setTextColor(targetSubColor)

@@ -489,7 +489,8 @@
                 android:padding="?attr/playerOsdPadNormal"
                 android:scaleType="fitCenter"
                 android:src="@drawable/ic_player_danmaku"
-                android:stateListAnimator="@animator/blbl_focus_scale" />
+                android:stateListAnimator="@animator/blbl_focus_scale"
+                app:tint="@color/tvos_player_btn_tint" />
 
             <ImageButton
                 android:id="@+id/btn_comments"
@@ -1090,7 +1091,7 @@
         android:layout_marginTop="@dimen/player_side_panel_margin_top"
         android:layout_marginBottom="@dimen/player_side_panel_margin_bottom"
         android:visibility="gone"
-        app:cardBackgroundColor="#CC171A1E"
+        app:cardBackgroundColor="#DB1A1A1C"
         app:cardCornerRadius="@dimen/player_side_panel_corner_radius"
         app:cardElevation="@dimen/player_side_panel_elevation"
         app:layout_constraintBottom_toBottomOf="parent"
@@ -1420,7 +1421,7 @@
         android:clipChildren="false"
         android:clipToPadding="false"
         android:visibility="gone"
-        app:cardBackgroundColor="#CC1E1E1E"
+        app:cardBackgroundColor="#DB1A1A1C"
         app:cardCornerRadius="@dimen/player_side_panel_corner_radius"
         app:cardElevation="@dimen/player_side_panel_elevation"
         app:layout_constraintBottom_toBottomOf="parent"
@@ -1462,7 +1463,7 @@
         android:clipChildren="false"
         android:clipToPadding="false"
         android:visibility="gone"
-        app:cardBackgroundColor="#CC1E1E1E"
+        app:cardBackgroundColor="#DB1A1A1C"
         app:cardCornerRadius="@dimen/player_side_panel_corner_radius"
         app:cardElevation="@dimen/player_side_panel_elevation"
         app:layout_constraintBottom_toBottomOf="parent"

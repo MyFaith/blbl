@@ -30,6 +30,8 @@
         <item name="blblFocusStrokeColor">@color/blbl_focus_stroke_white</item>
         <item name="blblFocusStrokeFocusOnlyColor">@color/blbl_focus_stroke_focus_only_white</item>
 
+        <item name="materialCardViewStyle">@style/Widget.Blbl.CardView</item>
+        <item name="android:defaultFocusHighlightEnabled" tools:targetApi="o">false</item>
         <item name="materialAlertDialogTheme">@style/ThemeOverlay.Blbl.MaterialAlertDialog</item>
         <item name="alertDialogTheme">@style/ThemeOverlay.Blbl.MaterialAlertDialog</item>
         <item name="android:alertDialogTheme">@style/ThemeOverlay.Blbl.MaterialAlertDialog</item>

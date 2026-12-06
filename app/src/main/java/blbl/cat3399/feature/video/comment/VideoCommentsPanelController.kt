@@ -415,16 +415,17 @@ internal class VideoCommentsPanelController(
     }
 
     private fun updateSortUi() {
-        val selected = ContextCompat.getColor(context, R.color.blbl_text)
-        val unselected = ContextCompat.getColor(context, R.color.blbl_text_secondary)
+        val textColorStateList = ContextCompat.getColorStateList(context, R.color.player_list_tab_text)
 
         val hotSelected = commentSort == VIDEO_COMMENT_SORT_HOT
         val newSelected = commentSort == VIDEO_COMMENT_SORT_NEW
 
         views.sortHot.isSelected = hotSelected
         views.sortNew.isSelected = newSelected
-        views.sortHot.setTextColor(if (hotSelected) selected else unselected)
-        views.sortNew.setTextColor(if (newSelected) selected else unselected)
+        if (textColorStateList != null) {
+            views.sortHot.setTextColor(textColorStateList)
+            views.sortNew.setTextColor(textColorStateList)
+        }
     }
 
     private fun reloadComments() {

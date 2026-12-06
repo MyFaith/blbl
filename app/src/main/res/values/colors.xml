@@ -56,12 +56,12 @@
     <color name="blbl_accent_tv_pink">#FB7299</color>
     <color name="blbl_pink">#FB7299</color>
     <!-- Base palette: Apple tvOS dark cinema glass preset. -->
-    <color name="blbl_bg_tvos">#090B10</color>
+    <color name="blbl_bg_tvos">#0D0D0F</color>
     <color name="blbl_content_bg_tvos">#00000000</color>
-    <color name="blbl_surface_tvos">#CC1B202C</color>
-    <color name="blbl_dialog_surface_tvos">#EE181D28</color>
-    <color name="blbl_text_tvos">#F5F7FA</color>
-    <color name="blbl_text_secondary_tvos">#9EA7BA</color>
+    <color name="blbl_surface_tvos">#CC1E1E20</color>
+    <color name="blbl_dialog_surface_tvos">#F01C1C1E</color>
+    <color name="blbl_text_tvos">#F5F5F7</color>
+    <color name="blbl_text_secondary_tvos">#A1A1A6</color>
     <color name="blbl_accent_tvos">#0A84FF</color>
     <color name="blbl_accent_tvos_container">#30FFFFFF</color>
     <color name="blbl_accent_tvos_weak">#24FFFFFF</color>

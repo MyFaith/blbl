@@ -14,12 +14,6 @@
                 android:propertyName="scaleY"
                 android:valueTo="1.06"
                 android:valueType="floatType" />
-            <objectAnimator
-                android:duration="200"
-                android:interpolator="@android:interpolator/decelerate_cubic"
-                android:propertyName="translationZ"
-                android:valueTo="12dp"
-                android:valueType="floatType" />
         </set>
     </item>
     <item>
@@ -35,12 +29,6 @@
                 android:interpolator="@android:interpolator/decelerate_cubic"
                 android:propertyName="scaleY"
                 android:valueTo="1.0"
-                android:valueType="floatType" />
-            <objectAnimator
-                android:duration="180"
-                android:interpolator="@android:interpolator/decelerate_cubic"
-                android:propertyName="translationZ"
-                android:valueTo="0dp"
                 android:valueType="floatType" />
         </set>
     </item>

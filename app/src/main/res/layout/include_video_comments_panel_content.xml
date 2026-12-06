@@ -6,10 +6,13 @@
         android:id="@+id/row_comment_sort"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
+        android:layout_marginTop="10dp"
         android:clipChildren="false"
         android:clipToPadding="false"
         android:gravity="center_vertical"
         android:orientation="horizontal"
+        android:paddingHorizontal="10dp"
+        android:paddingVertical="4dp"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent">
@@ -36,8 +39,9 @@
             android:paddingVertical="@dimen/player_comment_sort_chip_padding_v"
             android:stateListAnimator="@animator/blbl_focus_scale"
             android:text="@string/player_comment_sort_hot"
-            android:textColor="?attr/colorOnSurface"
-            android:textSize="@dimen/player_comment_sort_chip_text_size" />
+            android:textColor="@color/player_list_tab_text"
+            android:textSize="@dimen/player_comment_sort_chip_text_size"
+            android:textStyle="bold" />
 
         <TextView
             android:id="@+id/chip_comment_sort_new"
@@ -54,8 +58,9 @@
             android:paddingVertical="@dimen/player_comment_sort_chip_padding_v"
             android:stateListAnimator="@animator/blbl_focus_scale"
             android:text="@string/player_comment_sort_new"
-            android:textColor="?attr/colorOnSurface"
-            android:textSize="@dimen/player_comment_sort_chip_text_size" />
+            android:textColor="@color/player_list_tab_text"
+            android:textSize="@dimen/player_comment_sort_chip_text_size"
+            android:textStyle="bold" />
     </LinearLayout>
 
     <FrameLayout

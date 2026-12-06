@@ -2,10 +2,10 @@
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/btn"
     android:layout_width="wrap_content"
-    android:layout_height="48dp"
+    android:layout_height="46dp"
     android:layout_marginTop="2dp"
     android:layout_marginBottom="2dp"
-    android:background="@drawable/bg_popup_action"
+    android:background="@drawable/bg_tvos_login_pill_btn"
     android:clickable="true"
     android:focusable="true"
     android:stateListAnimator="@animator/blbl_focus_scale">
@@ -14,11 +14,13 @@
         android:id="@+id/tv_text"
         android:layout_width="wrap_content"
         android:layout_height="match_parent"
+        android:duplicateParentState="true"
         android:ellipsize="end"
         android:gravity="center"
         android:maxLines="1"
-        android:minWidth="76dp"
-        android:paddingHorizontal="12dp"
-        android:textColor="?attr/colorOnSurface"
-        android:textSize="16sp" />
+        android:minWidth="84dp"
+        android:paddingHorizontal="20dp"
+        android:textColor="@color/tvos_settings_text_primary"
+        android:textSize="16sp"
+        android:textStyle="bold" />
 </FrameLayout>

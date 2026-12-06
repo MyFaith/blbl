@@ -506,12 +506,19 @@ class VideoCardAdapter(
                 )
 
             if (overlayUi == null) {
-                actionButtons.forEach { it.isSelected = false }
+                actionButtons.forEach { button ->
+                    button.isSelected = false
+                    button.animate().cancel()
+                    button.scaleX = 1f
+                    button.scaleY = 1f
+                    button.translationZ = 0f
+                }
                 binding.ivActionDismiss.contentDescription = binding.root.context.getString(R.string.video_card_action_not_interested)
                 binding.root.setDpadItemKeyHandler(null)
                 return
             }
 
+            val density = binding.root.resources.displayMetrics.density
             overlayUi.actions.forEachIndexed { index, action ->
                 actionButtons[index].isSelected = overlayUi.selectedIndex == index
                 actionIcons[index].setImageResource(action.iconResId)
@@ -522,7 +529,17 @@ class VideoCardAdapter(
                 }
             }
             actionButtons.forEachIndexed { index, button ->
-                button.isSelected = overlayUi.selectedIndex == index
+                val selected = overlayUi.selectedIndex == index
+                button.isSelected = selected
+                button.animate().cancel()
+                val targetScale = if (selected) 1.08f else 1f
+                val targetZ = if (selected) 8f * density else 0f
+                button.animate()
+                    .scaleX(targetScale)
+                    .scaleY(targetScale)
+                    .translationZ(targetZ)
+                    .setDuration(160L)
+                    .start()
             }
 
             binding.root.setDpadItemKeyHandler(

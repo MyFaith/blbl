@@ -10,16 +10,16 @@
     <dimen name="player_osd_button_target_size">53.1dp</dimen>
 
     <!-- Button spacing -->
-    <dimen name="player_osd_gap">2.7dp</dimen>
+    <dimen name="player_osd_gap">16dp</dimen>
 
     <!-- Icon padding: transport (prev/next/play) -->
-    <dimen name="player_osd_pad_transport">5.59dp</dimen>
+    <dimen name="player_osd_pad_transport">7dp</dimen>
 
     <!-- Icon padding: normal buttons (subtitle/danmaku/up) -->
-    <dimen name="player_osd_pad_normal">6.59dp</dimen>
+    <dimen name="player_osd_pad_normal">10dp</dimen>
 
     <!-- Icon padding: small buttons (like/coin/fav/advanced) -->
-    <dimen name="player_osd_pad_small">7.24dp</dimen>
+    <dimen name="player_osd_pad_small">10.5dp</dimen>
 
     <!-- Top UP quick card -->
     <dimen name="player_up_quick_margin_start">12dp</dimen>
