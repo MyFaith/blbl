@@ -87,7 +87,7 @@
         <item name="tabRippleColor">@android:color/transparent</item>
         <item name="tabBackground">@drawable/blbl_tab_pill_bg</item>
         <item name="tabSelectedTextColor">?attr/blblOnPageBackdrop</item>
-        <item name="tabTextColor">@color/blbl_tab_text_color</item>
+        <item name="tabTextColor">?attr/blblOnPageBackdropSecondary</item>
         <item name="tabPaddingStart">18dp</item>
         <item name="tabPaddingEnd">18dp</item>
         <item name="tabPaddingTop">8dp</item>
