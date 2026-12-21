@@ -84,21 +84,7 @@ class LiveRoomAdapter(
         }
 
         private fun applyStatsOverlayTranslation() {
-            val res = binding.root.resources
-            val textMargin = res.getDimensionPixelSize(R.dimen.video_card_text_margin)
-            val padV = res.getDimensionPixelSize(R.dimen.video_card_duration_padding_v)
-
-            fun applyShiftY() {
-                val overlayH = binding.llStats.height
-                val shiftY = (textMargin + padV) * 0.2f + overlayH * 0.2f
-                binding.llStats.translationY = shiftY
-            }
-
-            if (binding.llStats.height > 0) {
-                applyShiftY()
-            } else {
-                binding.root.post { applyShiftY() }
-            }
+            binding.llStats.translationY = 0f
         }
     }
 }

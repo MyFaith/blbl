@@ -414,44 +414,14 @@ class VideoCardAdapter(
         }
 
         private fun applyOverlayTranslations() {
-            val res = binding.root.resources
-            val textMargin = res.getDimensionPixelSize(R.dimen.video_card_text_margin)
-            val padH = res.getDimensionPixelSize(R.dimen.video_card_duration_padding_h)
-            val padV = res.getDimensionPixelSize(R.dimen.video_card_duration_padding_v)
-
-            // "Closer to the left edge by 50%": the visible inset is (margin + inner padding),
-            // so shift left by 50% of that total inset (more noticeable than margin-only).
-            val insetX = textMargin + padH
-            val shiftX = -insetX * 0.5f
-            binding.llStats.translationX = shiftX
-            binding.tvProgressLeft.translationX = shiftX
-            binding.tvDuration.translationX = shiftX
-            binding.tvProgressTime.translationX = shiftX
-
-            // "Move down 20%": apply 20% of overlay height (and a tiny baseline from margin)
-            // so the change is visible across different UI scales.
-            fun applyShiftY() {
-                val overlayH =
-                    maxOf(
-                        maxOf(binding.llStats.height, binding.tvDuration.height),
-                        maxOf(binding.tvProgressLeft.height, binding.tvProgressTime.height),
-                    )
-                val shiftY = (textMargin + padV) * 0.2f + overlayH * 0.2f
-                binding.llStats.translationY = shiftY
-                binding.tvProgressLeft.translationY = shiftY
-                binding.tvDuration.translationY = shiftY
-                binding.tvProgressTime.translationY = shiftY
-            }
-
-            if (binding.llStats.height > 0 ||
-                binding.tvDuration.height > 0 ||
-                binding.tvProgressLeft.height > 0 ||
-                binding.tvProgressTime.height > 0
-            ) {
-                applyShiftY()
-            } else {
-                binding.root.post { applyShiftY() }
-            }
+            binding.llStats.translationX = 0f
+            binding.tvProgressLeft.translationX = 0f
+            binding.tvDuration.translationX = 0f
+            binding.tvProgressTime.translationX = 0f
+            binding.llStats.translationY = 0f
+            binding.tvProgressLeft.translationY = 0f
+            binding.tvDuration.translationY = 0f
+            binding.tvProgressTime.translationY = 0f
         }
 
         private fun bindActionOverlay(
