@@ -66,23 +66,6 @@
 ./gradlew assembleRelease -PversionName=0.1.1 -PversionCode=2
 ```
 
-## 临时更新方案
-**目前在代码中内置了国内环境可直接访问的直链,用于在测试阶段方便的覆盖更新,待后续稳定之后将会移除**,介意者请从release中下载action编译的安装包
-
-## GitHub Actions
-
-仓库包含两套手动触发的工作流：
-
-- Android Debug：手动输入 `version_name`
-- Android Release：同上，额外需要签名 Secrets
-
-需要在仓库 Secrets 中配置：
-
-- `RELEASE_KEYSTORE_BASE64`
-- `RELEASE_STORE_PASSWORD`
-- `RELEASE_KEY_ALIAS`
-- `RELEASE_KEY_PASSWORD`
-
 ## 感谢
 
 - https://github.com/SocialSisterYi/bilibili-API-collect B站API收集整理
@@ -99,5 +82,3 @@
 1. 🚫禁止在官方平台（b站）及官方账号区域（如b站微博评论区）宣传本项目
 2. 🚫禁止在微信公众号平台宣传本项目
 3. 🚫禁止利用本项目牟利，本项目无任何盈利行为，第三方盈利与本项目无关
-
-代码都是codex写的，如有问题请联系https://openai.com/ 😤
