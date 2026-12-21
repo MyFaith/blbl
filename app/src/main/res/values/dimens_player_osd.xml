@@ -24,18 +24,18 @@
     <!-- Top UP quick card -->
     <dimen name="player_up_quick_margin_start">12dp</dimen>
     <dimen name="player_up_quick_margin_top">12dp</dimen>
-    <dimen name="player_up_quick_card_padding_h">5dp</dimen>
-    <dimen name="player_up_quick_card_padding_v">5dp</dimen>
-    <dimen name="player_up_quick_card_gap">8dp</dimen>
+    <dimen name="player_up_quick_card_padding_h">0dp</dimen>
+    <dimen name="player_up_quick_card_padding_v">0dp</dimen>
+    <dimen name="player_up_quick_card_gap">0dp</dimen>
     <dimen name="player_up_quick_card_radius">999dp</dimen>
-    <dimen name="player_up_quick_chip_height">40dp</dimen>
+    <dimen name="player_up_quick_chip_height">42dp</dimen>
     <dimen name="player_up_quick_chip_radius">999dp</dimen>
-    <dimen name="player_up_quick_profile_padding_start">2dp</dimen>
-    <dimen name="player_up_quick_profile_padding_end">10dp</dimen>
-    <dimen name="player_up_quick_follow_height">40dp</dimen>
+    <dimen name="player_up_quick_profile_padding_start">3dp</dimen>
+    <dimen name="player_up_quick_profile_padding_end">12dp</dimen>
+    <dimen name="player_up_quick_follow_height">42dp</dimen>
     <dimen name="player_up_quick_follow_radius">999dp</dimen>
-    <dimen name="player_up_quick_follow_padding_start">16dp</dimen>
-    <dimen name="player_up_quick_follow_padding_end">16dp</dimen>
+    <dimen name="player_up_quick_follow_padding_start">18dp</dimen>
+    <dimen name="player_up_quick_follow_padding_end">18dp</dimen>
     <dimen name="player_up_quick_follow_min_width">72dp</dimen>
     <dimen name="player_up_quick_avatar_size">36dp</dimen>
     <dimen name="player_up_quick_name_margin_start">8dp</dimen>
