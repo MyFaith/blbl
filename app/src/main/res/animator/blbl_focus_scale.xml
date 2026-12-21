@@ -3,30 +3,26 @@
     <item android:state_focused="true">
         <set>
             <objectAnimator
-                android:duration="140"
-                android:interpolator="@android:interpolator/decelerate_cubic"
+                android:duration="0"
                 android:propertyName="scaleX"
-                android:valueTo="1.045"
+                android:valueTo="1.0"
                 android:valueType="floatType" />
             <objectAnimator
-                android:duration="140"
-                android:interpolator="@android:interpolator/decelerate_cubic"
+                android:duration="0"
                 android:propertyName="scaleY"
-                android:valueTo="1.045"
+                android:valueTo="1.0"
                 android:valueType="floatType" />
         </set>
     </item>
     <item>
         <set>
             <objectAnimator
-                android:duration="120"
-                android:interpolator="@android:interpolator/decelerate_quad"
+                android:duration="0"
                 android:propertyName="scaleX"
                 android:valueTo="1.0"
                 android:valueType="floatType" />
             <objectAnimator
-                android:duration="120"
-                android:interpolator="@android:interpolator/decelerate_quad"
+                android:duration="0"
                 android:propertyName="scaleY"
                 android:valueTo="1.0"
                 android:valueType="floatType" />

@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Base palette: Obsidian Dark preset (default). -->
-    <color name="blbl_bg">#0B0D12</color>
-    <color name="blbl_surface">#151821</color>
-    <color name="blbl_text">#F4F6FA</color>
-    <color name="blbl_text_secondary">#8E96A8</color>
+    <!-- Base palette: Apple TV (tvOS) pure minimalist dark (default). -->
+    <color name="blbl_bg">#000000</color>
+    <color name="blbl_surface">#141416</color>
+    <color name="blbl_text">#F5F5F7</color>
+    <color name="blbl_text_secondary">#8E8E93</color>
 
     <!-- Text/icon tint used on top of media covers with scrims/shadows (theme-independent). -->
-    <color name="blbl_text_on_media">#F5F7FC</color>
+    <color name="blbl_text_on_media">#F5F5F7</color>
 
     <!-- Base palette: TV Pink preset (light). -->
     <color name="blbl_bg_tv_pink">#F7F4F8</color>
@@ -25,16 +25,16 @@
     <color name="blbl_on_page_backdrop_classic">#FFF7FB</color>
     <color name="blbl_on_page_backdrop_secondary_classic">#E2C7D5</color>
 
-    <!-- Focus highlight: crisp rim + subtle shadow/veil (zero-blur, GPU friendly). -->
-    <color name="blbl_focus_white">#F8FAFF</color>
-    <color name="blbl_focus_shadow">#80000000</color>
-    <color name="blbl_focus_fill">#24FFFFFF</color>
-    <color name="blbl_focus_fill_pressed">#38FFFFFF</color>
+    <!-- Focus highlight: crisp tvOS pure white rim + ultra-clean veil. -->
+    <color name="blbl_focus_white">#FFFFFF</color>
+    <color name="blbl_focus_shadow">#66000000</color>
+    <color name="blbl_focus_fill">#1FFFFFFF</color>
+    <color name="blbl_focus_fill_pressed">#33FFFFFF</color>
 
-    <!-- Accent derived colors: keep alpha variants centralized. -->
-    <color name="blbl_accent_violet_container">#2B7C6AF6</color>
-    <color name="blbl_accent_violet_weak">#577C6AF6</color>
-    <color name="blbl_accent_violet_pressed">#787C6AF6</color>
+    <!-- Accent derived colors: Apple TV monochrome silver-white for default dark. -->
+    <color name="blbl_accent_violet_container">#26FFFFFF</color>
+    <color name="blbl_accent_violet_weak">#4DFFFFFF</color>
+    <color name="blbl_accent_violet_pressed">#66FFFFFF</color>
 
     <color name="blbl_accent_tv_pink_container">#2BFF6B9A</color>
     <color name="blbl_accent_tv_pink_weak">#57FF6B9A</color>
@@ -49,7 +49,7 @@
     <color name="blbl_accent_blue_weak">#5729B6F6</color>
     <color name="blbl_accent_blue_pressed">#7829B6F6</color>
     <color name="player_button_tint">#F5F7FC</color>
-    <color name="blbl_purple">#7C6AF6</color>
+    <color name="blbl_purple">#FFFFFF</color>
     <color name="blbl_blue">#29B6F6</color>
     <color name="player_comment_thread_root_bg">#2429B6F6</color>
     <color name="blbl_red">#FF5C62</color>
