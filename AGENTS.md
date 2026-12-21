@@ -8,7 +8,7 @@
 - 正式发版使用 GitHub Release 自动触发构建（`.github/workflows/android-release.yml`）：
   - 发布绑定 tag 的 Release（例如 `v0.3`、`v0.3.1`）后会自动触发 `release: types: [published]`。
   - 工作流自动去掉 tag 开头的 `v`/`V` 作为 `versionName`，`versionCode` 使用 GitHub Actions 自增的 `${{ github.run_number }}`。
-  - 构建完成后自动将以下资产上传到对应 Release：`blbl-android-<版本号>-release.apk`、`blbl-latest-release.apk`、`blbl-<版本号>-mapping.txt`。
+  - 构建完成后自动将唯一安装包上传到对应 Release：`blbl-android-<版本号>-release.apk`（不上传 `latest` 副本与 `mapping.txt`）。
 - 若遇 `release` 事件未派发，可手动补发：
   ```bash
   gh workflow run android-release.yml --ref next -f version_name=<版本号>

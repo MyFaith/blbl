@@ -66,20 +66,6 @@ jobs:
           RELEASE_KEY_ALIAS: ${{ secrets.RELEASE_KEY_ALIAS }}
           RELEASE_KEY_PASSWORD: ${{ secrets.RELEASE_KEY_PASSWORD }}
         run: ./gradlew assembleRelease -PversionName="${VERSION_NAME}" -PversionCode="${{ github.run_number }}"
-      - name: Archive release mapping
-        run: |
-          set -euo pipefail
-          MAPPING_SOURCE="app/build/outputs/mapping/release/mapping.txt"
-          test -s "${MAPPING_SOURCE}"
-          DOWNLOAD_MAPPING="app/build/outputs/mapping/release/blbl-${VERSION_NAME}-mapping.txt"
-          cp "${MAPPING_SOURCE}" "${DOWNLOAD_MAPPING}"
-          echo "DOWNLOAD_MAPPING=${DOWNLOAD_MAPPING}" >> "${GITHUB_ENV}"
-      - name: Upload release mapping artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: blbl-${{ env.VERSION_NAME }}-mapping
-          path: ${{ env.DOWNLOAD_MAPPING }}
-          if-no-files-found: error
       - name: Upload release APK to R2 (optional)
         env:
           R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
@@ -123,11 +109,8 @@ jobs:
       - name: Prepare named release APK
         run: |
           DOWNLOAD_APK="app/build/outputs/apk/release/blbl-android-${VERSION_NAME}-release.apk"
-          LATEST_APK="app/build/outputs/apk/release/blbl-latest-release.apk"
           cp "app/build/outputs/apk/release/app-release.apk" "${DOWNLOAD_APK}"
-          cp "app/build/outputs/apk/release/app-release.apk" "${LATEST_APK}"
           echo "DOWNLOAD_APK=${DOWNLOAD_APK}" >> "${GITHUB_ENV}"
-          echo "LATEST_APK=${LATEST_APK}" >> "${GITHUB_ENV}"
       - name: Upload release APK
         uses: actions/upload-artifact@v4
         with:
@@ -140,7 +123,7 @@ jobs:
           CHANGELOG: ${{ inputs.changelog }}
         run: |
           if [ "$EVENT_NAME" = "release" ]; then
-            gh release upload "$RELEASE_TAG" "$DOWNLOAD_APK" "$LATEST_APK" "$DOWNLOAD_MAPPING" --clobber
+            gh release upload "$RELEASE_TAG" "$DOWNLOAD_APK" --clobber
           else
             if gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
               if [ -n "${CHANGELOG:-}" ]; then
@@ -155,5 +138,5 @@ jobs:
                 gh release create "$RELEASE_TAG" --title "$RELEASE_TAG" --generate-notes --target "$GITHUB_SHA"
               fi
             fi
-            gh release upload "$RELEASE_TAG" "$DOWNLOAD_APK" "$LATEST_APK" "$DOWNLOAD_MAPPING" --clobber
+            gh release upload "$RELEASE_TAG" "$DOWNLOAD_APK" --clobber
           fi
