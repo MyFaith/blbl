@@ -9,7 +9,7 @@
         android:id="@+id/sidebar"
         android:layout_width="@dimen/sidebar_width"
         android:layout_height="0dp"
-        android:background="@android:color/transparent"
+        android:background="@drawable/bg_sidebar_rail"
         android:clipChildren="false"
         android:orientation="vertical"
         app:layout_constraintBottom_toBottomOf="parent"

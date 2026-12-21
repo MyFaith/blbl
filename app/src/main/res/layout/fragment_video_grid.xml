@@ -13,5 +13,7 @@
         android:focusable="true"
         android:clipChildren="false"
         android:clipToPadding="false"
-        android:padding="8dp" />
+        android:paddingHorizontal="14dp"
+        android:paddingTop="8dp"
+        android:paddingBottom="18dp" />
 </androidx.swiperefreshlayout.widget.SwipeRefreshLayout>
