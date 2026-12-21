@@ -2,9 +2,11 @@ package blbl.cat3399.feature.following
 
 import android.content.Intent
 import android.content.res.ColorStateList
+import android.graphics.Color
 import android.os.Bundle
 import android.view.KeyEvent
 import android.view.ViewGroup
+import androidx.core.graphics.ColorUtils
 import androidx.core.view.isVisible
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.GridLayoutManager
@@ -993,6 +995,8 @@ class UpDetailActivity : BaseActivity() {
         val fg =
             if (isFollowed) {
                 ThemeColor.resolve(this, android.R.attr.textColorSecondary, R.color.blbl_text_secondary)
+            } else if (ColorUtils.calculateLuminance(bg) > 0.5) {
+                Color.BLACK
             } else {
                 ThemeColor.resolve(this, MaterialR.attr.colorOnSecondary, R.color.blbl_text)
             }
