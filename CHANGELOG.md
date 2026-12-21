@@ -1,5 +1,11 @@
 # CHANGELOG
 
+## 0.1
+
+1. 基于 `8aac673` 初始化 `next` 分支并重新规划版本
+2. 更新检查源切换至 `MyFaith/blbl`
+3. 支持发布 GitHub Release 后自动触发构建并上传 APK
+
 ## 0.1.29
 
 1. 增加直播SC显示

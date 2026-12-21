@@ -29,7 +29,7 @@ object ApkUpdater {
     private const val GITHUB_REPO = "MyFaith/blbl"
     private const val DEBUG_APK_URL = "https://github.com/$GITHUB_REPO/releases/latest/download/blbl-latest-debug.apk"
     private const val RELEASE_APK_URL = "https://github.com/$GITHUB_REPO/releases/latest/download/blbl-latest-release.apk"
-    private const val CHANGELOG_URL = "https://raw.githubusercontent.com/$GITHUB_REPO/main/CHANGELOG.md"
+    private const val CHANGELOG_URL = "https://raw.githubusercontent.com/$GITHUB_REPO/next/CHANGELOG.md"
     val TEST_APK_URL: String
         get() = if (BuildConfig.DEBUG) DEBUG_APK_URL else RELEASE_APK_URL
     val TEST_CHANGELOG_URL: String
