@@ -22,8 +22,8 @@ import java.util.concurrent.TimeUnit
 object LogUploadClient {
     private const val TAG = "LogUploadClient"
 
-    private const val UPLOAD_URL = "https://upload.cat3399.top/logs"
-    private const val AUTH_TOKEN = "cat3399-blbl"
+    private const val UPLOAD_URL = ""
+    private const val AUTH_TOKEN = ""
 
     // Keep aligned with Worker-side limits.
     private const val MAX_UPLOAD_BYTES: Long = 20L * 1024 * 1024
@@ -52,6 +52,7 @@ object LogUploadClient {
         fileName: String = file.name,
         onProgress: ((sentBytes: Long, totalBytes: Long) -> Unit)? = null,
     ): UploadResult {
+        if (UPLOAD_URL.isBlank()) throw IOException("当前版本未配置日志上传服务，请使用导出日志功能")
         val f = file.takeIf { it.exists() && it.isFile } ?: throw IOException("日志文件不存在")
         val len = runCatching { f.length() }.getOrDefault(0L).coerceAtLeast(0L)
         if (len <= 0L) throw IOException("日志文件为空")

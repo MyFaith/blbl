@@ -26,7 +26,7 @@ import java.util.zip.ZipInputStream
 import kotlin.math.roundToInt
 
 internal object IjkPlayerPlugin {
-    private const val BASE_URL = "https://cat3399.top/blbl/ijkplayer"
+    private const val BASE_URL = "https://raw.githubusercontent.com/MyFaith/blbl/next/plugins/ijkplayer"
     private const val ZIP_FILE_NAME = "libijkplayer.zip"
     private const val SO_FILE_NAME = "libijkplayer.so"
     private const val INSTALL_STAMP_FILE_NAME = "install_stamp"
