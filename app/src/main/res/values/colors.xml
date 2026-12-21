@@ -1,59 +1,60 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="blbl_bg">#121212</color>
-    <color name="blbl_surface">#1E1E1E</color>
-    <color name="blbl_text">#EDEDED</color>
-    <color name="blbl_text_secondary">#B3B3B3</color>
+    <!-- Base palette: Obsidian Dark preset (default). -->
+    <color name="blbl_bg">#0B0D12</color>
+    <color name="blbl_surface">#151821</color>
+    <color name="blbl_text">#F4F6FA</color>
+    <color name="blbl_text_secondary">#8E96A8</color>
 
     <!-- Text/icon tint used on top of media covers with scrims/shadows (theme-independent). -->
-    <color name="blbl_text_on_media">#EDEDED</color>
+    <color name="blbl_text_on_media">#F5F7FC</color>
 
     <!-- Base palette: TV Pink preset (light). -->
-    <color name="blbl_bg_tv_pink">#FFF7FA</color>
+    <color name="blbl_bg_tv_pink">#F7F4F8</color>
     <color name="blbl_surface_tv_pink">#FFFFFF</color>
-    <color name="blbl_text_tv_pink">#121212</color>
-    <color name="blbl_text_secondary_tv_pink">#5A5A5A</color>
+    <color name="blbl_text_tv_pink">#181A20</color>
+    <color name="blbl_text_secondary_tv_pink">#686E7C</color>
 
     <!-- Base palette: Classic illustration preset. -->
-    <color name="blbl_bg_classic">#5A1C43</color>
+    <color name="blbl_bg_classic">#52183C</color>
     <color name="blbl_content_bg_classic">#00000000</color>
-    <color name="blbl_surface_classic">#22FFFFFF</color>
-    <color name="blbl_dialog_surface_classic">#5A2D49</color>
-    <color name="blbl_text_classic">#FFF5FA</color>
-    <color name="blbl_text_secondary_classic">#D9BAC9</color>
-    <color name="blbl_on_page_backdrop_classic">#FFF5FA</color>
-    <color name="blbl_on_page_backdrop_secondary_classic">#DFC4D2</color>
+    <color name="blbl_surface_classic">#26FFFFFF</color>
+    <color name="blbl_dialog_surface_classic">#4E2440</color>
+    <color name="blbl_text_classic">#FFF7FB</color>
+    <color name="blbl_text_secondary_classic">#DEC1D0</color>
+    <color name="blbl_on_page_backdrop_classic">#FFF7FB</color>
+    <color name="blbl_on_page_backdrop_secondary_classic">#E2C7D5</color>
 
-    <!-- Focus highlight: white frame + subtle shadow/overlay. -->
-    <color name="blbl_focus_white">#FFFFFF</color>
-    <color name="blbl_focus_shadow">#66000000</color>
-    <color name="blbl_focus_fill">#4D333333</color>
-    <color name="blbl_focus_fill_pressed">#66333333</color>
+    <!-- Focus highlight: crisp rim + subtle shadow/veil (zero-blur, GPU friendly). -->
+    <color name="blbl_focus_white">#F8FAFF</color>
+    <color name="blbl_focus_shadow">#80000000</color>
+    <color name="blbl_focus_fill">#24FFFFFF</color>
+    <color name="blbl_focus_fill_pressed">#38FFFFFF</color>
 
     <!-- Accent derived colors: keep alpha variants centralized. -->
-    <color name="blbl_accent_violet_container">#338A2BE2</color>
-    <color name="blbl_accent_violet_weak">#668A2BE2</color>
-    <color name="blbl_accent_violet_pressed">#808A2BE2</color>
+    <color name="blbl_accent_violet_container">#2B7C6AF6</color>
+    <color name="blbl_accent_violet_weak">#577C6AF6</color>
+    <color name="blbl_accent_violet_pressed">#787C6AF6</color>
 
-    <color name="blbl_accent_tv_pink_container">#33FB7299</color>
-    <color name="blbl_accent_tv_pink_weak">#66FB7299</color>
-    <color name="blbl_accent_tv_pink_pressed">#80FB7299</color>
+    <color name="blbl_accent_tv_pink_container">#2BFF6B9A</color>
+    <color name="blbl_accent_tv_pink_weak">#57FF6B9A</color>
+    <color name="blbl_accent_tv_pink_pressed">#78FF6B9A</color>
 
-    <color name="blbl_accent_classic">#FF8AB3</color>
-    <color name="blbl_accent_classic_container">#45FF8AB3</color>
-    <color name="blbl_accent_classic_weak">#80FF8AB3</color>
-    <color name="blbl_accent_classic_pressed">#99FF8AB3</color>
+    <color name="blbl_accent_classic">#FF8FB7</color>
+    <color name="blbl_accent_classic_container">#3DFF8FB7</color>
+    <color name="blbl_accent_classic_weak">#75FF8FB7</color>
+    <color name="blbl_accent_classic_pressed">#99FF8FB7</color>
 
-    <color name="blbl_accent_blue_container">#3300A1D6</color>
-    <color name="blbl_accent_blue_weak">#6600A1D6</color>
-    <color name="blbl_accent_blue_pressed">#8000A1D6</color>
-    <color name="player_button_tint">#FFFFFF</color>
-    <color name="blbl_purple">#8A2BE2</color>
-    <color name="blbl_blue">#00A1D6</color>
-    <color name="player_comment_thread_root_bg">#2600A1D6</color>
-    <color name="blbl_red">#FF4D4F</color>
+    <color name="blbl_accent_blue_container">#2B29B6F6</color>
+    <color name="blbl_accent_blue_weak">#5729B6F6</color>
+    <color name="blbl_accent_blue_pressed">#7829B6F6</color>
+    <color name="player_button_tint">#F5F7FC</color>
+    <color name="blbl_purple">#7C6AF6</color>
+    <color name="blbl_blue">#29B6F6</color>
+    <color name="player_comment_thread_root_bg">#2429B6F6</color>
+    <color name="blbl_red">#FF5C62</color>
     <!-- Theme accent base (TV Pink preset). Keep it separate from business-label pink. -->
-    <color name="blbl_accent_tv_pink">#FB7299</color>
-    <color name="blbl_pink">#FB7299</color>
-    <color name="player_overlay_bg">#80000000</color>
+    <color name="blbl_accent_tv_pink">#FF6B9A</color>
+    <color name="blbl_pink">#FF6B9A</color>
+    <color name="player_overlay_bg">#8C0B0D12</color>
 </resources>

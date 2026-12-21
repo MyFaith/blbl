@@ -7,8 +7,8 @@
     android:clickable="true"
     android:focusable="true"
     android:stateListAnimator="@animator/blbl_focus_scale"
-    app:cardBackgroundColor="@android:color/transparent"
-    app:cardCornerRadius="10dp"
+    app:cardBackgroundColor="?attr/colorSurface"
+    app:cardCornerRadius="14dp"
     app:cardElevation="0dp"
     app:strokeColor="?attr/blblFocusStrokeColor"
     app:strokeWidth="2dp"
@@ -43,7 +43,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:orientation="horizontal"
-                app:layout_constraintGuide_percent="0.8" />
+                app:layout_constraintGuide_percent="0.72" />
 
             <View
                 android:id="@+id/v_cover_fade"
@@ -326,6 +326,7 @@
             android:ellipsize="end"
             android:lines="2"
             android:maxLines="2"
+            android:lineSpacingExtra="2dp"
             android:textColor="?attr/colorOnSurface"
             android:textSize="@dimen/video_card_title_text_size"
             app:layout_constraintBottom_toTopOf="@id/ll_subtitle"
