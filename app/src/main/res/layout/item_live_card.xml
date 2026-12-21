@@ -74,11 +74,10 @@
                 android:id="@+id/ll_stats"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_margin="8dp"
-                android:background="@drawable/bg_cover_pill"
+                android:layout_marginStart="10dp"
+                android:layout_marginBottom="6dp"
+                android:gravity="center_vertical"
                 android:orientation="horizontal"
-                android:paddingHorizontal="@dimen/video_card_duration_padding_h"
-                android:paddingVertical="@dimen/video_card_duration_padding_v"
                 app:layout_constraintBottom_toBottomOf="parent"
                 app:layout_constraintStart_toStartOf="parent">
 
@@ -95,6 +94,10 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="4dp"
+                    android:shadowColor="#B3000000"
+                    android:shadowDx="0"
+                    android:shadowDy="1"
+                    android:shadowRadius="3"
                     android:textColor="@color/blbl_text_on_media"
                     android:textSize="@dimen/video_card_stat_text_size" />
             </LinearLayout>
