@@ -97,9 +97,6 @@ class SidebarNavAdapter(
             binding.tvLabel.text = item.title
             binding.tvLabel.visibility = if (showLabelsAlways || selected) View.VISIBLE else View.GONE
             val ctx = binding.root.context
-            binding.card.setCardBackgroundColor(
-                if (selected) ThemeColor.resolve(ctx, R.attr.blblAccentContainer, R.color.blbl_surface) else 0x00000000,
-            )
             binding.card.isSelected = selected
             val iconTint =
                 if (selected) {

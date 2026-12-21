@@ -11,8 +11,7 @@
     app:cardBackgroundColor="@color/blbl_settings_left_card_bg"
     app:cardCornerRadius="12dp"
     app:cardElevation="0dp"
-    app:strokeColor="?attr/blblFocusStrokeFocusOnlyColor"
-    app:strokeWidth="2dp">
+    app:strokeWidth="0dp">
 
     <TextView
         android:id="@+id/tv_title"

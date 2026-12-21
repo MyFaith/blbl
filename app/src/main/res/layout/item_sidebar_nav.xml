@@ -9,11 +9,10 @@
     android:clickable="true"
     android:focusable="true"
     android:stateListAnimator="@animator/blbl_focus_scale"
-    app:cardBackgroundColor="@android:color/transparent"
+    app:cardBackgroundColor="@color/blbl_sidebar_card_bg"
     app:cardCornerRadius="12dp"
     app:cardElevation="0dp"
-    app:strokeColor="?attr/blblFocusStrokeFocusOnlyColor"
-    app:strokeWidth="2dp">
+    app:strokeWidth="0dp">
 
     <LinearLayout
         android:id="@+id/container"
