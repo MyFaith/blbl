@@ -17,7 +17,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "blbl.cat3399"
+        applicationId = "blbl.myfaith"
         minSdk = 21
         targetSdk = 36
         versionCode = (project.findProperty("versionCode") as String?)?.toInt() ?: 1
