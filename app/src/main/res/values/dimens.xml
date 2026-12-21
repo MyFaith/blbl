@@ -272,10 +272,10 @@
     <dimen name="player_comment_meta_text_size">12sp</dimen>
 
     <!-- Player: settings panel item -->
-    <dimen name="player_setting_item_margin_bottom">4dp</dimen>
-    <dimen name="player_setting_item_corner_radius">8dp</dimen>
-    <dimen name="player_setting_item_stroke_width">1dp</dimen>
-    <dimen name="player_setting_item_padding">18dp</dimen>
+    <dimen name="player_setting_item_margin_bottom">8dp</dimen>
+    <dimen name="player_setting_item_corner_radius">12dp</dimen>
+    <dimen name="player_setting_item_stroke_width">0dp</dimen>
+    <dimen name="player_setting_item_padding">13dp</dimen>
     <dimen name="player_setting_item_title_text_size">18sp</dimen>
     <dimen name="player_setting_item_subtitle_text_size">15sp</dimen>
     <dimen name="player_setting_item_subtitle_margin_start">16dp</dimen>

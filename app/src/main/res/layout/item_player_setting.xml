@@ -15,7 +15,8 @@
     <androidx.constraintlayout.widget.ConstraintLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:padding="@dimen/player_setting_item_padding">
+        android:paddingHorizontal="16dp"
+        android:paddingVertical="@dimen/player_setting_item_padding">
 
         <TextView
             android:id="@+id/tv_title"
