@@ -72,7 +72,8 @@
             android:layout_height="wrap_content"
             android:text="二维码登录"
             android:textColor="?attr/blblOnPageBackdrop"
-            android:textSize="22sp" />
+            android:textSize="26sp"
+            android:textStyle="bold" />
 
         <TextView
             android:id="@+id/tv_status"
@@ -86,8 +87,12 @@
             android:id="@+id/btn_refresh"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="18dp"
-            android:text="刷新二维码" />
+            android:layout_marginTop="20dp"
+            android:text="刷新二维码"
+            app:cornerRadius="999dp"
+            app:backgroundTint="#FFFFFF"
+            android:textColor="#000000"
+            android:textStyle="bold" />
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btn_clear"
@@ -95,7 +100,9 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="12dp"
             android:text="清除登录"
-            app:backgroundTint="#444444" />
+            app:cornerRadius="999dp"
+            app:backgroundTint="#26FFFFFF"
+            android:textColor="?attr/blblOnPageBackdrop" />
 
     </LinearLayout>
 

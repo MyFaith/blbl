@@ -9,8 +9,8 @@
         android:id="@+id/btn_back"
         android:layout_width="@dimen/sidebar_settings_size"
         android:layout_height="@dimen/sidebar_settings_size"
-        android:layout_marginStart="12dp"
-        android:layout_marginTop="10dp"
+        android:layout_marginStart="20dp"
+        android:layout_marginTop="14dp"
         android:background="?attr/blblFocusBgRound"
         android:contentDescription="@string/search_backspace"
         android:focusable="true"
@@ -39,7 +39,9 @@
             android:clipToPadding="false"
             android:descendantFocusability="afterDescendants"
             android:focusable="true"
-            android:padding="8dp" />
+            android:paddingHorizontal="14dp"
+            android:paddingTop="12dp"
+            android:paddingBottom="18dp" />
     </androidx.swiperefreshlayout.widget.SwipeRefreshLayout>
 
 </androidx.constraintlayout.widget.ConstraintLayout>

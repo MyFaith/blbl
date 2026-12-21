@@ -8,11 +8,11 @@
     android:focusable="true"
     android:stateListAnimator="@animator/blbl_focus_scale"
     app:cardBackgroundColor="@android:color/transparent"
-    app:cardCornerRadius="10dp"
+    app:cardCornerRadius="12dp"
     app:cardElevation="0dp"
     app:cardUseCompatPadding="false"
     app:strokeColor="?attr/blblFocusStrokeColor"
-    app:strokeWidth="2dp">
+    app:strokeWidth="2.5dp">
 
     <androidx.constraintlayout.widget.ConstraintLayout
         android:layout_width="match_parent"
@@ -43,7 +43,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:orientation="horizontal"
-                app:layout_constraintGuide_percent="0.8" />
+                app:layout_constraintGuide_percent="0.72" />
 
             <View
                 android:id="@+id/v_cover_fade"
@@ -60,13 +60,14 @@
                 android:id="@+id/tv_badge"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_margin="@dimen/video_card_text_margin"
-                android:background="#CCFF3B30"
+                android:layout_margin="8dp"
+                android:background="@drawable/bg_badge_live"
                 android:paddingHorizontal="@dimen/video_card_duration_padding_h"
                 android:paddingVertical="@dimen/video_card_duration_padding_v"
                 android:text="LIVE"
                 android:textColor="@android:color/white"
                 android:textSize="@dimen/video_card_duration_text_size"
+                android:textStyle="bold"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toTopOf="parent" />
 
@@ -74,7 +75,8 @@
                 android:id="@+id/ll_stats"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_margin="@dimen/video_card_text_margin"
+                android:layout_margin="8dp"
+                android:background="@drawable/bg_cover_pill"
                 android:orientation="horizontal"
                 android:paddingHorizontal="@dimen/video_card_duration_padding_h"
                 android:paddingVertical="@dimen/video_card_duration_padding_v"
@@ -94,10 +96,6 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="4dp"
-                    android:shadowColor="#CC000000"
-                    android:shadowDx="0"
-                    android:shadowDy="1"
-                    android:shadowRadius="2"
                     android:textColor="@color/blbl_text_on_media"
                     android:textSize="@dimen/video_card_stat_text_size" />
             </LinearLayout>
@@ -108,10 +106,14 @@
             android:id="@+id/tv_title"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_margin="@dimen/video_card_text_margin"
+            android:layout_marginHorizontal="10dp"
+            android:layout_marginTop="10dp"
+            android:layout_marginBottom="3dp"
             android:ellipsize="end"
             android:lines="2"
             android:maxLines="2"
+            android:lineSpacingExtra="2dp"
+            android:textStyle="bold"
             android:textColor="?attr/colorOnSurface"
             android:textSize="@dimen/video_card_title_text_size"
             app:layout_constraintEnd_toEndOf="parent"
@@ -122,8 +124,9 @@
             android:id="@+id/tv_subtitle"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginHorizontal="@dimen/video_card_text_margin"
-            android:layout_marginBottom="@dimen/video_card_text_margin"
+            android:layout_marginHorizontal="10dp"
+            android:layout_marginTop="1dp"
+            android:layout_marginBottom="10dp"
             android:ellipsize="end"
             android:maxLines="1"
             android:textColor="?android:attr/textColorSecondary"

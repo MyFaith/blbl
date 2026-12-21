@@ -9,8 +9,8 @@
         android:id="@+id/btn_back"
         android:layout_width="@dimen/sidebar_settings_size"
         android:layout_height="@dimen/sidebar_settings_size"
-        android:layout_marginStart="12dp"
-        android:layout_marginTop="10dp"
+        android:layout_marginStart="20dp"
+        android:layout_marginTop="14dp"
         android:background="?attr/blblFocusBgRound"
         android:contentDescription="@string/search_backspace"
         android:focusable="true"
@@ -27,12 +27,13 @@
         android:layout_height="wrap_content"
         android:layout_marginStart="12dp"
         android:layout_marginEnd="12dp"
-        android:layout_marginTop="10dp"
+        android:layout_marginTop="14dp"
         android:ellipsize="end"
         android:includeFontPadding="false"
         android:maxLines="1"
         android:textColor="?attr/blblOnPageBackdrop"
-        android:textSize="18sp"
+        android:textSize="20sp"
+        android:textStyle="bold"
         app:layout_constraintBottom_toBottomOf="@id/btn_back"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toEndOf="@id/btn_back"
@@ -63,7 +64,9 @@
                 android:clipToPadding="false"
                 android:descendantFocusability="afterDescendants"
                 android:focusable="true"
-                android:padding="8dp" />
+                android:paddingHorizontal="14dp"
+                android:paddingTop="12dp"
+                android:paddingBottom="18dp" />
         </androidx.swiperefreshlayout.widget.SwipeRefreshLayout>
     </FrameLayout>
 
