@@ -580,7 +580,7 @@
                 android:focusable="true"
                 android:padding="?attr/playerOsdPadSmall"
                 android:scaleType="fitCenter"
-                android:src="@drawable/ic_chevron_down"
+                android:src="@drawable/ic_player_list"
                 android:visibility="gone"
                 app:tint="@color/player_button_tint" />
 
