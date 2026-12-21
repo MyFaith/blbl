@@ -214,9 +214,9 @@ internal class PlayerUpQuickCardController(
 
                 val fg =
                     if (isFollowed) {
-                        ThemeColor.resolve(activity, android.R.attr.textColorSecondary, R.color.blbl_text_secondary)
+                        0xE6FFFFFF.toInt()
                     } else {
-                        ThemeColor.resolve(activity, android.R.attr.textColorPrimary, R.color.blbl_text)
+                        0xFFFFFFFF.toInt()
                     }
                 binding.btnUpQuickFollow.setTextColor(fg)
             }
