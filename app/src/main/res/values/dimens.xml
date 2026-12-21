@@ -113,10 +113,10 @@
     <dimen name="search_hot_icon_margin_end">12dp</dimen>
     <dimen name="search_hot_text_size">18sp</dimen>
 
-    <!-- Player: top/bottom controls -->
-    <dimen name="player_top_bar_padding_h">10dp</dimen>
-    <dimen name="player_top_bar_padding_v">2dp</dimen>
-    <dimen name="player_top_bar_padding_top_extra">14dp</dimen>
+    <!-- Player: top/bottom controls (info bar docked above bottom controls) -->
+    <dimen name="player_top_bar_padding_h">20dp</dimen>
+    <dimen name="player_top_bar_padding_v">6dp</dimen>
+    <dimen name="player_top_bar_padding_top_extra">18dp</dimen>
 
     <dimen name="player_top_button_size">50dp</dimen>
     <dimen name="player_top_button_padding">5dp</dimen>
