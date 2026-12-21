@@ -179,8 +179,7 @@ object ApkUpdater {
 
     fun apkUrlFor(versionName: String): String {
         val cleanVersion = versionName.trim().removePrefix("v")
-        val channel = if (BuildConfig.DEBUG) "debug" else "release"
-        return "https://github.com/$GITHUB_REPO/releases/download/v$cleanVersion/blbl-android-$cleanVersion-$channel.apk"
+        return "https://github.com/$GITHUB_REPO/releases/download/v$cleanVersion/blbl-android-$cleanVersion-release.apk"
     }
 
     private data class VersionHeading(
