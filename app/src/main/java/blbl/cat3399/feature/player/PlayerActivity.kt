@@ -2059,6 +2059,13 @@ class PlayerActivity : BaseActivity() {
         binding.btnAdvanced.setOnClickListener {
             toggleSettingsPanel()
         }
+        binding.btnMoreToggle.setOnClickListener {
+            val expanded = (binding.btnMoreToggle.tag as? Boolean) == true
+            binding.btnMoreToggle.tag = !expanded
+            applyOsdButtonsVisibility()
+            setControlsVisible(true)
+            noteUserInteraction()
+        }
         binding.btnClosePlayer.setOnClickListener {
             binding.btnBack.performClick()
         }

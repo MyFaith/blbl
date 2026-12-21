@@ -29,13 +29,21 @@ internal fun PlayerActivity.applyOsdButtonsVisibility() {
     binding.btnSubtitle.visibility = if (subtitleSupported && enabled.contains(AppPrefs.PLAYER_OSD_BTN_SUBTITLE)) View.VISIBLE else View.GONE
     binding.btnDanmaku.visibility = if (enabled.contains(AppPrefs.PLAYER_OSD_BTN_DANMAKU)) View.VISIBLE else View.GONE
     binding.btnComments.visibility = if (enabled.contains(AppPrefs.PLAYER_OSD_BTN_COMMENTS)) View.VISIBLE else View.GONE
-    binding.btnDetail.visibility = if (enabled.contains(AppPrefs.PLAYER_OSD_BTN_DETAIL)) View.VISIBLE else View.GONE
+    val moreExpanded = (binding.btnMoreToggle.tag as? Boolean) == true
+    val allowListPanel = enabled.contains(AppPrefs.PLAYER_OSD_BTN_LIST_PANEL)
+    val allowDetail = enabled.contains(AppPrefs.PLAYER_OSD_BTN_DETAIL)
+    val allowSponsorSubmit = enabled.contains(AppPrefs.PLAYER_OSD_BTN_SPONSOR_SUBMIT)
+    val hasSecondaryButtons = allowListPanel || allowDetail || allowSponsorSubmit
+
+    binding.btnMoreToggle.visibility = if (hasSecondaryButtons) View.VISIBLE else View.GONE
+    binding.btnMoreToggle.setImageResource(if (moreExpanded) R.drawable.ic_chevron_left else R.drawable.ic_chevron_right)
+    binding.btnListPanel.visibility = if (moreExpanded && allowListPanel) View.VISIBLE else View.GONE
+    binding.btnDetail.visibility = if (moreExpanded && allowDetail) View.VISIBLE else View.GONE
+    binding.btnSponsorSubmit.visibility = if (moreExpanded && allowSponsorSubmit) View.VISIBLE else View.GONE
     binding.btnUp.visibility = View.GONE
     binding.btnLike.visibility = if (enabled.contains(AppPrefs.PLAYER_OSD_BTN_LIKE)) View.VISIBLE else View.GONE
     binding.btnCoin.visibility = if (enabled.contains(AppPrefs.PLAYER_OSD_BTN_COIN)) View.VISIBLE else View.GONE
     binding.btnFav.visibility = if (enabled.contains(AppPrefs.PLAYER_OSD_BTN_FAV)) View.VISIBLE else View.GONE
-    binding.btnListPanel.visibility = if (enabled.contains(AppPrefs.PLAYER_OSD_BTN_LIST_PANEL)) View.VISIBLE else View.GONE
-    binding.btnSponsorSubmit.visibility = if (enabled.contains(AppPrefs.PLAYER_OSD_BTN_SPONSOR_SUBMIT)) View.VISIBLE else View.GONE
     binding.btnAdvanced.visibility = if (enabled.contains(AppPrefs.PLAYER_OSD_BTN_ADVANCED)) View.VISIBLE else View.GONE
     binding.btnClosePlayer.visibility = View.GONE
     if (binding.btnLike.visibility != View.VISIBLE) cancelLikeButtonHoldGesture(resetTriggered = true)
