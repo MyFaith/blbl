@@ -1,6 +1,15 @@
 # blbl-android
 
-一个第三方哔哩哔哩安卓 App，支持触摸、遥控，以及安卓5，适用于平板、TV、车机等设备。
+> 本项目基于 [cat3399/blbl](https://github.com/cat3399/blbl) 持续优化与维护，是一个支持触摸、遥控及安卓 5 的第三方哔哩哔哩客户端，适用于平板、TV、车机等设备。
+>
+> **快捷入口**：[查看完整更新日志与优化内容](./CHANGELOG.md) · [下载最新版本](https://github.com/MyFaith/blbl/releases/latest)
+
+### 主要优化
+
+- 极简 Apple TV（tvOS）风格界面，全局无描边色阶高亮 + 视频卡片聚焦微放大
+- 自托管全部架构的 IjkPlayer 动态内核插件，独立于原项目服务器
+- 空降助手迁移至 BilibiliSponsorBlock 新节点，默认开启自动跳过
+- 更多细节请查看：[CHANGELOG.md（0.2 更新记录）](./CHANGELOG.md#02)
 
 
 ## 界面预览
