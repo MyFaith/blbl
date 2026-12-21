@@ -1,9 +1,12 @@
 package blbl.cat3399.feature.player
 
+import android.animation.ValueAnimator
 import android.os.SystemClock
 import android.view.KeyEvent
 import android.view.View
 import android.view.ViewConfiguration
+import android.view.animation.DecelerateInterpolator
+import android.widget.ProgressBar
 import androidx.constraintlayout.widget.ConstraintSet
 import androidx.lifecycle.lifecycleScope
 import blbl.cat3399.R
@@ -154,7 +157,7 @@ internal fun PlayerActivity.showSeekOsd(posMs: Long, durationMs: Long, bufferedP
                     .coerceIn(0, PlayerActivity.SEEK_MAX)
             val pNow = ((pos.toDouble() / duration.toDouble()) * PlayerActivity.SEEK_MAX).toInt().coerceIn(0, PlayerActivity.SEEK_MAX)
             binding.seekProgress.secondaryProgress = bufferedProgress
-            binding.seekProgress.progress = pNow
+            binding.seekProgress.animateProgressTo(pNow)
 
             // === 新增：在 Full 模式下更新并显示缩略图，跟随主进度条 ===
             if (hasVideoShot) {
@@ -176,7 +179,7 @@ internal fun PlayerActivity.showSeekOsd(posMs: Long, durationMs: Long, bufferedP
                 .coerceIn(0, PlayerActivity.SEEK_MAX)
         val pNow = ((pos.toDouble() / duration.toDouble()) * PlayerActivity.SEEK_MAX).toInt().coerceIn(0, PlayerActivity.SEEK_MAX)
         binding.progressSeekOsd.secondaryProgress = bufferedProgress
-        binding.progressSeekOsd.progress = pNow
+        binding.progressSeekOsd.animateProgressTo(pNow)
 
         // === 新增：在瞬时 OSD 模式下更新并显示缩略图，跟随瞬时进度条 ===
         if (hasVideoShot) {
@@ -184,13 +187,38 @@ internal fun PlayerActivity.showSeekOsd(posMs: Long, durationMs: Long, bufferedP
         }
     } else {
         binding.progressSeekOsd.secondaryProgress = 0
-        binding.progressSeekOsd.progress = 0
+        binding.progressSeekOsd.animateProgressTo(0, durationMs = 0L)
         hideVideoShotPreviewNow()
     }
 
     transientSeekOsdVisible = true
     updatePersistentBottomProgressBarVisibility()
     scheduleHideSeekOsd()
+}
+
+private val seekBarSmoothInterpolator = DecelerateInterpolator()
+
+private fun ProgressBar.animateProgressTo(
+    target: Int,
+    durationMs: Long = 140L,
+) {
+    (getTag(R.id.tag_progress_anim) as? ValueAnimator)?.cancel()
+    val start = progress
+    if (durationMs <= 0L || start == target) {
+        progress = target
+        setTag(R.id.tag_progress_anim, null)
+        return
+    }
+    val anim =
+        ValueAnimator.ofInt(start, target).apply {
+            duration = durationMs
+            interpolator = seekBarSmoothInterpolator
+            addUpdateListener { va ->
+                progress = va.animatedValue as Int
+            }
+        }
+    setTag(R.id.tag_progress_anim, anim)
+    anim.start()
 }
 
 internal fun PlayerActivity.ensureBottomBarConstraintSets() {
