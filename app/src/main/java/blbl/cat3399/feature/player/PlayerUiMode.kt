@@ -210,9 +210,10 @@ internal object PlayerUiMode {
             scaledPxF(R.dimen.player_clock_text_size),
         )
         (binding.tvClock.layoutParams as? MarginLayoutParams)?.let { lp ->
+            val mt = scaledPx(R.dimen.player_clock_margin_end)
             val me = scaledPx(R.dimen.player_clock_margin_end)
-            if (lp.topMargin != 0 || lp.marginEnd != me) {
-                lp.topMargin = 0
+            if (lp.topMargin != mt || lp.marginEnd != me) {
+                lp.topMargin = mt
                 lp.marginEnd = me
                 binding.tvClock.layoutParams = lp
             }
@@ -441,9 +442,10 @@ internal object PlayerUiMode {
             scaledPxF(blbl.cat3399.R.dimen.player_clock_text_size),
         )
         (binding.tvClock.layoutParams as? MarginLayoutParams)?.let { lp ->
+            val mt = scaledPx(blbl.cat3399.R.dimen.player_clock_margin_end)
             val me = scaledPx(blbl.cat3399.R.dimen.player_clock_margin_end)
-            if (lp.topMargin != 0 || lp.marginEnd != me) {
-                lp.topMargin = 0
+            if (lp.topMargin != mt || lp.marginEnd != me) {
+                lp.topMargin = mt
                 lp.marginEnd = me
                 binding.tvClock.layoutParams = lp
             }
