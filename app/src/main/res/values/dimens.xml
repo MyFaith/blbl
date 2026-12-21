@@ -121,11 +121,11 @@
     <dimen name="player_top_button_size">50dp</dimen>
     <dimen name="player_top_button_padding">5dp</dimen>
 
-    <dimen name="player_title_margin_start">12dp</dimen>
+    <dimen name="player_title_margin_start">0dp</dimen>
     <dimen name="player_title_margin_end">12dp</dimen>
-    <dimen name="player_title_text_size">22sp</dimen>
+    <dimen name="player_title_text_size">26sp</dimen>
 
-    <dimen name="player_online_text_size">16sp</dimen>
+    <dimen name="player_online_text_size">17sp</dimen>
 
     <dimen name="player_clock_margin_start">14dp</dimen>
     <dimen name="player_clock_margin_end">16dp</dimen>

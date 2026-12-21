@@ -105,7 +105,7 @@ internal fun PlayerActivity.updateTopBarUi() {
         binding.topBar.background = null
     }
     val contentVisibility = if (showContent) View.VISIBLE else View.INVISIBLE
-    binding.btnBack.visibility = contentVisibility
+    binding.btnBack.visibility = View.GONE
     binding.titleRow.visibility = contentVisibility
     updateClockVisibility()
 }
