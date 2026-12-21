@@ -1,5 +1,13 @@
 package blbl.cat3399.core.update
 
+import android.graphics.Color
+import android.graphics.Typeface
+import android.text.SpannableStringBuilder
+import android.text.Spanned
+import android.text.style.ForegroundColorSpan
+import android.text.style.RelativeSizeSpan
+import android.text.style.StyleSpan
+import android.text.style.TypefaceSpan
 import android.util.TypedValue
 import android.view.LayoutInflater
 import android.view.View
@@ -41,7 +49,7 @@ object ApkUpdateFlow {
             selectedUpdate = versions[selectedIndex]
             val titlePrefix = if (selectedIndex == 0) "发现新版本" else "版本"
             titleView?.text = "$titlePrefix ${selectedUpdate.versionName}"
-            changelogView?.text = selectedUpdate.displayChangelog
+            changelogView?.text = formatChangelogMarkdown(selectedUpdate.displayChangelog)
         }
 
         return AppPopup.custom(
@@ -95,7 +103,7 @@ object ApkUpdateFlow {
             tv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 18f)
             tv.setLineSpacing(2f, 1.05f)
             changelogView = tv
-            tv.text = selectedUpdate.displayChangelog
+            tv.text = formatChangelogMarkdown(selectedUpdate.displayChangelog)
             scroll.addView(tv)
             scroll
         }
@@ -189,5 +197,65 @@ object ApkUpdateFlow {
             }
         activeJob = job
         return job
+    }
+
+    private fun formatChangelogMarkdown(raw: String): CharSequence {
+        val sb = SpannableStringBuilder()
+        val lines = raw.replace("\r\n", "\n").replace('\r', '\n').lines()
+        val headingColor = Color.parseColor("#F5F5F7")
+        val codeColor = Color.parseColor("#E5E5EA")
+
+        lines.forEachIndexed { index, rawLine ->
+            if (index > 0) sb.append('\n')
+            val line = rawLine.trimEnd()
+            val headingMatch = Regex("""^#{1,6}\s+(.+)$""").matchEntire(line.trim())
+            if (headingMatch != null) {
+                val start = sb.length
+                appendInlineMarkdown(sb, headingMatch.groupValues[1].trim(), codeColor)
+                val end = sb.length
+                sb.setSpan(StyleSpan(Typeface.BOLD), start, end, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+                sb.setSpan(ForegroundColorSpan(headingColor), start, end, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+                sb.setSpan(RelativeSizeSpan(1.06f), start, end, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+            } else {
+                val bulletMatch = Regex("""^[-*]\s+(.+)$""").matchEntire(line.trimStart())
+                if (bulletMatch != null) {
+                    sb.append("• ")
+                    appendInlineMarkdown(sb, bulletMatch.groupValues[1], codeColor)
+                } else {
+                    appendInlineMarkdown(sb, line, codeColor)
+                }
+            }
+        }
+        return sb
+    }
+
+    private fun appendInlineMarkdown(
+        sb: SpannableStringBuilder,
+        text: String,
+        highlightColor: Int,
+    ) {
+        val pattern = Regex("""(\*\*(.+?)\*\*|`([^`]+)`)""")
+        var cursor = 0
+        for (match in pattern.findAll(text)) {
+            if (match.range.first > cursor) {
+                sb.append(text.substring(cursor, match.range.first))
+            }
+            val start = sb.length
+            val boldText = match.groups[2]?.value
+            val codeText = match.groups[3]?.value
+            if (boldText != null) {
+                sb.append(boldText)
+                sb.setSpan(StyleSpan(Typeface.BOLD), start, sb.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+                sb.setSpan(ForegroundColorSpan(highlightColor), start, sb.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+            } else if (codeText != null) {
+                sb.append(codeText)
+                sb.setSpan(TypefaceSpan("monospace"), start, sb.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+                sb.setSpan(ForegroundColorSpan(highlightColor), start, sb.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+            }
+            cursor = match.range.last + 1
+        }
+        if (cursor < text.length) {
+            sb.append(text.substring(cursor))
+        }
     }
 }
