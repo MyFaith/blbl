@@ -39,7 +39,7 @@
         app:layout_constraintStart_toEndOf="@id/btn_back"
         app:layout_constraintTop_toTopOf="@id/btn_back" />
 
-    <androidx.swiperefreshlayout.widget.SwipeRefreshLayout
+    <blbl.cat3399.core.ui.TvSwipeRefreshLayout
         android:id="@+id/swipe_refresh"
         android:layout_width="0dp"
         android:layout_height="0dp"
@@ -60,6 +60,6 @@
             android:paddingHorizontal="14dp"
             android:paddingTop="12dp"
             android:paddingBottom="18dp" />
-    </androidx.swiperefreshlayout.widget.SwipeRefreshLayout>
+    </blbl.cat3399.core.ui.TvSwipeRefreshLayout>
 
 </androidx.constraintlayout.widget.ConstraintLayout>

@@ -1,5 +1,6 @@
 package blbl.cat3399.feature.video
 
+import android.text.TextUtils
 import android.view.KeyEvent
 import android.view.LayoutInflater
 import android.view.MotionEvent
@@ -311,9 +312,9 @@ class VideoCardAdapter(
             binding.progressWatch.progress = watchProgressUi?.progressPermille ?: 0
 
             binding.tvTitle.text = item.title
-            val subtitleText =
-                item.pubDateText
-                    ?: if (item.ownerName.isBlank()) "" else "UP ${item.ownerName}"
+            updateTitleMarquee(binding.root.hasFocus())
+            val isOwnerSubtitle = item.pubDateText == null && item.ownerName.isNotBlank()
+            val subtitleText = item.pubDateText ?: item.ownerName
             binding.tvSubtitle.text = subtitleText
             val pubDateText = item.pubDate?.let { Format.pubDateText(it) }.orEmpty()
             binding.tvPubdate.text = pubDateText
@@ -321,6 +322,18 @@ class VideoCardAdapter(
             binding.llSubtitle.isVisible = showSubtitleRow
             binding.tvSubtitle.isVisible = showSubtitleRow && subtitleText.isNotBlank()
             binding.tvPubdate.isVisible = showSubtitleRow && pubDateText.isNotBlank()
+            val ownerFaceUrl =
+                if (showSubtitleRow && isOwnerSubtitle) {
+                    item.ownerFace?.trim()?.takeIf { it.isNotBlank() }?.let { ImageUrl.avatar(it) }
+                } else {
+                    null
+                }
+            binding.ivOwnerAvatar.isVisible = ownerFaceUrl != null
+            if (ownerFaceUrl != null) {
+                ImageLoader.loadInto(binding.ivOwnerAvatar, ownerFaceUrl)
+            } else {
+                binding.ivOwnerAvatar.setImageDrawable(null)
+            }
 
             val showDuration = !isEpisodeStyleCard && watchProgressUi == null && item.durationSec > 0
             binding.tvDuration.isVisible = showDuration
@@ -379,6 +392,7 @@ class VideoCardAdapter(
 
             binding.root.onFocusChangeListener =
                 View.OnFocusChangeListener { _, hasFocus ->
+                    updateTitleMarquee(hasFocus)
                     if (!hasFocus) {
                         binding.root.post {
                             if (bindingAdapterPosition != RecyclerView.NO_POSITION && !binding.root.hasFocus()) {
@@ -387,6 +401,17 @@ class VideoCardAdapter(
                         }
                     }
                 }
+        }
+
+        private fun updateTitleMarquee(isFocused: Boolean) {
+            val tv = binding.tvTitle
+            if (isFocused) {
+                tv.ellipsize = TextUtils.TruncateAt.MARQUEE
+                tv.isSelected = true
+            } else {
+                tv.isSelected = false
+                tv.ellipsize = TextUtils.TruncateAt.END
+            }
         }
 
         private fun applyFixedSizing() {

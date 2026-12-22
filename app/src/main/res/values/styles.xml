@@ -86,14 +86,16 @@
         <item name="tabIndicatorHeight">0dp</item>
         <item name="tabRippleColor">@android:color/transparent</item>
         <item name="tabBackground">@drawable/blbl_tab_pill_bg</item>
-        <item name="tabSelectedTextColor">?attr/blblOnPageBackdrop</item>
-        <item name="tabTextColor">?attr/blblOnPageBackdropSecondary</item>
-        <item name="tabPaddingStart">18dp</item>
-        <item name="tabPaddingEnd">18dp</item>
-        <item name="tabPaddingTop">8dp</item>
-        <item name="tabPaddingBottom">8dp</item>
+        <item name="tabSelectedTextColor">#F5F5F7</item>
+        <item name="tabTextColor">#A1A1A6</item>
+        <item name="tabPaddingStart">20dp</item>
+        <item name="tabPaddingEnd">20dp</item>
+        <item name="tabPaddingTop">0dp</item>
+        <item name="tabPaddingBottom">0dp</item>
         <item name="tabMinWidth">0dp</item>
-        <item name="android:minHeight">44dp</item>
+        <item name="android:background">@drawable/bg_tab_segmented_track</item>
+        <item name="android:padding">0dp</item>
+        <item name="android:minHeight">42dp</item>
     </style>
 
     <!-- Player OSD sizing overlay: baseline values (scaled at runtime by userScale + autoScale). -->

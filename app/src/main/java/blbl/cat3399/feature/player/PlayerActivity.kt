@@ -2125,6 +2125,10 @@ class PlayerActivity : BaseActivity() {
             setControlsVisible(true)
         }
 
+        binding.tvChapterBadge.setOnClickListener {
+            showChaptersDialog()
+        }
+
         binding.btnSubtitle.setOnClickListener {
             val exo = (engine as? ExoPlayerEngine)?.exoPlayer
             if (exo == null) {

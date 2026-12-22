@@ -1,22 +1,28 @@
 <?xml version="1.0" encoding="utf-8"?>
 <selector xmlns:android="http://schemas.android.com/apk/res/android">
-    <item android:state_focused="true">
-        <shape android:shape="rectangle">
-            <solid android:color="#38FFFFFF" />
-            <corners android:radius="999dp" />
-        </shape>
-    </item>
     <item android:state_pressed="true">
-        <shape android:shape="rectangle">
-            <solid android:color="#47FFFFFF" />
-            <corners android:radius="999dp" />
-        </shape>
+        <inset android:inset="3dp">
+            <shape android:shape="rectangle">
+                <solid android:color="#D8D8DC" />
+                <corners android:radius="999dp" />
+            </shape>
+        </inset>
+    </item>
+    <item android:state_focused="true">
+        <inset android:inset="3dp">
+            <shape android:shape="rectangle">
+                <solid android:color="#FFFFFFFF" />
+                <corners android:radius="999dp" />
+            </shape>
+        </inset>
     </item>
     <item android:state_selected="true">
-        <shape android:shape="rectangle">
-            <solid android:color="#1CFFFFFF" />
-            <corners android:radius="999dp" />
-        </shape>
+        <inset android:inset="3dp">
+            <shape android:shape="rectangle">
+                <solid android:color="#33FFFFFF" />
+                <corners android:radius="999dp" />
+            </shape>
+        </inset>
     </item>
     <item>
         <shape android:shape="rectangle">

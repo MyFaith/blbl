@@ -24,6 +24,12 @@ class SidebarNavAdapter(
     private var selectedId: Int = ID_HOME
     private var showLabelsAlways: Boolean = false
 
+    init {
+        setHasStableIds(true)
+    }
+
+    override fun getItemId(position: Int): Long = items[position].id.toLong()
+
     fun submit(list: List<NavItem>, selectedId: Int) {
         items.clear()
         items.addAll(list)
@@ -51,8 +57,8 @@ class SidebarNavAdapter(
 
         val prevPos = items.indexOfFirst { it.id == prevId }
         val newPos = items.indexOfFirst { it.id == id }
-        if (prevPos >= 0) notifyItemChanged(prevPos)
-        if (newPos >= 0) notifyItemChanged(newPos)
+        if (prevPos >= 0) notifyItemChanged(prevPos, PAYLOAD_SELECTION)
+        if (newPos >= 0) notifyItemChanged(newPos, PAYLOAD_SELECTION)
 
         if (trigger) items.firstOrNull { it.id == id }?.let { onClick(it) }
     }
@@ -84,6 +90,15 @@ class SidebarNavAdapter(
         }
     }
 
+    override fun onBindViewHolder(holder: Vh, position: Int, payloads: MutableList<Any>) {
+        if (payloads.contains(PAYLOAD_SELECTION)) {
+            val item = items[position]
+            holder.bindSelectionOnly(selected = item.id == selectedId)
+            return
+        }
+        onBindViewHolder(holder, position)
+    }
+
     override fun getItemCount(): Int = items.size
 
     class Vh(private val binding: ItemSidebarNavBinding) : RecyclerView.ViewHolder(binding.root) {
@@ -95,34 +110,24 @@ class SidebarNavAdapter(
         ) {
             binding.ivIcon.setImageResource(item.iconRes)
             binding.tvLabel.text = item.title
-            binding.tvLabel.visibility = if (showLabelsAlways || selected) View.VISIBLE else View.GONE
+            binding.tvLabel.visibility = View.VISIBLE
+            bindSelectionOnly(selected)
+            binding.root.setOnClickListener { onClick() }
+        }
+
+        fun bindSelectionOnly(selected: Boolean) {
             val ctx = binding.root.context
             binding.card.isSelected = selected
-            val iconTint =
-                if (selected) {
-                    ThemeColor.resolve(ctx, R.attr.blblAccent, R.color.blbl_purple)
-                } else {
-                    ThemeColor.resolve(ctx, R.attr.blblOnPageBackdropSecondary, R.color.blbl_text_secondary)
-                }
-            binding.ivIcon.imageTintList = ColorStateList.valueOf(iconTint)
-
-            val heightRes =
-                when {
-                    showLabelsAlways -> R.dimen.sidebar_nav_item_height_labeled
-                    selected -> R.dimen.sidebar_nav_item_height_selected
-                    else -> R.dimen.sidebar_nav_item_height_default
-                }
-            val heightPx = binding.root.resources.getDimensionPixelSize(heightRes).coerceAtLeast(1)
-            val lp = binding.card.layoutParams
-            if (lp.height != heightPx) {
-                lp.height = heightPx
-                binding.card.layoutParams = lp
-            }
-            binding.root.setOnClickListener { onClick() }
+            val activeTint = ThemeColor.resolve(ctx, R.attr.blblOnPageBackdrop, R.color.blbl_text)
+            val inactiveTint = ThemeColor.resolve(ctx, R.attr.blblOnPageBackdropSecondary, R.color.blbl_text_secondary)
+            val tint = if (selected) activeTint else inactiveTint
+            binding.ivIcon.imageTintList = ColorStateList.valueOf(tint)
+            binding.tvLabel.setTextColor(tint)
         }
     }
 
     companion object {
+        private const val PAYLOAD_SELECTION = "selection"
         const val ID_SEARCH = 0
         const val ID_HOME = 1
         const val ID_CATEGORY = 2

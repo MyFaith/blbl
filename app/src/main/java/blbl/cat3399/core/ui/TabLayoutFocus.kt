@@ -17,13 +17,22 @@ fun TabLayout.enableDpadTabFocus(
     onTabFocused: ((position: Int) -> Unit)? = null,
 ) {
     val tabStrip = getChildAt(0) as? ViewGroup ?: return
+    clipChildren = false
+    clipToPadding = false
+    tabStrip.clipChildren = false
+    tabStrip.clipToPadding = false
+    (parent as? ViewGroup)?.let { p ->
+        p.clipChildren = false
+        p.clipToPadding = false
+    }
     for (i in 0 until tabStrip.childCount) {
         val index = i
         val tabView = tabStrip.getChildAt(i)
         tabView.isFocusable = true
         tabView.isClickable = true
         tabView.stateListAnimator = AnimatorInflater.loadStateListAnimator(context, R.animator.blbl_focus_scale)
-        tabView.setOnFocusChangeListener { _, hasFocus ->
+        tabView.setOnFocusChangeListener { v, hasFocus ->
+            v.translationZ = if (hasFocus) 8f else 0f
             if (!hasFocus) return@setOnFocusChangeListener
             if (selectOnFocusProvider() && selectedTabPosition != index) {
                 getTabAt(index)?.select()

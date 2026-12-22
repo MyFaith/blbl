@@ -31,7 +31,7 @@
             android:padding="@dimen/dynamic_following_list_padding" />
     </com.google.android.material.card.MaterialCardView>
 
-    <androidx.swiperefreshlayout.widget.SwipeRefreshLayout
+    <blbl.cat3399.core.ui.TvSwipeRefreshLayout
         android:id="@+id/swipe_refresh"
         android:layout_width="0dp"
         android:layout_height="0dp"
@@ -51,6 +51,6 @@
             android:paddingHorizontal="14dp"
             android:paddingTop="14dp"
             android:paddingBottom="18dp" />
-    </androidx.swiperefreshlayout.widget.SwipeRefreshLayout>
+    </blbl.cat3399.core.ui.TvSwipeRefreshLayout>
 
 </androidx.constraintlayout.widget.ConstraintLayout>

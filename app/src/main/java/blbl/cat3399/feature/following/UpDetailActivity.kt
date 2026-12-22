@@ -986,22 +986,29 @@ class UpDetailActivity : BaseActivity() {
         binding.btnFollow.isEnabled = !followActionInFlight
         binding.btnFollow.text = if (isFollowed) "已关注" else "关注"
 
-        val bg =
+        val normalBg =
             if (isFollowed) {
-                ThemeColor.resolve(this, MaterialR.attr.colorSurface, R.color.blbl_surface)
+                Color.parseColor("#1F1F24")
             } else {
-                ThemeColor.resolve(this, R.attr.blblAccent, R.color.blbl_purple)
+                Color.parseColor("#2E2E33")
             }
-        val fg =
+        val normalFg =
             if (isFollowed) {
-                ThemeColor.resolve(this, android.R.attr.textColorSecondary, R.color.blbl_text_secondary)
-            } else if (ColorUtils.calculateLuminance(bg) > 0.5) {
-                Color.BLACK
+                Color.parseColor("#A1A1A6")
             } else {
-                ThemeColor.resolve(this, MaterialR.attr.colorOnSecondary, R.color.blbl_text)
+                Color.parseColor("#F5F5F7")
             }
-        binding.btnFollow.backgroundTintList = ColorStateList.valueOf(bg)
-        binding.btnFollow.setTextColor(fg)
+        val states =
+            arrayOf(
+                intArrayOf(android.R.attr.state_pressed),
+                intArrayOf(android.R.attr.state_focused),
+                intArrayOf(),
+            )
+        binding.btnFollow.backgroundTintList =
+            ColorStateList(states, intArrayOf(Color.parseColor("#D8D8DC"), Color.WHITE, normalBg))
+        binding.btnFollow.setTextColor(
+            ColorStateList(states, intArrayOf(Color.parseColor("#111113"), Color.parseColor("#111113"), normalFg)),
+        )
     }
 
     private fun focusGridAt(position: Int) {

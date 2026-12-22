@@ -59,12 +59,12 @@
         android:clipChildren="true"
         android:clipToPadding="false"
         android:paddingStart="@dimen/settings_content_padding_h"
-        android:paddingTop="@dimen/settings_right_content_padding_top"
+        android:paddingTop="6dp"
         android:paddingEnd="@dimen/settings_content_padding_h"
         android:paddingBottom="@dimen/settings_content_padding_v"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toEndOf="@id/recycler_left"
-        app:layout_constraintTop_toTopOf="parent" />
+        app:layout_constraintTop_toTopOf="@id/recycler_left" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>

@@ -267,11 +267,10 @@
                 android:textSize="14sp"
                 android:textStyle="bold" />
 
-            <ProgressBar
+            <blbl.cat3399.core.ui.TvLoadingIndicatorView
                 android:id="@+id/pb_loading"
-                style="?android:attr/progressBarStyleSmall"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
+                android:layout_width="28dp"
+                android:layout_height="28dp"
                 android:layout_gravity="center_horizontal"
                 android:layout_marginTop="16dp"
                 android:visibility="gone" />

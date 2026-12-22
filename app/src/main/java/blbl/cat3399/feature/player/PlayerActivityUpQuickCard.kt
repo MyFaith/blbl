@@ -212,13 +212,16 @@ internal class PlayerUpQuickCardController(
                         activity.getString(R.string.player_up_quick_follow)
                     }
 
-                val fg =
-                    if (isFollowed) {
-                        0xE6FFFFFF.toInt()
-                    } else {
-                        0xFFFFFFFF.toInt()
-                    }
-                binding.btnUpQuickFollow.setTextColor(fg)
+                val normalFg = if (isFollowed) 0xCCF5F5F7.toInt() else 0xFFFFFFFF.toInt()
+                val states =
+                    arrayOf(
+                        intArrayOf(android.R.attr.state_pressed),
+                        intArrayOf(android.R.attr.state_focused),
+                        intArrayOf(),
+                    )
+                binding.btnUpQuickFollow.setTextColor(
+                    android.content.res.ColorStateList(states, intArrayOf(0xFF111113.toInt(), 0xFF111113.toInt(), normalFg)),
+                )
             }
         }
         onUiUpdated()

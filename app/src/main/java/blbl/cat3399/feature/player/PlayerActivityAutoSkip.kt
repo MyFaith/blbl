@@ -61,6 +61,7 @@ internal fun PlayerActivity.updateProgressUi() {
         val timeText = formatTimeWithChapter(pos, duration)
         binding.tvTime.text = timeText
         binding.tvSeekOsdTime.text = timeText
+        updateChapterBadgeUi(pos)
     }
 
     val enabled = duration > 0
@@ -120,9 +121,23 @@ internal fun PlayerActivity.findCurrentChapter(posMs: Long): VideoViewPoint? {
 }
 
 internal fun PlayerActivity.formatTimeWithChapter(posMs: Long, durationMs: Long): String {
-    val base = "${formatHms(posMs)} / ${formatHms(durationMs)}"
-    val chapterTitle = findCurrentChapter(posMs)?.title?.takeIf { it.isNotBlank() } ?: return base
-    return "$base · $chapterTitle"
+    return "${formatHms(posMs)} / ${formatHms(durationMs)}"
+}
+
+internal fun PlayerActivity.updateChapterBadgeUi(posMs: Long) {
+    val chapterTitle = findCurrentChapter(posMs)?.title?.takeIf { it.isNotBlank() }
+    if (chapterTitle == null) {
+        if (binding.tvChapterBadge.visibility != View.GONE) {
+            binding.tvChapterBadge.visibility = View.GONE
+        }
+        return
+    }
+    if (binding.tvChapterBadge.text?.toString() != chapterTitle) {
+        binding.tvChapterBadge.text = chapterTitle
+    }
+    if (binding.tvChapterBadge.visibility != View.VISIBLE) {
+        binding.tvChapterBadge.visibility = View.VISIBLE
+    }
 }
 
 internal fun PlayerActivity.showAutoResumeHint(targetMs: Long) {

@@ -1,5 +1,6 @@
 package blbl.cat3399.core.ui
 
+import android.animation.AnimatorInflater
 import android.content.Context
 import android.content.SharedPreferences
 import android.text.TextUtils
@@ -9,6 +10,7 @@ import android.view.Gravity
 import android.view.ViewGroup
 import android.widget.LinearLayout
 import android.widget.TextView
+import androidx.core.content.ContextCompat
 import androidx.core.widget.TextViewCompat
 import blbl.cat3399.R
 import com.google.android.material.tabs.TabLayout
@@ -71,6 +73,12 @@ class UserScaleTabLayout @JvmOverloads constructor(
                 a.recycle()
             }
         baseTabMode = tabMode
+        clipChildren = false
+        clipToPadding = false
+        (getChildAt(0) as? ViewGroup)?.apply {
+            clipChildren = false
+            clipToPadding = false
+        }
     }
 
     override fun newTab(): Tab {
@@ -202,17 +210,47 @@ class UserScaleTabLayout @JvmOverloads constructor(
             tv.id = android.R.id.text1
             changed = true
         }
-        if (tv.layoutParams !is LinearLayout.LayoutParams) {
+        if (tv.layoutParams !is LinearLayout.LayoutParams || tv.layoutParams.height != ViewGroup.LayoutParams.MATCH_PARENT) {
             tv.layoutParams =
                 LinearLayout.LayoutParams(
                     ViewGroup.LayoutParams.WRAP_CONTENT,
-                    ViewGroup.LayoutParams.WRAP_CONTENT,
-                )
+                    ViewGroup.LayoutParams.MATCH_PARENT,
+                ).apply {
+                    gravity = Gravity.CENTER
+                }
+            changed = true
+        }
+        if (tv.paddingTop != 0 || tv.paddingBottom != 0 || tv.paddingLeft != 0 || tv.paddingRight != 0) {
+            tv.setPadding(0, 0, 0, 0)
             changed = true
         }
         if (tv.gravity != Gravity.CENTER) {
             tv.gravity = Gravity.CENTER
             changed = true
+        }
+        if (tv.includeFontPadding) {
+            tv.includeFontPadding = false
+            changed = true
+        }
+        if (tv.textAlignment != TEXT_ALIGNMENT_CENTER) {
+            tv.textAlignment = TEXT_ALIGNMENT_CENTER
+            changed = true
+        }
+        val parentTabView = tv.parent as? ViewGroup
+        if (parentTabView != null) {
+            parentTabView.clipChildren = false
+            parentTabView.clipToPadding = false
+            if (parentTabView is LinearLayout && parentTabView.gravity != Gravity.CENTER) {
+                parentTabView.gravity = Gravity.CENTER
+            }
+            if (parentTabView.getTag(R.id.tag_user_scale_tab_custom_view) != true) {
+                parentTabView.setTag(R.id.tag_user_scale_tab_custom_view, true)
+                parentTabView.stateListAnimator =
+                    runCatching { AnimatorInflater.loadStateListAnimator(context, R.animator.blbl_focus_scale) }.getOrNull()
+                parentTabView.setOnFocusChangeListener { v, hasFocus ->
+                    v.translationZ = if (hasFocus) 6f else 0f
+                }
+            }
         }
         if (tv.maxLines != 1) {
             tv.maxLines = 1
@@ -243,7 +281,7 @@ class UserScaleTabLayout @JvmOverloads constructor(
             changed = true
         }
 
-        val colors = tabTextColors
+        val colors = ContextCompat.getColorStateList(context, R.color.blbl_tab_text_color) ?: tabTextColors
         if (colors != null && tv.textColors != colors) {
             tv.setTextColor(colors)
             changed = true

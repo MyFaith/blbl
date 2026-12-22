@@ -122,6 +122,13 @@ class MainActivity : BaseActivity(), SidebarFocusHost {
             showUserInfoOverlay()
         }
         binding.btnSidebarSettings.setOnClickListener { startActivity(Intent(this, SettingsActivity::class.java)) }
+        binding.btnTopSearch.setOnClickListener {
+            val handled = handleSidebarNavClick(SidebarNavAdapter.ID_SEARCH)
+            if (handled) {
+                navAdapter.select(SidebarNavAdapter.ID_SEARCH, trigger = false)
+                syncTopSearchSelectedState(selected = true)
+            }
+        }
 
         val initialSelectedNavId =
             if (safeState == null) {
@@ -135,13 +142,19 @@ class MainActivity : BaseActivity(), SidebarFocusHost {
         navAdapter = SidebarNavAdapter(
             onClick = { item ->
                 AppLog.d("Nav", "sidebar click id=${item.id} title=${item.title} t=${SystemClock.uptimeMillis()}")
-                handleSidebarNavClick(item.id)
+                val handled = handleSidebarNavClick(item.id)
+                if (handled) syncTopSearchSelectedState(selected = item.id == SidebarNavAdapter.ID_SEARCH)
+                handled
             },
         )
-        binding.recyclerSidebar.layoutManager = LinearLayoutManager(this)
+        binding.recyclerSidebar.layoutManager = LinearLayoutManager(this, RecyclerView.HORIZONTAL, false)
         binding.recyclerSidebar.adapter = navAdapter
         (binding.recyclerSidebar.itemAnimator as? SimpleItemAnimator)?.supportsChangeAnimations = false
-        navAdapter.submit(MainRootNavRegistry.sidebarItems(this), selectedId = initialSelectedNavId)
+        navAdapter.submit(
+            MainRootNavRegistry.sidebarItems(this).filter { it.id != SidebarNavAdapter.ID_SEARCH },
+            selectedId = initialSelectedNavId,
+        )
+        syncTopSearchSelectedState(selected = initialSelectedNavId == SidebarNavAdapter.ID_SEARCH)
 
         if (safeState == null) {
             navAdapter.select(initialSelectedNavId, trigger = true)
@@ -181,6 +194,9 @@ class MainActivity : BaseActivity(), SidebarFocusHost {
                     val handled = (current as? BackPressHandler)?.handleBackPressed() == true
                     AppLog.d("Back", "back current=${current?.javaClass?.simpleName} handled=$handled")
                     if (handled) return
+                    // Single-row top navigation UX: pressing Back from anywhere in content jumps straight
+                    // back to the top navigation bar instead of requiring many UP/LEFT presses.
+                    if (focusSidebarSelectedNav()) return
                     if (!isAtLaunchRoot(current)) {
                         navAdapter.select(launchNavId, trigger = true)
                         return
@@ -268,10 +284,11 @@ class MainActivity : BaseActivity(), SidebarFocusHost {
                 ?: launchNavId.takeIf { isValidRootNavId(it) }
                 ?: SidebarNavAdapter.ID_HOME
 
-        val sidebarItems = MainRootNavRegistry.sidebarItems(this)
+        val sidebarItems = MainRootNavRegistry.sidebarItems(this).filter { it.id != SidebarNavAdapter.ID_SEARCH }
         if (!navAdapter.matches(sidebarItems, selectedId = desiredNavId)) {
             navAdapter.submit(sidebarItems, selectedId = desiredNavId)
         }
+        syncTopSearchSelectedState(selected = desiredNavId == SidebarNavAdapter.ID_SEARCH)
 
         if (currentValidNavId != null) {
             currentRootNavId = currentValidNavId
@@ -334,7 +351,7 @@ class MainActivity : BaseActivity(), SidebarFocusHost {
                 if (dpadDownFocusGuardReleaseToken != token) return@postDelayed
                 releaseDpadDownFocusGuard()
             },
-            120L,
+            500L,
         )
     }
 
@@ -361,9 +378,24 @@ class MainActivity : BaseActivity(), SidebarFocusHost {
                 KeyEvent.ACTION_UP,
                 -> scheduleReleaseDpadDownFocusGuard()
             }
+        } else if (event.keyCode == KeyEvent.KEYCODE_DPAD_LEFT || event.keyCode == KeyEvent.KEYCODE_DPAD_RIGHT) {
+            val focusedNow = currentFocus
+            if (focusedNow != null && isInMainContainer(focusedNow)) {
+                when (event.action) {
+                    KeyEvent.ACTION_DOWN -> {
+                        // Guard top nav bar while paging horizontally inside main content (e.g. ViewPager2
+                        // tab switch from the 4th card) so focus never falls back to item 0 ("搜索").
+                        dpadDownFocusGuardActive = true
+                        dpadDownFocusGuardReleaseToken++
+                        snapshotAndBlockFocus(binding.sidebar)
+                    }
+
+                    KeyEvent.ACTION_UP -> scheduleReleaseDpadDownFocusGuard()
+                }
+            }
         } else if (event.action == KeyEvent.ACTION_DOWN && dpadDownFocusGuardActive) {
-            // The user pressed another key: stop guarding so normal navigation (e.g. DPAD_LEFT into
-            // sidebar, DPAD_LEFT into Dynamic follow list) is not blocked.
+            // The user pressed another key: stop guarding so normal navigation (e.g. DPAD_UP into
+            // top nav bar, DPAD_LEFT into Dynamic follow list) is not blocked.
             releaseDpadDownFocusGuard()
         }
 
@@ -388,20 +420,11 @@ class MainActivity : BaseActivity(), SidebarFocusHost {
 
             when (event.keyCode) {
                 KeyEvent.KEYCODE_DPAD_LEFT -> {
-                    if (focused != null && isInMainContainer(focused)) {
+                    if (focused != null && isInSidebar(focused)) {
+                        if (moveTopNavFocus(left = true)) return true
+                    } else if (focused != null && isInMainContainer(focused)) {
                         if (tryMoveDynamicVideoToFollowing(focused)) return true
                         if (focused.dispatchToAncestorDpadItemKeyHandler(event.keyCode, event)) {
-                            return true
-                        }
-                        // If the current view can move LEFT within the main container (e.g. SearchFragment
-                        // history/hot lists), don't steal the key event to enter the sidebar.
-                        val next = focused.focusSearch(View.FOCUS_LEFT)
-                        if (next != null && isInMainContainer(next)) {
-                            return super.dispatchKeyEvent(event)
-                        }
-                        if (canEnterSidebarFrom(focused)) {
-                            releaseDpadDownFocusGuard()
-                            focusSidebarSelectedNav()
                             return true
                         }
                     }
@@ -409,17 +432,32 @@ class MainActivity : BaseActivity(), SidebarFocusHost {
 
                 KeyEvent.KEYCODE_DPAD_RIGHT -> {
                     if (focused != null && isInSidebar(focused)) {
+                        if (moveTopNavFocus(left = false)) return true
+                    }
+                }
+
+                KeyEvent.KEYCODE_DPAD_DOWN -> {
+                    if (focused != null && isInSidebar(focused)) {
                         focusMainFromSidebar()
                         return true
                     }
                 }
 
-                KeyEvent.KEYCODE_DPAD_UP,
-                KeyEvent.KEYCODE_DPAD_DOWN,
-                -> {
-                    if (focused != null && isInSidebar(focused)) {
-                        val moved = moveSidebarFocus(up = event.keyCode == KeyEvent.KEYCODE_DPAD_UP)
-                        if (moved) return true
+                KeyEvent.KEYCODE_DPAD_UP -> {
+                    if (focused != null && isInMainContainer(focused)) {
+                        if (focused.dispatchToAncestorDpadItemKeyHandler(event.keyCode, event)) {
+                            return true
+                        }
+                        val next = focused.focusSearch(View.FOCUS_UP)
+                        if (next == null || !isInMainContainer(next)) {
+                            val tabLayout = currentRootFragment()?.view?.findViewById<com.google.android.material.tabs.TabLayout?>(R.id.tab_layout)
+                            val alreadyInTabs = tabLayout != null && FocusTreeUtils.isDescendantOf(focused, tabLayout)
+                            if (tabLayout?.isShown == true && !alreadyInTabs) {
+                                if (focusSelectedTabInCurrentFragment()) return true
+                            }
+                            focusSidebarSelectedNav()
+                            return true
+                        }
                     }
                 }
             }
@@ -1079,7 +1117,7 @@ class MainActivity : BaseActivity(), SidebarFocusHost {
         if (!needForceInitialSidebarFocus) return
         val focused = currentFocus
         if (focused == null || !FocusTreeUtils.isDescendantOf(focused, binding.recyclerSidebar)) {
-            focusSidebarFirstNav()
+            focusSidebarSelectedNav()
         }
         needForceInitialSidebarFocus = false
     }
@@ -1117,7 +1155,22 @@ class MainActivity : BaseActivity(), SidebarFocusHost {
 
     private fun focusSidebarFirstNav(): Boolean = focusSidebarNavAt(0)
 
+    private fun syncTopSearchSelectedState(selected: Boolean) {
+        binding.btnTopSearch.isSelected = selected
+        val tint =
+            if (selected) {
+                blbl.cat3399.core.ui.ThemeColor.resolve(this, R.attr.blblOnPageBackdrop, R.color.blbl_text)
+            } else {
+                blbl.cat3399.core.ui.ThemeColor.resolve(this, R.attr.blblOnPageBackdropSecondary, R.color.blbl_text_secondary)
+            }
+        binding.ivTopSearch.imageTintList = android.content.res.ColorStateList.valueOf(tint)
+    }
+
     private fun focusSidebarSelectedNav(): Boolean {
+        if (navAdapter.selectedNavId() == SidebarNavAdapter.ID_SEARCH) {
+            binding.btnTopSearch.requestFocus()
+            return true
+        }
         val pos = navAdapter.selectedAdapterPosition().takeIf { it >= 0 } ?: 0
         return focusSidebarNavAt(pos)
     }
@@ -1193,24 +1246,26 @@ class MainActivity : BaseActivity(), SidebarFocusHost {
             return true
         }
 
-        val lastMain = lastMainFocusedView?.get()
+        // Top navigation bar UX: pressing DOWN from the primary top nav lands on the secondary
+        // TabLayout first so users can switch sub-tabs directly without entering the video grid.
         val tabLayout = fragmentView.findViewById<com.google.android.material.tabs.TabLayout?>(R.id.tab_layout)
+        if (tabLayout?.isShown == true) {
+            val tabStrip = tabLayout.getChildAt(0) as? ViewGroup
+            val pos = tabLayout.selectedTabPosition.takeIf { it >= 0 } ?: 0
+            val targetTab = tabStrip?.getChildAt(pos) ?: tabStrip?.getChildAt(0)
+            if (targetTab != null) {
+                armSidebarCollapseAfterFocusTransfer()
+                tabLayout.post { targetTab.requestFocus() }
+                return true
+            }
+        }
+
+        val lastMain = lastMainFocusedView?.get()
         val lastMainIsInTabs = tabLayout != null && lastMain != null && FocusTreeUtils.isDescendantOf(lastMain, tabLayout)
         if (!lastMainIsInTabs && lastMain != null && lastMain.isAttachedToWindow && lastMain.isShown && isInMainContainer(lastMain)) {
             armSidebarCollapseAfterFocusTransfer()
             lastMain.requestFocus()
             return true
-        }
-
-        // Prefer entering the current page content (cards) for TabLayout+ViewPager pages.
-        // This avoids landing on the tab strip when content is available but not yet laid out.
-        if (tabLayout?.isShown == true) {
-            val host = rootFragment as? TabContentSwitchFocusHost
-            if (host != null) {
-                armSidebarCollapseAfterFocusTransfer()
-                host.requestFocusCurrentPagePrimaryItemFromContentSwitch()
-                return true
-            }
         }
 
         val recycler =
@@ -1283,19 +1338,9 @@ class MainActivity : BaseActivity(), SidebarFocusHost {
     }
 
     private fun setSidebarExpanded(expanded: Boolean) {
-        if (isSidebarExpanded == expanded) return
-        val mainLayoutParams = binding.mainContainer.layoutParams as? ConstraintLayout.LayoutParams ?: return
-        if (expanded) {
-            binding.sidebar.visibility = View.VISIBLE
-            mainLayoutParams.startToStart = ConstraintLayout.LayoutParams.UNSET
-            mainLayoutParams.startToEnd = R.id.sidebar
-        } else {
-            binding.sidebar.visibility = View.GONE
-            mainLayoutParams.startToEnd = ConstraintLayout.LayoutParams.UNSET
-            mainLayoutParams.startToStart = ConstraintLayout.LayoutParams.PARENT_ID
-        }
-        binding.mainContainer.layoutParams = mainLayoutParams
-        isSidebarExpanded = expanded
+        // Apple TV top navigation bar stays persistently visible at 64dp height for one-press access.
+        binding.sidebar.visibility = View.VISIBLE
+        isSidebarExpanded = true
     }
 
     private fun focusSelectedTabInCurrentFragment(): Boolean {
@@ -1347,47 +1392,91 @@ class MainActivity : BaseActivity(), SidebarFocusHost {
         return lp.spanIndex == 0
     }
 
-    private fun moveSidebarFocus(up: Boolean): Boolean {
+    private fun moveTopNavFocus(left: Boolean): Boolean {
         val focused = currentFocus ?: return false
 
-        val movingToNav = !up && (focused == binding.ivSidebarUser || focused == binding.btnSidebarLogin)
-        if (movingToNav) return focusSidebarFirstNav()
-
-        if (focused == binding.btnSidebarSettings) {
-            if (!up) return true
-            return focusSidebarNavAt(navAdapter.itemCount - 1)
-        }
-
-        val inNav = FocusTreeUtils.isDescendantOf(focused, binding.recyclerSidebar)
-        if (!inNav) {
-            if (up) return true
-            binding.btnSidebarSettings.requestFocus()
-            return true
-        }
-
-        val holder = binding.recyclerSidebar.findContainingViewHolder(focused) ?: return false
-        val pos = holder.bindingAdapterPosition.takeIf { it != RecyclerView.NO_POSITION } ?: return false
-
-        return if (up) {
-            if (pos > 0) {
-                focusSidebarNavAt(pos - 1)
+        val isAvatarOrLogin = focused == binding.ivSidebarUser || focused == binding.btnSidebarLogin
+        if (isAvatarOrLogin) {
+            return if (left) {
+                focusSidebarNavAt(navAdapter.itemCount - 1)
             } else {
-                if (binding.ivSidebarUser.visibility == View.VISIBLE) {
-                    binding.ivSidebarUser.requestFocus()
-                } else if (binding.btnSidebarLogin.visibility == View.VISIBLE) {
-                    binding.btnSidebarLogin.requestFocus()
-                }
+                binding.btnTopSearch.requestFocus()
                 true
             }
-        } else {
-            if (pos < navAdapter.itemCount - 1) {
-                focusSidebarNavAt(pos + 1)
+        }
+
+        if (focused == binding.btnTopSearch) {
+            return if (left) {
+                when {
+                    binding.ivSidebarUser.visibility == View.VISIBLE -> {
+                        binding.ivSidebarUser.requestFocus()
+                        true
+                    }
+
+                    binding.btnSidebarLogin.visibility == View.VISIBLE -> {
+                        binding.btnSidebarLogin.requestFocus()
+                        true
+                    }
+
+                    else -> focusSidebarNavAt(navAdapter.itemCount - 1)
+                }
             } else {
                 binding.btnSidebarSettings.requestFocus()
                 true
             }
         }
+
+        if (focused == binding.btnSidebarSettings) {
+            if (!left) return true
+            binding.btnTopSearch.requestFocus()
+            return true
+        }
+
+        val inNav = FocusTreeUtils.isDescendantOf(focused, binding.recyclerSidebar)
+        if (!inNav) return false
+
+        val holder = binding.recyclerSidebar.findContainingViewHolder(focused) ?: return false
+        val pos = holder.bindingAdapterPosition.takeIf { it != RecyclerView.NO_POSITION } ?: return false
+
+        return if (left) {
+            if (pos > 0) {
+                val targetPos = pos - 1
+                focusSidebarNavAt(targetPos)
+                selectTopNavAtIfNeeded(targetPos)
+                true
+            } else {
+                true
+            }
+        } else {
+            if (pos < navAdapter.itemCount - 1) {
+                val targetPos = pos + 1
+                focusSidebarNavAt(targetPos)
+                selectTopNavAtIfNeeded(targetPos)
+                true
+            } else {
+                when {
+                    binding.ivSidebarUser.visibility == View.VISIBLE -> binding.ivSidebarUser.requestFocus()
+                    binding.btnSidebarLogin.visibility == View.VISIBLE -> binding.btnSidebarLogin.requestFocus()
+                    else -> binding.btnTopSearch.requestFocus()
+                }
+                true
+            }
+        }
     }
+
+    private fun selectTopNavAtIfNeeded(position: Int) {
+        val items = MainRootNavRegistry.sidebarItems(this).filter { it.id != SidebarNavAdapter.ID_SEARCH }
+        val item = items.getOrNull(position) ?: return
+        if (navAdapter.selectedNavId() != item.id) {
+            val handled = handleSidebarNavClick(item.id)
+            if (handled) {
+                navAdapter.select(item.id, trigger = false)
+                syncTopSearchSelectedState(selected = false)
+            }
+        }
+    }
+
+    private fun moveSidebarFocus(up: Boolean): Boolean = moveTopNavFocus(left = up)
 
     private fun canEnterSidebarFrom(view: View): Boolean {
         val rv = view.findAncestorRecyclerView()

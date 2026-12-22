@@ -31,12 +31,12 @@
     <!-- Video card -->
     <dimen name="video_card_margin">10dp</dimen>
     <dimen name="video_card_text_margin">10dp</dimen>
-    <dimen name="video_card_duration_text_size">12sp</dimen>
+    <dimen name="video_card_duration_text_size">14sp</dimen>
     <dimen name="video_card_duration_padding_h">7dp</dimen>
     <dimen name="video_card_duration_padding_v">3dp</dimen>
-    <dimen name="video_card_stat_icon_size">14dp</dimen>
-    <dimen name="video_card_stat_text_size">12sp</dimen>
-    <dimen name="video_card_title_text_size">18sp</dimen>
+    <dimen name="video_card_stat_icon_size">16dp</dimen>
+    <dimen name="video_card_stat_text_size">14sp</dimen>
+    <dimen name="video_card_title_text_size">16sp</dimen>
     <dimen name="video_card_subtitle_text_size">13sp</dimen>
     <dimen name="video_card_progress_bar_height">2.5dp</dimen>
     <dimen name="video_card_progress_bar_radius">1.2dp</dimen>
@@ -114,7 +114,7 @@
     <dimen name="search_hot_text_size">18sp</dimen>
 
     <!-- Player: top/bottom controls (info bar docked above bottom controls) -->
-    <dimen name="player_top_bar_padding_h">20dp</dimen>
+    <dimen name="player_top_bar_padding_h">28dp</dimen>
     <dimen name="player_top_bar_padding_v">2dp</dimen>
     <dimen name="player_top_bar_padding_top_extra">0dp</dimen>
 
@@ -123,12 +123,12 @@
 
     <dimen name="player_title_margin_start">0dp</dimen>
     <dimen name="player_title_margin_end">12dp</dimen>
-    <dimen name="player_title_text_size">26sp</dimen>
+    <dimen name="player_title_text_size">30sp</dimen>
 
-    <dimen name="player_online_text_size">17sp</dimen>
+    <dimen name="player_online_text_size">18sp</dimen>
 
     <dimen name="player_clock_margin_start">14dp</dimen>
-    <dimen name="player_clock_margin_end">24dp</dimen>
+    <dimen name="player_clock_margin_end">28dp</dimen>
     <dimen name="player_clock_text_size">24sp</dimen>
 
     <dimen name="player_title_meta_margin_top">2dp</dimen>
@@ -152,26 +152,26 @@
     <dimen name="player_seekbar_margin_bottom">2dp</dimen>
 
     <dimen name="player_controls_row_height">70dp</dimen>
-    <dimen name="player_controls_row_margin_start">16dp</dimen>
-    <dimen name="player_controls_row_margin_end">12dp</dimen>
+    <dimen name="player_controls_row_margin_start">0dp</dimen>
+    <dimen name="player_controls_row_margin_end">0dp</dimen>
 
     <dimen name="player_time_margin_end">12dp</dimen>
     <dimen name="player_time_text_size">22sp</dimen>
 
     <dimen name="player_seek_hint_margin_start">20dp</dimen>
     <dimen name="player_seek_hint_margin_bottom">20dp</dimen>
-    <dimen name="player_seek_hint_padding_h">14dp</dimen>
-    <dimen name="player_seek_hint_padding_v">10dp</dimen>
+    <dimen name="player_seek_hint_padding_h">24dp</dimen>
+    <dimen name="player_seek_hint_padding_v">12dp</dimen>
     <dimen name="player_seek_hint_text_size">22sp</dimen>
     <dimen name="player_seek_hint_max_width">900dp</dimen>
     <dimen name="player_touch_lock_button_size">48dp</dimen>
     <dimen name="player_touch_lock_button_padding">8dp</dimen>
     <dimen name="player_touch_lock_margin_start">18dp</dimen>
-    <dimen name="player_buffering_padding_h">20dp</dimen>
-    <dimen name="player_buffering_padding_v">16dp</dimen>
-    <dimen name="player_buffering_indicator_size">40dp</dimen>
+    <dimen name="player_buffering_padding_h">26dp</dimen>
+    <dimen name="player_buffering_padding_v">20dp</dimen>
+    <dimen name="player_buffering_indicator_size">36dp</dimen>
     <dimen name="player_buffering_text_margin_top">12dp</dimen>
-    <dimen name="player_buffering_text_size">20sp</dimen>
+    <dimen name="player_buffering_text_size">15sp</dimen>
 
     <dimen name="player_videoshot_preview_short_edge_small">80dp</dimen>
     <dimen name="player_videoshot_preview_short_edge_medium">120dp</dimen>

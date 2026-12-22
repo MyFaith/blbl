@@ -384,11 +384,9 @@ internal object PlayerUiMode {
             binding.tvSeekHint.setPadding(hintPadH, hintPadV, hintPadH, hintPadV)
         }
         (binding.tvSeekHint.layoutParams as? MarginLayoutParams)?.let { lp ->
-            val ms = scaledPx(R.dimen.player_seek_hint_margin_start)
-            val mb = scaledPx(R.dimen.player_seek_hint_margin_bottom)
-            if (lp.marginStart != ms || lp.bottomMargin != mb) {
-                lp.marginStart = ms
-                lp.bottomMargin = mb
+            if (lp.marginStart != 0 || lp.bottomMargin != 0) {
+                lp.marginStart = 0
+                lp.bottomMargin = 0
                 binding.tvSeekHint.layoutParams = lp
             }
         }

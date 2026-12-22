@@ -50,7 +50,7 @@
 
         <!-- Keep the original look (title/back row + content below), but render the grid directly here
              instead of embedding a child fragment. This avoids focus-loss issues when returning from playback. -->
-        <androidx.swiperefreshlayout.widget.SwipeRefreshLayout
+        <blbl.cat3399.core.ui.TvSwipeRefreshLayout
             android:id="@+id/swipe_refresh"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
@@ -67,7 +67,7 @@
                 android:paddingHorizontal="14dp"
                 android:paddingTop="12dp"
                 android:paddingBottom="18dp" />
-        </androidx.swiperefreshlayout.widget.SwipeRefreshLayout>
+        </blbl.cat3399.core.ui.TvSwipeRefreshLayout>
     </FrameLayout>
 
 </androidx.constraintlayout.widget.ConstraintLayout>

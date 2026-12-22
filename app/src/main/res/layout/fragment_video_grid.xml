@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.swiperefreshlayout.widget.SwipeRefreshLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<blbl.cat3399.core.ui.TvSwipeRefreshLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/swipe_refresh"
     android:layout_width="match_parent"
@@ -14,6 +14,6 @@
         android:clipChildren="false"
         android:clipToPadding="false"
         android:paddingHorizontal="14dp"
-        android:paddingTop="8dp"
+        android:paddingTop="0dp"
         android:paddingBottom="18dp" />
-</androidx.swiperefreshlayout.widget.SwipeRefreshLayout>
+</blbl.cat3399.core.ui.TvSwipeRefreshLayout>
