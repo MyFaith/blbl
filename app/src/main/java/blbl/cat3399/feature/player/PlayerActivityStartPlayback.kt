@@ -159,6 +159,7 @@ private fun PlayerActivity.startPostFirstFrameEnhancements(
                     }
                 trace?.log("subtitle:skip", "reason=$subtitleSkipReason")
                 loadVideoShotAfterFirstFrame(bvid = bvid, cid = cid, playbackToken = playbackToken)
+                loadViewPointsAfterFirstFrame(bvid = bvid, cid = cid, playbackToken = playbackToken)
                 trace?.log("enhance:done")
             } catch (throwable: Throwable) {
                 if (throwable is CancellationException) throw throwable
@@ -196,6 +197,43 @@ private suspend fun PlayerActivity.loadVideoShotAfterFirstFrame(
     currentVideoShot = result
     videoShotImageCache = if (result != null) VideoShotImageCache() else null
     trace?.log("videoShot:done", "ok=${result != null}")
+}
+
+private suspend fun PlayerActivity.loadViewPointsAfterFirstFrame(
+    bvid: String,
+    cid: Long,
+    playbackToken: Int,
+) {
+    if (bvid.isBlank() || cid <= 0L) return
+    val key = "$bvid:$cid"
+    if (currentViewPointsLoadedKey == key) {
+        trace?.log("viewPoints:skip", "reason=already_loaded count=${currentViewPoints.size}")
+        return
+    }
+    trace?.log("viewPoints:start")
+    val playerInfo =
+        withContext(Dispatchers.IO) {
+            runCatching { BiliApi.videoPlayerInfo(bvid = bvid, cid = cid) }
+                .onFailure { t ->
+                    AppLog.w("Player", "load viewPoints failed bvid=$bvid cid=$cid", t)
+                }.getOrNull()
+        }
+    if (playbackToken != autoResumeToken || currentBvid != bvid || currentCid != cid) {
+        trace?.log("viewPoints:skip", "reason=stale")
+        return
+    }
+    val viewPoints = playerInfo?.viewPoints.orEmpty()
+    currentViewPoints = viewPoints
+    currentViewPointsLoadedKey = key
+    autoSkipMarkersDirty = true
+    val durationMs = player?.duration?.takeIf { it > 0 } ?: currentViewDurationMs ?: 0L
+    if (durationMs > 0L) {
+        maybeUpdateAutoSkipSegmentMarkers(durationMs = durationMs)
+    }
+    if (isSettingsPanelVisible() && settingsPanelMenu == PlayerSettingsMenu.ROOT) {
+        refreshSettingsPanel()
+    }
+    trace?.log("viewPoints:done", "ok=${playerInfo != null} count=${viewPoints.size}")
 }
 
 internal fun PlayerActivity.resetPlaybackStateForNewMedia(
@@ -351,10 +389,13 @@ internal fun PlayerActivity.startPlayback(
     autoSkipFetchJob?.cancel()
     autoSkipFetchJob = null
     autoSkipSegments = emptyList()
+    currentViewPoints = emptyList()
+    currentViewPointsLoadedKey = null
     autoSkipHandledSegmentIds.clear()
     autoSkipPending = null
     binding.seekProgress.clearSegments()
     binding.progressPersistentBottom.clearSegments()
+    binding.progressSeekOsd.clearSegments()
     autoSkipMarkersDirty = true
     autoSkipMarkersDurationMs = -1L
     autoSkipMarkersShown = false

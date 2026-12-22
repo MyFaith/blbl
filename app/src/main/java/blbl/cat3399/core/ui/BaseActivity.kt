@@ -2,16 +2,23 @@ package blbl.cat3399.core.ui
 
 import android.app.Activity
 import android.content.Context
+import android.graphics.Color
+import android.graphics.drawable.ColorDrawable
+import android.graphics.drawable.LayerDrawable
 import android.os.BadParcelableException
 import android.os.Bundle
 import android.os.Build
+import android.view.View
+import android.view.ViewGroup
 import androidx.appcompat.app.AppCompatActivity
+import blbl.cat3399.R
 import blbl.cat3399.core.log.AppLog
 import blbl.cat3399.core.theme.ThemePresets
 
 open class BaseActivity : AppCompatActivity() {
     private var createdUiScaleFactor: Float? = null
     private var pendingUiScaleRecreate: Boolean = false
+    private var ps4BackgroundView: Ps4FlowBackgroundView? = null
     protected var restoredState: Bundle? = null
         private set
 
@@ -26,11 +33,62 @@ open class BaseActivity : AppCompatActivity() {
         restoredState = sanitizeSavedInstanceState(savedInstanceState)
         super.onCreate(restoredState)
         createdUiScaleFactor = UiScale.factor(this)
+        if (shouldApplyThemePreset() && ThemePresets.resolve(this).baseThemeRes == R.style.Theme_Blbl_Base_Dark) {
+            attachPs4FlowBackground()
+        }
     }
 
     override fun onResume() {
         super.onResume()
+        ps4BackgroundView?.start()
+        maybeApplyTranslucentSidebarForDarkTheme()
         maybeRecreateOnUiScaleChanged()
+    }
+
+    override fun onPause() {
+        ps4BackgroundView?.stop()
+        super.onPause()
+    }
+
+    override fun onDestroy() {
+        ps4BackgroundView?.release()
+        ps4BackgroundView = null
+        super.onDestroy()
+    }
+
+    private fun attachPs4FlowBackground() {
+        val decor = window?.decorView as? ViewGroup ?: return
+        if (ps4BackgroundView != null) return
+        val bgView = Ps4FlowBackgroundView(this)
+        bgView.layoutParams =
+            ViewGroup.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.MATCH_PARENT,
+            )
+        decor.addView(bgView, 0)
+        window?.setBackgroundDrawable(ColorDrawable(Color.rgb(14, 14, 16)))
+        ps4BackgroundView = bgView
+    }
+
+    private fun maybeApplyTranslucentSidebarForDarkTheme() {
+        if (ps4BackgroundView == null) return
+        val sidebar = findViewById<View>(R.id.sidebar) ?: return
+        if (sidebar.tag == "ps4_translucent_applied") return
+        val divider = ColorDrawable(Color.argb(20, 255, 255, 255))
+        val clear = ColorDrawable(Color.TRANSPARENT)
+        val dividerWidthPx = (resources.displayMetrics.density * 1f).toInt().coerceAtLeast(1)
+        val layer = LayerDrawable(arrayOf(clear, divider))
+        layer.setLayerInset(1, sidebar.width.takeIf { it > 0 }?.minus(dividerWidthPx) ?: 0, 0, 0, 0)
+        // Use a simple right-edge hairline so the sidebar shares the exact same animated backdrop.
+        sidebar.background = ColorDrawable(Color.TRANSPARENT)
+        sidebar.post {
+            val w = sidebar.width
+            if (w > dividerWidthPx) {
+                layer.setLayerInset(1, w - dividerWidthPx, 0, 0, 0)
+                sidebar.background = layer
+            }
+        }
+        sidebar.tag = "ps4_translucent_applied"
     }
 
     fun reapplyWindowDisplayPolicy() {

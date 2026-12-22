@@ -88,3 +88,9 @@ data class VideoSubtitle(
     val language: String,
     val languageDoc: String,
 )
+
+data class VideoViewPoint(
+    val title: String,
+    val fromSec: Long,
+    val toSec: Long,
+)

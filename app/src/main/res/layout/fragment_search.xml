@@ -5,54 +5,88 @@
     android:layout_height="match_parent"
     android:background="?attr/blblPageBackdrop">
 
-    <ImageView
-        android:id="@+id/iv_search"
-        android:layout_width="32dp"
-        android:layout_height="32dp"
-        android:layout_marginStart="20dp"
-        android:layout_marginTop="16dp"
-        android:contentDescription="@string/tab_search"
-        android:src="@drawable/ic_nav_search"
-        app:tint="?attr/blblOnPageBackdropSecondary"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent" />
-
-    <androidx.appcompat.widget.AppCompatEditText
-        android:id="@+id/tv_query"
+    <com.google.android.material.card.MaterialCardView
+        android:id="@+id/card_search_bar"
         android:layout_width="0dp"
-        android:layout_height="44dp"
-        android:layout_marginStart="12dp"
-        android:layout_marginEnd="20dp"
-        android:background="?attr/blblFocusBgRound"
-        android:ellipsize="end"
-        android:gravity="center_vertical"
+        android:layout_height="52dp"
+        android:layout_marginStart="24dp"
+        android:layout_marginTop="16dp"
+        android:layout_marginEnd="16dp"
+        app:cardBackgroundColor="#16FFFFFF"
+        app:cardCornerRadius="14dp"
+        app:cardElevation="0dp"
+        app:strokeWidth="0dp"
+        app:layout_constraintEnd_toStartOf="@id/tv_clock"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingHorizontal="16dp">
+
+            <ImageView
+                android:id="@+id/iv_search"
+                android:layout_width="24dp"
+                android:layout_height="24dp"
+                android:contentDescription="@string/tab_search"
+                android:src="@drawable/ic_nav_search"
+                app:tint="?attr/blblOnPageBackdropSecondary" />
+
+            <androidx.appcompat.widget.AppCompatEditText
+                android:id="@+id/tv_query"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_marginStart="10dp"
+                android:layout_weight="1"
+                android:background="@android:color/transparent"
+                android:ellipsize="end"
+                android:gravity="center_vertical"
+                android:includeFontPadding="false"
+                android:imeOptions="actionSearch"
+                android:inputType="text"
+                android:maxLines="1"
+                android:paddingVertical="4dp"
+                android:textColor="?attr/blblOnPageBackdrop"
+                android:textColorHint="?attr/blblOnPageBackdropSecondary"
+                android:textSize="19sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+    </com.google.android.material.card.MaterialCardView>
+
+    <TextClock
+        android:id="@+id/tv_clock"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginEnd="24dp"
+        android:background="@drawable/bg_clock_pill"
+        android:format12Hour="HH:mm"
+        android:format24Hour="HH:mm"
+        android:gravity="center"
         android:includeFontPadding="false"
-        android:imeOptions="actionSearch"
-        android:inputType="text"
-        android:maxLines="1"
-        android:paddingHorizontal="16dp"
-        android:paddingVertical="4dp"
+        android:paddingHorizontal="14dp"
+        android:paddingVertical="6dp"
         android:textColor="?attr/blblOnPageBackdrop"
-        android:textColorHint="?attr/blblOnPageBackdropSecondary"
-        android:textSize="20sp"
+        android:textSize="17sp"
         android:textStyle="bold"
-        app:layout_constraintBottom_toBottomOf="@id/iv_search"
+        app:layout_constraintBottom_toBottomOf="@id/card_search_bar"
         app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toEndOf="@id/iv_search"
-        app:layout_constraintTop_toTopOf="@id/iv_search" />
+        app:layout_constraintTop_toTopOf="@id/card_search_bar" />
 
     <LinearLayout
         android:id="@+id/panel_input"
         android:layout_width="0dp"
         android:layout_height="0dp"
-        android:layout_marginTop="12dp"
+        android:layout_marginTop="14dp"
         android:clipChildren="false"
         android:clipToPadding="false"
         android:orientation="horizontal"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/iv_search">
+        app:layout_constraintTop_toBottomOf="@id/card_search_bar">
 
         <LinearLayout
             android:id="@+id/panel_keyboard"
@@ -60,7 +94,7 @@
             android:layout_height="match_parent"
             android:layout_marginStart="16dp"
             android:layout_marginEnd="12dp"
-            android:layout_weight="1.25"
+            android:layout_weight="1.05"
             android:clipChildren="false"
             android:clipToPadding="false"
             android:orientation="vertical"
@@ -79,17 +113,16 @@
                 <com.google.android.material.card.MaterialCardView
                     android:id="@+id/btn_clear"
                     android:layout_width="0dp"
-                    android:layout_height="48dp"
-                    android:layout_marginEnd="10dp"
+                    android:layout_height="46dp"
+                    android:layout_marginEnd="8dp"
                     android:layout_weight="1"
                     android:clickable="true"
                     android:focusable="true"
                     android:stateListAnimator="@animator/blbl_focus_scale"
-                    app:cardBackgroundColor="?attr/colorSurface"
+                    app:cardBackgroundColor="@color/blbl_search_chip_bg_selector"
                     app:cardCornerRadius="12dp"
                     app:cardElevation="0dp"
-                    app:strokeColor="?attr/blblFocusStrokeColor"
-                    app:strokeWidth="2dp">
+                    app:strokeWidth="0dp">
 
                     <TextView
                         android:layout_width="match_parent"
@@ -97,22 +130,22 @@
                         android:gravity="center"
                         android:text="@string/search_clear"
                         android:textColor="?attr/colorOnSurface"
-                        android:textSize="16sp" />
+                        android:textSize="15sp"
+                        android:textStyle="bold" />
                 </com.google.android.material.card.MaterialCardView>
 
                 <com.google.android.material.card.MaterialCardView
                     android:id="@+id/btn_backspace"
                     android:layout_width="0dp"
-                    android:layout_height="48dp"
+                    android:layout_height="46dp"
                     android:layout_weight="1"
                     android:clickable="true"
                     android:focusable="true"
                     android:stateListAnimator="@animator/blbl_focus_scale"
-                    app:cardBackgroundColor="?attr/colorSurface"
+                    app:cardBackgroundColor="@color/blbl_search_chip_bg_selector"
                     app:cardCornerRadius="12dp"
                     app:cardElevation="0dp"
-                    app:strokeColor="?attr/blblFocusStrokeColor"
-                    app:strokeWidth="2dp">
+                    app:strokeWidth="0dp">
 
                     <TextView
                         android:layout_width="match_parent"
@@ -120,7 +153,8 @@
                         android:gravity="center"
                         android:text="@string/search_backspace"
                         android:textColor="?attr/colorOnSurface"
-                        android:textSize="16sp" />
+                        android:textSize="15sp"
+                        android:textStyle="bold" />
                 </com.google.android.material.card.MaterialCardView>
             </LinearLayout>
 
@@ -147,19 +181,19 @@
                     android:clickable="true"
                     android:focusable="true"
                     android:stateListAnimator="@animator/blbl_focus_scale"
-                    app:cardBackgroundColor="?attr/colorSurface"
+                    app:cardBackgroundColor="@color/blbl_search_chip_bg_selector"
                     app:cardCornerRadius="12dp"
                     app:cardElevation="0dp"
-                    app:strokeColor="?attr/blblFocusStrokeColor"
-                    app:strokeWidth="2dp">
+                    app:strokeWidth="0dp">
 
                     <TextView
                         android:layout_width="match_parent"
                         android:layout_height="match_parent"
                         android:gravity="center"
                         android:text="@string/search_action"
-                        android:textColor="?android:attr/textColorSecondary"
-                        android:textSize="16sp" />
+                        android:textColor="?attr/colorOnSurface"
+                        android:textSize="16sp"
+                        android:textStyle="bold" />
                 </com.google.android.material.card.MaterialCardView>
             </LinearLayout>
         </LinearLayout>
@@ -168,14 +202,25 @@
             android:id="@+id/panel_history"
             android:layout_width="0dp"
             android:layout_height="match_parent"
-            android:layout_marginEnd="12dp"
-            android:layout_weight="0.8"
+            android:layout_marginEnd="14dp"
+            android:layout_weight="0.95"
             android:clipChildren="false"
             android:clipToPadding="false"
             android:orientation="vertical"
             android:paddingStart="@dimen/focus_safe_padding_h"
+            android:paddingTop="@dimen/focus_safe_padding_v"
             android:paddingEnd="@dimen/focus_safe_padding_h"
             android:paddingBottom="@dimen/focus_safe_padding_v">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="4dp"
+                android:layout_marginBottom="10dp"
+                android:text="历史 / 联想"
+                android:textColor="?attr/blblOnPageBackdropSecondary"
+                android:textSize="14sp"
+                android:textStyle="bold" />
 
             <androidx.recyclerview.widget.RecyclerView
                 android:id="@+id/recycler_suggest"
@@ -184,22 +229,21 @@
                 android:layout_weight="1"
                 android:clipChildren="false"
                 android:clipToPadding="false"
-                android:paddingTop="4dp" />
+                android:paddingTop="2dp" />
 
             <com.google.android.material.card.MaterialCardView
                 android:id="@+id/btn_clear_history"
                 android:layout_width="match_parent"
-                android:layout_height="40dp"
+                android:layout_height="42dp"
                 android:layout_marginTop="10dp"
                 android:clickable="true"
                 android:focusable="true"
                 android:stateListAnimator="@animator/blbl_focus_scale"
                 android:visibility="gone"
-                app:cardBackgroundColor="?attr/colorSurface"
+                app:cardBackgroundColor="@color/blbl_search_chip_bg_selector"
                 app:cardCornerRadius="12dp"
                 app:cardElevation="0dp"
-                app:strokeColor="?attr/blblFocusStrokeColor"
-                app:strokeWidth="2dp">
+                app:strokeWidth="0dp">
 
                 <TextView
                     android:layout_width="match_parent"
@@ -207,22 +251,43 @@
                     android:gravity="center"
                     android:text="@string/search_clear_history"
                     android:textColor="?android:attr/textColorSecondary"
-                    android:textSize="14sp" />
+                    android:textSize="14sp"
+                    android:textStyle="bold" />
             </com.google.android.material.card.MaterialCardView>
         </LinearLayout>
 
-        <androidx.recyclerview.widget.RecyclerView
-            android:id="@+id/recycler_hot"
+        <LinearLayout
             android:layout_width="0dp"
             android:layout_height="match_parent"
-            android:layout_marginEnd="16dp"
+            android:layout_marginEnd="20dp"
             android:layout_weight="1"
             android:clipChildren="false"
             android:clipToPadding="false"
+            android:orientation="vertical"
             android:paddingStart="@dimen/focus_safe_padding_h"
-            android:paddingTop="4dp"
+            android:paddingTop="@dimen/focus_safe_padding_v"
             android:paddingEnd="@dimen/focus_safe_padding_h"
-            android:paddingBottom="@dimen/focus_safe_padding_v" />
+            android:paddingBottom="@dimen/focus_safe_padding_v">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="4dp"
+                android:layout_marginBottom="10dp"
+                android:text="热搜"
+                android:textColor="?attr/blblOnPageBackdropSecondary"
+                android:textSize="14sp"
+                android:textStyle="bold" />
+
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/recycler_hot"
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1"
+                android:clipChildren="false"
+                android:clipToPadding="false"
+                android:paddingTop="2dp" />
+        </LinearLayout>
     </LinearLayout>
 
     <androidx.constraintlayout.widget.ConstraintLayout
@@ -234,7 +299,7 @@
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/iv_search">
+        app:layout_constraintTop_toBottomOf="@id/card_search_bar">
 
         <blbl.cat3399.core.ui.UserScaleTabLayout
             android:id="@+id/tab_layout"
@@ -253,15 +318,14 @@
             android:id="@+id/btn_sort"
             android:layout_width="wrap_content"
             android:layout_height="40dp"
-            android:layout_marginEnd="16dp"
+            android:layout_marginEnd="20dp"
             android:clickable="true"
             android:focusable="true"
             android:stateListAnimator="@animator/blbl_focus_scale"
-            app:cardBackgroundColor="?attr/colorSurface"
+            app:cardBackgroundColor="@color/blbl_search_chip_bg_selector"
             app:cardCornerRadius="12dp"
             app:cardElevation="0dp"
-            app:strokeColor="?attr/blblFocusStrokeColor"
-            app:strokeWidth="2dp"
+            app:strokeWidth="0dp"
             app:layout_constraintBaseline_toBaselineOf="@id/tab_layout"
             app:layout_constraintEnd_toEndOf="parent">
 

@@ -190,6 +190,7 @@ internal object PlayerUiMode {
             TypedValue.COMPLEX_UNIT_PX,
             scaledPxF(R.dimen.player_title_text_size),
         )
+        binding.tvTitle.isSelected = true
         (binding.tvTitle.layoutParams as? MarginLayoutParams)?.let { lp ->
             val ms = scaledPx(R.dimen.player_title_margin_start)
             val me = scaledPx(R.dimen.player_title_margin_end)
@@ -431,6 +432,7 @@ internal object PlayerUiMode {
             TypedValue.COMPLEX_UNIT_PX,
             scaledPxF(blbl.cat3399.R.dimen.player_title_text_size),
         )
+        binding.tvTitle.isSelected = true
 
         binding.tvOnline.setTextSize(
             TypedValue.COMPLEX_UNIT_PX,

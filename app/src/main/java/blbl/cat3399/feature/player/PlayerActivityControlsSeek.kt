@@ -147,7 +147,7 @@ internal fun PlayerActivity.showSeekOsd(posMs: Long, durationMs: Long, bufferedP
 
     if (osdMode == PlayerActivity.OsdMode.Full) {
         // Full OSD: update the real SeekBar + time (useful for hold-scrub preview).
-        binding.tvTime.text = "${formatHms(pos)} / ${formatHms(duration)}"
+        binding.tvTime.text = formatTimeWithChapter(pos, duration)
         val enabled = duration > 0L
         binding.seekProgress.isEnabled = enabled
         if (enabled) {
@@ -168,7 +168,7 @@ internal fun PlayerActivity.showSeekOsd(posMs: Long, durationMs: Long, bufferedP
         return
     }
 
-    binding.tvSeekOsdTime.text = "${formatHms(pos)} / ${formatHms(duration)}"
+    binding.tvSeekOsdTime.text = formatTimeWithChapter(pos, duration)
 
     val enabled = duration > 0L
     binding.progressSeekOsd.isEnabled = enabled
@@ -797,6 +797,9 @@ internal fun PlayerActivity.showSeekHint(
     }
     binding.tvSeekHint.text = text
     binding.tvSeekHint.visibility = View.VISIBLE
+    if (!hold) {
+        binding.tvSeekHint.isClickable = false
+    }
     seekHintJob?.cancel()
     if (!hold) scheduleHideSeekHint(hideDelayMs)
 }

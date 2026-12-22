@@ -35,8 +35,11 @@
                     android:id="@+id/tab_player_info_intro"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
+                    android:background="@drawable/bg_player_list_tab_chip"
+                    android:paddingHorizontal="12dp"
+                    android:paddingVertical="5dp"
                     android:text="@string/player_info_intro"
-                    android:textColor="@color/blbl_pink"
+                    android:textColor="?attr/colorOnSurface"
                     android:textSize="@dimen/player_info_tab_text_size"
                     android:textStyle="bold" />
 
@@ -44,7 +47,9 @@
                     android:id="@+id/tab_player_info_comments"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginStart="@dimen/player_info_tab_gap"
+                    android:layout_marginStart="8dp"
+                    android:paddingHorizontal="8dp"
+                    android:paddingVertical="5dp"
                     android:text="@string/player_btn_comments"
                     android:textColor="?android:attr/textColorSecondary"
                     android:textSize="@dimen/player_info_tab_text_size" />

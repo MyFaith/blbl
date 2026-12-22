@@ -27,6 +27,7 @@ import blbl.cat3399.core.api.video.VideoResumeTimeUnit
 import blbl.cat3399.core.api.video.VideoSegmentBase
 import blbl.cat3399.core.api.video.VideoSeriesArchivesRequest
 import blbl.cat3399.core.api.video.VideoSubtitle
+import blbl.cat3399.core.api.video.VideoViewPoint
 import blbl.cat3399.core.api.video.VideoSupportFormat
 import blbl.cat3399.core.api.video.VideoTrack
 import blbl.cat3399.core.api.video.VideoTrackInfo
@@ -194,13 +195,35 @@ internal class WebVideoMapper(
         request: VideoPlayerInfoRequest,
     ): VideoPlayerInfo {
         val subtitles = parseSubtitles(data.optJSONObject("subtitle")?.optJSONArray("subtitles"))
+        val viewPoints = parseViewPoints(data.optJSONArray("view_points"))
         return VideoPlayerInfo(
             source = source,
             request = request,
             subtitles = subtitles,
             needLoginSubtitle = data.optBoolean("need_login_subtitle", false),
             resume = parseResume(data),
+            viewPoints = viewPoints,
         )
+    }
+
+    private fun parseViewPoints(arr: JSONArray?): List<VideoViewPoint> {
+        if (arr == null || arr.length() == 0) return emptyList()
+        val out = ArrayList<VideoViewPoint>(arr.length())
+        for (i in 0 until arr.length()) {
+            val obj = arr.optJSONObject(i) ?: continue
+            val fromSec = obj.optLong("from", -1L)
+            val toSec = obj.optLong("to", -1L)
+            val title = obj.optString("content", "").trim()
+            if (fromSec < 0L || toSec <= fromSec || title.isBlank()) continue
+            out.add(
+                VideoViewPoint(
+                    title = title,
+                    fromSec = fromSec,
+                    toSec = toSec,
+                ),
+            )
+        }
+        return out.sortedWith(compareBy<VideoViewPoint> { it.fromSec }.thenBy { it.toSec })
     }
 
     fun parseVideoShot(

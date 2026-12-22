@@ -413,7 +413,14 @@ class SearchRenderer internal constructor(
         }
 
         input.setOnClickListener { enterImeEditMode() }
+        binding.cardSearchBar.setCardBackgroundColor(if (input.hasFocus()) 0x38FFFFFF else 0x16FFFFFF)
         input.setOnFocusChangeListener { _, hasFocus ->
+            binding.cardSearchBar.setCardBackgroundColor(if (hasFocus) 0x38FFFFFF else 0x16FFFFFF)
+            binding.cardSearchBar.animate()
+                .scaleX(if (hasFocus) 1.015f else 1f)
+                .scaleY(if (hasFocus) 1.015f else 1f)
+                .setDuration(140L)
+                .start()
             if (hasFocus) return@setOnFocusChangeListener
             // Some devices may transiently move focus while IME is being shown; delay exit by one loop.
             input.postIfAlive(isAlive = { !released }) {

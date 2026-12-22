@@ -11,6 +11,7 @@ import blbl.cat3399.core.api.SponsorBlockCategories
 import blbl.cat3399.core.api.video.VideoPlayResume
 import blbl.cat3399.core.api.video.VideoPlayStream
 import blbl.cat3399.core.api.video.VideoResumeTimeUnit
+import blbl.cat3399.core.api.video.VideoViewPoint
 import blbl.cat3399.core.log.AppLog
 import blbl.cat3399.core.net.BiliClient
 import blbl.cat3399.feature.player.engine.BlblPlayerEngine
@@ -57,8 +58,9 @@ internal fun PlayerActivity.updateProgressUi() {
 
     val uiScrubbing = scrubbing || holdScrubPreviewPosMs != null || keySeekPreviewPosMs != null
     if (!uiScrubbing) {
-        binding.tvTime.text = "${formatHms(pos)} / ${formatHms(duration)}"
-        binding.tvSeekOsdTime.text = "${formatHms(pos)} / ${formatHms(duration)}"
+        val timeText = formatTimeWithChapter(pos, duration)
+        binding.tvTime.text = timeText
+        binding.tvSeekOsdTime.text = timeText
     }
 
     val enabled = duration > 0
@@ -109,6 +111,20 @@ internal fun PlayerActivity.cancelPendingAutoResume(reason: String) {
     trace?.log("resume:cancel", "reason=$reason")
 }
 
+internal fun PlayerActivity.findCurrentChapter(posMs: Long): VideoViewPoint? {
+    val chapters = currentViewPoints
+    if (chapters.isEmpty()) return null
+    val sec = (posMs.coerceAtLeast(0L)) / 1_000L
+    return chapters.lastOrNull { sec >= it.fromSec && sec < it.toSec }
+        ?: chapters.lastOrNull { sec >= it.fromSec }?.takeIf { sec == it.toSec }
+}
+
+internal fun PlayerActivity.formatTimeWithChapter(posMs: Long, durationMs: Long): String {
+    val base = "${formatHms(posMs)} / ${formatHms(durationMs)}"
+    val chapterTitle = findCurrentChapter(posMs)?.title?.takeIf { it.isNotBlank() } ?: return base
+    return "$base · $chapterTitle"
+}
+
 internal fun PlayerActivity.showAutoResumeHint(targetMs: Long) {
     dismissAutoResumeHint()
     val timeText = formatHms(targetMs.coerceAtLeast(0L))
@@ -118,6 +134,7 @@ internal fun PlayerActivity.showAutoResumeHint(targetMs: Long) {
     autoResumeUndoTargetMs = targetMs.coerceAtLeast(0L)
     autoResumeUndoDeadlineElapsedMs = SystemClock.elapsedRealtime() + PlayerActivity.AUTO_RESUME_BACK_RESTART_WINDOW_MS
     // Reuse the existing bottom "seek hint" component for consistent look & feel.
+    binding.tvSeekHint.isClickable = true
     showSeekHint(msg, hold = true)
     autoResumeHintTimeoutJob?.cancel()
     autoResumeHintTimeoutJob =
@@ -142,8 +159,66 @@ internal fun PlayerActivity.dismissAutoResumeHint() {
     // tvSeekHint is shared; only hide it if we are still showing our own message.
     if (msg != null && binding.tvSeekHint.text?.toString() == msg) {
         seekHintJob?.cancel()
+        binding.tvSeekHint.isClickable = false
         binding.tvSeekHint.visibility = View.GONE
     }
+}
+
+internal fun PlayerActivity.showAutoSkipUndoHint(segment: SkipSegment, undoToMs: Long) {
+    dismissAutoSkipUndoHint()
+    val label = autoSkipCategoryLabel(segment.category)
+    val msg = "已跳过${label}片段，5秒内按返回或点此撤销"
+    autoSkipUndoHintVisible = true
+    autoSkipUndoHintText = msg
+    autoSkipUndoTargetMs = undoToMs.coerceAtLeast(0L)
+    autoSkipUndoDeadlineElapsedMs = SystemClock.elapsedRealtime() + PlayerActivity.AUTO_SKIP_UNDO_WINDOW_MS
+    binding.tvSeekHint.isClickable = true
+    showSeekHint(msg, hold = true)
+    autoSkipUndoHintTimeoutJob?.cancel()
+    autoSkipUndoHintTimeoutJob =
+        lifecycleScope.launch {
+            delay(PlayerActivity.AUTO_SKIP_UNDO_WINDOW_MS)
+            if (!isActive) return@launch
+            if (SystemClock.elapsedRealtime() >= autoSkipUndoDeadlineElapsedMs) {
+                dismissAutoSkipUndoHint()
+            }
+        }
+}
+
+internal fun PlayerActivity.dismissAutoSkipUndoHint() {
+    if (!autoSkipUndoHintVisible) return
+    val msg = autoSkipUndoHintText
+    autoSkipUndoHintVisible = false
+    autoSkipUndoHintText = null
+    autoSkipUndoHintTimeoutJob?.cancel()
+    autoSkipUndoHintTimeoutJob = null
+    autoSkipUndoDeadlineElapsedMs = 0L
+    autoSkipUndoTargetMs = -1L
+    if (msg != null && binding.tvSeekHint.text?.toString() == msg) {
+        seekHintJob?.cancel()
+        binding.tvSeekHint.isClickable = false
+        binding.tvSeekHint.visibility = View.GONE
+    }
+}
+
+internal fun PlayerActivity.tryRollbackAutoSkipOnBack(): Boolean {
+    if (!autoSkipUndoHintVisible) return false
+    val deadline = autoSkipUndoDeadlineElapsedMs
+    if (deadline <= 0L || SystemClock.elapsedRealtime() > deadline) {
+        dismissAutoSkipUndoHint()
+        return false
+    }
+    val targetMs = autoSkipUndoTargetMs
+    if (targetMs < 0L) {
+        dismissAutoSkipUndoHint()
+        return false
+    }
+    val exo = player ?: return false
+    trace?.log("skipseg:undo", "to=${targetMs}ms")
+    dismissAutoSkipUndoHint()
+    exo.seekTo(targetMs)
+    showSeekHint("已撤销跳过", hold = false)
+    return true
 }
 
 internal fun PlayerActivity.tryRollbackAutoResumeOnBack(): Boolean {
@@ -168,6 +243,7 @@ internal fun PlayerActivity.cancelPendingAutoSkip(reason: String, markIgnored: B
     }
     autoSkipPending = null
     dismissAutoSkipHint()
+    dismissAutoSkipUndoHint()
     trace?.log("skipseg:cancel", "reason=$reason ignored=${if (markIgnored) 1 else 0}")
 }
 
@@ -194,8 +270,9 @@ internal fun PlayerActivity.dismissAutoSkipHint() {
 }
 
 internal fun PlayerActivity.maybeUpdateAutoSkipSegmentMarkers(durationMs: Long) {
-    val enabled = BiliClient.prefs.playerAutoSkipSegmentsEnabled
-    if (!enabled || durationMs <= 0L || autoSkipSegments.isEmpty()) {
+    val skipEnabled = BiliClient.prefs.playerAutoSkipSegmentsEnabled && autoSkipSegments.isNotEmpty()
+    val hasChapters = currentViewPoints.isNotEmpty()
+    if (durationMs <= 0L || (!skipEnabled && !hasChapters)) {
         if (autoSkipMarkersShown) {
             binding.seekProgress.clearSegments()
             binding.progressPersistentBottom.clearSegments()
@@ -211,7 +288,14 @@ internal fun PlayerActivity.maybeUpdateAutoSkipSegmentMarkers(durationMs: Long) 
     autoSkipMarkersDurationMs = durationMs
     autoSkipMarkersDirty = false
 
-    val marks = buildAutoSkipSegmentMarks(autoSkipSegments, durationMs)
+    val marks = buildList {
+        if (skipEnabled) {
+            addAll(buildAutoSkipSegmentMarks(autoSkipSegments, durationMs))
+        }
+        if (hasChapters) {
+            addAll(buildChapterSegmentMarks(currentViewPoints, durationMs))
+        }
+    }
     binding.seekProgress.setSegments(marks)
     binding.progressPersistentBottom.setSegments(marks)
     binding.progressSeekOsd.setSegments(marks)
@@ -249,12 +333,13 @@ internal fun PlayerActivity.maybeTickAutoSkipSegments(posMs: Long) {
 
         val durationMs = exo.duration.takeIf { it > 0 }
         val targetMs = durationMs?.let { seg.endMs.coerceIn(0L, (it - 500L).coerceAtLeast(0L)) } ?: seg.endMs
+        val undoToMs = if (posMs < seg.startMs) seg.startMs else posMs
         autoSkipHandledSegmentIds.add(seg.id)
         autoSkipPending = null
         dismissAutoSkipHint()
-        trace?.log("skipseg:seek", "to=${targetMs}ms id=${seg.id} cat=${seg.category ?: ""} src=${seg.source}")
+        trace?.log("skipseg:seek", "to=${targetMs}ms undoTo=${undoToMs}ms id=${seg.id} cat=${seg.category ?: ""} src=${seg.source}")
         exo.seekTo(targetMs)
-        showSeekHint("已跳过${autoSkipCategoryLabel(seg.category)}片段", hold = false)
+        showAutoSkipUndoHint(segment = seg, undoToMs = undoToMs)
         return
     }
 
@@ -322,6 +407,18 @@ internal fun PlayerActivity.extractClipInfoSegmentsFromPlayStream(playStream: Vi
         )
     }
     return out
+}
+
+internal fun buildChapterSegmentMarks(viewPoints: List<VideoViewPoint>, durationMs: Long): List<SegmentMark> {
+    val durF = durationMs.toFloat()
+    if (durF <= 0f) return emptyList()
+    return viewPoints.mapNotNull { vp ->
+        if (vp.fromSec <= 0L) return@mapNotNull null
+        val startMs = vp.fromSec * 1_000L
+        if (startMs >= durationMs) return@mapNotNull null
+        val f = (startMs.toFloat() / durF).coerceIn(0f, 1f)
+        SegmentMark(startFraction = f, endFraction = f, style = SegmentMarkStyle.CHAPTER)
+    }
 }
 
 internal fun buildAutoSkipSegmentMarks(segments: List<SkipSegment>, durationMs: Long): List<SegmentMark> {

@@ -64,6 +64,7 @@ internal object PlayerSettingKeys {
     const val DEBUG_INFO = "debug_info"
     const val PERSISTENT_BOTTOM_PROGRESS = "persistent_bottom_progress"
     const val PERSISTENT_CLOCK = "persistent_clock"
+    const val CHAPTERS = "chapters"
 }
 
 internal enum class PlayerSettingsMenu {
@@ -336,6 +337,7 @@ internal fun PlayerActivity.handleSettingsItemClick(item: PlayerSettingsAdapter.
         PlayerSettingKeys.PLAYBACK_SPEED -> showSpeedDialog()
         PlayerSettingKeys.AUDIO_BALANCE -> showAudioBalanceDialog()
         PlayerSettingKeys.PLAYBACK_MODE -> showPlaybackModeDialog()
+        PlayerSettingKeys.CHAPTERS -> showChaptersDialog()
         PlayerSettingKeys.SUBTITLE_MENU -> showSubtitleSettingsMenu()
         PlayerSettingKeys.SUBTITLE_ENABLED -> {
             val exo = (player as? ExoPlayerEngine)?.exoPlayer
@@ -519,6 +521,15 @@ private fun PlayerActivity.buildRootSettingsItems(
         settingItem(PlayerSettingKeys.CODEC, "视频编码", session.preferCodec),
         settingItem(PlayerSettingKeys.PLAYBACK_SPEED, "播放速度", String.format(Locale.US, "%.2fx", session.playbackSpeed)),
         settingItem(PlayerSettingKeys.PLAYBACK_MODE, "播放模式", playbackModeSubtitle()),
+        currentViewPoints.takeIf { it.isNotEmpty() }?.let { chapters ->
+            val currentPosMs = player?.currentPosition?.coerceAtLeast(0L) ?: 0L
+            val activeTitle = findCurrentChapter(currentPosMs)?.title
+            settingItem(
+                PlayerSettingKeys.CHAPTERS,
+                "视频章节",
+                activeTitle?.takeIf { it.isNotBlank() } ?: "${chapters.size} 个章节",
+            )
+        },
         subtitleSupported.takeIf { it }?.let { settingItem(PlayerSettingKeys.SUBTITLE_MENU, "字幕设置", ">") },
         settingItem(PlayerSettingKeys.DANMAKU_MENU, "弹幕设置", ">"),
         settingItem(PlayerSettingKeys.AUDIO_BALANCE, "音量均衡", session.audioBalanceLevel.label),
@@ -702,7 +713,7 @@ private inline fun <T> PlayerActivity.showSettingsChoiceDialog(
     }
 }
 
-private fun PlayerActivity.refreshSettingsPanel() {
+internal fun PlayerActivity.refreshSettingsPanel() {
     (binding.recyclerSettings.adapter as? PlayerSettingsAdapter)?.let { refreshSettings(it) }
 }
 
@@ -857,6 +868,39 @@ internal fun PlayerActivity.showPlaybackModeDialog() {
         checkedIndex = checked,
         label = PlayerPlaybackModes::label,
     ) { pickedCode -> applyPlaybackModeSetting(pickedCode, engine) }
+}
+
+internal fun PlayerActivity.showChaptersDialog() {
+    val engine = player ?: return
+    val chapters = currentViewPoints
+    if (chapters.isEmpty()) {
+        AppToast.show(this, "当前视频暂无章节")
+        return
+    }
+    val currentPosMs = engine.currentPosition.coerceAtLeast(0L)
+    val currentChapter = findCurrentChapter(currentPosMs)
+    val checked = currentChapter?.let { chapters.indexOf(it) }?.takeIf { it >= 0 } ?: 0
+    showSettingsChoiceDialog(
+        title = "视频章节",
+        options = chapters,
+        checkedIndex = checked,
+        label = { vp -> "${formatHms(vp.fromSec * 1_000L)}  ${vp.title}" },
+    ) { picked ->
+        val durationMs = engine.duration.takeIf { it > 0L } ?: currentViewDurationMs
+        val rawTargetMs = (picked.fromSec.coerceAtLeast(0L)) * 1_000L
+        val targetMs = durationMs?.let { rawTargetMs.coerceIn(0L, (it - 500L).coerceAtLeast(0L)) } ?: rawTargetMs
+        cancelPendingAutoResume(reason = "user_seek")
+        cancelPendingAutoSkip(reason = "user_seek", markIgnored = true)
+        cancelPendingAutoNext(reason = "user_seek", markCancelledByUser = false)
+        engine.seekTo(targetMs)
+        if (durationMs != null && durationMs > 0L) {
+            binding.tvTime.text = formatTimeWithChapter(targetMs, durationMs)
+            binding.tvSeekOsdTime.text = formatTimeWithChapter(targetMs, durationMs)
+        }
+        requestDanmakuSegmentsForPosition(targetMs, immediate = true)
+        showSeekHint("已跳转至：${picked.title}", hold = false)
+        hideSettingsPanel()
+    }
 }
 
 internal fun PlayerActivity.pickSubtitleItem(items: List<SubtitleItem>): SubtitleItem? {

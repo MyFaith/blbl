@@ -100,6 +100,7 @@ data class VideoPlayerInfo(
     val subtitles: List<VideoSubtitle>,
     val needLoginSubtitle: Boolean,
     val resume: VideoPlayResume?,
+    val viewPoints: List<VideoViewPoint> = emptyList(),
 )
 
 data class VideoOnlineStatusRequest(

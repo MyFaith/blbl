@@ -3,16 +3,15 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/card"
     android:layout_width="match_parent"
-    android:layout_height="48dp"
-    android:layout_margin="6dp"
+    android:layout_height="46dp"
+    android:layout_margin="4dp"
     android:clickable="true"
     android:focusable="true"
     android:stateListAnimator="@animator/blbl_focus_scale"
-    app:cardBackgroundColor="?attr/colorSurface"
+    app:cardBackgroundColor="@color/blbl_search_chip_bg_selector"
     app:cardCornerRadius="12dp"
     app:cardElevation="0dp"
-    app:strokeColor="?attr/blblFocusStrokeColor"
-    app:strokeWidth="2dp">
+    app:strokeWidth="0dp">
 
     <TextView
         android:id="@+id/tv_label"

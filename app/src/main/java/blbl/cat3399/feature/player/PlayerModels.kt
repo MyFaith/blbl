@@ -17,6 +17,7 @@ data class SegmentMark(
 enum class SegmentMarkStyle {
     SKIP,
     POI,
+    CHAPTER,
 }
 
 internal data class SubtitleItem(

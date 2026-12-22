@@ -62,6 +62,7 @@ import blbl.cat3399.core.api.video.VideoPlayStream
 import blbl.cat3399.core.api.video.VideoSubtitle
 import blbl.cat3399.core.api.video.VideoTrackInfo
 import blbl.cat3399.core.api.video.VideoTrack
+import blbl.cat3399.core.api.video.VideoViewPoint
 import blbl.cat3399.core.api.SponsorBlockApi
 import blbl.cat3399.core.log.AppLog
 import blbl.cat3399.core.model.DanmakuShield
@@ -145,6 +146,11 @@ class PlayerActivity : BaseActivity() {
     internal var autoSkipFetchJob: kotlinx.coroutines.Job? = null
     internal var autoSkipHintVisible: Boolean = false
     internal var autoSkipHintText: String? = null
+    internal var autoSkipUndoHintTimeoutJob: kotlinx.coroutines.Job? = null
+    internal var autoSkipUndoHintVisible: Boolean = false
+    internal var autoSkipUndoHintText: String? = null
+    internal var autoSkipUndoDeadlineElapsedMs: Long = 0L
+    internal var autoSkipUndoTargetMs: Long = -1L
     internal var autoNextHintVisible: Boolean = false
     internal var autoNextHintText: String? = null
     internal var autoNextAfterEndedArmed: Boolean = false
@@ -293,6 +299,8 @@ class PlayerActivity : BaseActivity() {
     internal var autoResumeCancelledByUser: Boolean = false
     internal var autoSkipToken: Int = 0
     internal var autoSkipSegments: List<SkipSegment> = emptyList()
+    internal var currentViewPoints: List<VideoViewPoint> = emptyList()
+    internal var currentViewPointsLoadedKey: String? = null
     internal val autoSkipHandledSegmentIds = HashSet<String>()
     internal var autoSkipPending: PendingAutoSkip? = null
     internal var autoNextPending: AutoNextTarget? = null
@@ -705,6 +713,12 @@ class PlayerActivity : BaseActivity() {
         updateTopBarUi()
         resetBufferingOverlayState()
         binding.tvSeekHint.visibility = View.GONE
+        binding.tvSeekHint.setOnClickListener {
+            if (!tryRollbackAutoSkipOnBack()) {
+                tryRollbackAutoResumeOnBack()
+            }
+        }
+        binding.tvSeekHint.isClickable = false
         binding.btnBack.setOnClickListener { finish() }
         // Touch-only back button: keep click, but never allow DPAD focus.
         binding.btnBack.isFocusable = false
@@ -1601,19 +1615,20 @@ class PlayerActivity : BaseActivity() {
             KeyEvent.KEYCODE_BUTTON_B,
             -> {
                 val rolledBackAutoResume = tryRollbackAutoResumeOnBack()
+                val rolledBackAutoSkip = !rolledBackAutoResume && tryRollbackAutoSkipOnBack()
                 val cancelledAutoResume = !rolledBackAutoResume && autoResumeHintVisible
-                val cancelledAutoSkip = autoSkipHintVisible || autoSkipPending != null
+                val cancelledAutoSkip = !rolledBackAutoSkip && (autoSkipHintVisible || autoSkipPending != null)
                 // Only treat BACK as "cancel auto-next" when the user can actually see the hint.
                 // If we're deferring auto-next due to OSD/panels, BACK should close those first.
                 val cancelledAutoNext = autoNextHintVisible
                 if (cancelledAutoResume) cancelPendingAutoResume(reason = "back")
                 if (cancelledAutoSkip) cancelPendingAutoSkip(reason = "back", markIgnored = true)
                 if (cancelledAutoNext) cancelPendingAutoNext(reason = "back", markCancelledByUser = true)
-                if (rolledBackAutoResume || cancelledAutoResume || cancelledAutoSkip || cancelledAutoNext) {
+                if (rolledBackAutoResume || rolledBackAutoSkip || cancelledAutoResume || cancelledAutoSkip || cancelledAutoNext) {
                     finishOnBackKeyUp = false
                     exitTraceLog(
                         "back:down action=cancel_hint",
-                        "resume=${if (rolledBackAutoResume || cancelledAutoResume) 1 else 0} rollback=${if (rolledBackAutoResume) 1 else 0} skip=${if (cancelledAutoSkip) 1 else 0} next=${if (cancelledAutoNext) 1 else 0} osd=$osdMode sidePanel=${if (isSidePanelVisible()) 1 else 0}",
+                        "resume=${if (rolledBackAutoResume || cancelledAutoResume) 1 else 0} rollback=${if (rolledBackAutoResume) 1 else 0} skip=${if (rolledBackAutoSkip || cancelledAutoSkip) 1 else 0} skipRollback=${if (rolledBackAutoSkip) 1 else 0} next=${if (cancelledAutoNext) 1 else 0} osd=$osdMode sidePanel=${if (isSidePanelVisible()) 1 else 0}",
                     )
                     return true
                 }
@@ -2147,7 +2162,7 @@ class PlayerActivity : BaseActivity() {
                         if (seekBar?.isPressed != true) {
                             keySeekPreviewPosMs = previewPos
                         }
-                        binding.tvTime.text = "${formatHms(previewPos)} / ${formatHms(duration)}"
+                        binding.tvTime.text = formatTimeWithChapter(previewPos, duration)
 
                         val hasVideoShot =
                             currentVideoShot != null &&
@@ -2192,7 +2207,7 @@ class PlayerActivity : BaseActivity() {
                     keySeekPreviewPosMs = null
                     keyScrubPendingSeekToMs = null
                     engine.seekTo(seekTo)
-                    binding.tvTime.text = "${formatHms(seekTo)} / ${formatHms(duration)}"
+                    binding.tvTime.text = formatTimeWithChapter(seekTo, duration)
                     requestDanmakuSegmentsForPosition(seekTo, immediate = true)
                     scrubbing = false
                     keyScrubEndJob?.cancel()
@@ -3269,7 +3284,19 @@ class PlayerActivity : BaseActivity() {
     ): List<SubtitleItem> {
         trace?.log("subtitle:videoPlayerInfo:start")
         val playerInfo = runCatching { BiliApi.videoPlayerInfo(bvid = bvid, cid = cid) }.getOrNull()
-        trace?.log("subtitle:videoPlayerInfo:done", "ok=${playerInfo != null}")
+        trace?.log("subtitle:videoPlayerInfo:done", "ok=${playerInfo != null} viewPoints=${playerInfo?.viewPoints?.size ?: 0}")
+        if (bvid == currentBvid && cid == currentCid) {
+            currentViewPoints = playerInfo?.viewPoints.orEmpty()
+            currentViewPointsLoadedKey = "$bvid:$cid"
+            autoSkipMarkersDirty = true
+            val durationMs = player?.duration?.takeIf { it > 0 } ?: currentViewDurationMs ?: 0L
+            if (durationMs > 0L) {
+                maybeUpdateAutoSkipSegmentMarkers(durationMs = durationMs)
+            }
+            if (isSettingsPanelVisible() && settingsPanelMenu == PlayerSettingsMenu.ROOT) {
+                refreshSettingsPanel()
+            }
+        }
         val playerSubtitles = playerInfo?.subtitles.orEmpty()
         if (playerSubtitles.isEmpty()) {
             val safeAid = aid?.takeIf { it > 0L } ?: detail.aid?.takeIf { it > 0L }
@@ -3758,6 +3785,7 @@ class PlayerActivity : BaseActivity() {
         internal const val VIDEOSHOT_PREVIEW_HIDE_AFTER_SEEK_MS = 500L
         internal const val AUTO_SKIP_START_WINDOW_MS = 1_000L
         internal const val AUTO_SKIP_DELAY_MS = 2_000L
+        internal const val AUTO_SKIP_UNDO_WINDOW_MS = 5_000L
         internal const val AUTO_RESUME_BACK_RESTART_WINDOW_MS = 3_000L
         internal const val KEY_STEP_SEEK_COMMIT_DELAY_MS = 450L
         internal const val KEY_SCRUB_END_DELAY_MS = 800L

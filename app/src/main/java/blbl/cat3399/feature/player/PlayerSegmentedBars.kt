@@ -30,7 +30,24 @@ class SegmentedSeekBar : AppCompatSeekBar {
             alpha = 220
         }
 
+    private val chapterMarkerPaint =
+        Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            style = Paint.Style.FILL
+            color = ContextCompat.getColor(context, R.color.blbl_focus_white)
+            alpha = 255
+        }
+
+    private val chapterMarkerHaloPaint =
+        Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            style = Paint.Style.FILL
+            color = 0xFF000000.toInt()
+            alpha = 165
+        }
+
     private val poiMarkerHalfWidthPx = (context.resources.displayMetrics.density * 1.5f).coerceAtLeast(1f)
+    private val chapterMarkerHalfWidthPx = (context.resources.displayMetrics.density * 1.5f).coerceAtLeast(1.5f)
+    private val chapterMarkerHaloExtraPx = (context.resources.displayMetrics.density * 1.0f).coerceAtLeast(1f)
+    private val chapterMarkerExtendYPx = (context.resources.displayMetrics.density * 1.5f).coerceAtLeast(1f)
 
     private var segments: List<SegmentMark> = emptyList()
 
@@ -118,8 +135,9 @@ class SegmentedSeekBar : AppCompatSeekBar {
         val range = rightBase - leftBase
         if (range <= 1f) return
 
-        drawSegments(canvas = canvas, top = top, bottom = bottom, leftBase = leftBase, rightBase = rightBase, range = range, poiOnly = false)
-        drawSegments(canvas = canvas, top = top, bottom = bottom, leftBase = leftBase, rightBase = rightBase, range = range, poiOnly = true)
+        drawSegments(canvas = canvas, top = top, bottom = bottom, leftBase = leftBase, rightBase = rightBase, range = range, layer = SegmentMarkLayer.SKIP)
+        drawSegments(canvas = canvas, top = top, bottom = bottom, leftBase = leftBase, rightBase = rightBase, range = range, layer = SegmentMarkLayer.CHAPTER)
+        drawSegments(canvas = canvas, top = top, bottom = bottom, leftBase = leftBase, rightBase = rightBase, range = range, layer = SegmentMarkLayer.POI)
     }
 
     private fun drawSegments(
@@ -129,13 +147,34 @@ class SegmentedSeekBar : AppCompatSeekBar {
         leftBase: Float,
         rightBase: Float,
         range: Float,
-        poiOnly: Boolean,
+        layer: SegmentMarkLayer,
     ) {
         for (seg in segments) {
-            val isPoi = seg.style == SegmentMarkStyle.POI
-            if (isPoi != poiOnly) continue
+            val segLayer = segmentMarkLayerOf(seg.style)
+            if (segLayer != layer) continue
 
-            if (isPoi) {
+            if (layer == SegmentMarkLayer.CHAPTER) {
+                val centerFraction = seg.startFraction.coerceIn(0f, 1f)
+                val center =
+                    if (layoutDirection == View.LAYOUT_DIRECTION_RTL) {
+                        rightBase - range * centerFraction
+                    } else {
+                        leftBase + range * centerFraction
+                    }
+                val markerTop = (top - chapterMarkerExtendYPx).coerceAtLeast(0f)
+                val markerBottom = (bottom + chapterMarkerExtendYPx).coerceAtMost(height.toFloat())
+                val haloL = (center - chapterMarkerHalfWidthPx - chapterMarkerHaloExtraPx).coerceIn(leftBase, rightBase)
+                val haloR = (center + chapterMarkerHalfWidthPx + chapterMarkerHaloExtraPx).coerceIn(haloL + 1f, rightBase)
+                tmpRect.set(haloL, markerTop, haloR, markerBottom)
+                canvas.drawRect(tmpRect, chapterMarkerHaloPaint)
+                val l = (center - chapterMarkerHalfWidthPx).coerceIn(leftBase, rightBase)
+                val r = (center + chapterMarkerHalfWidthPx).coerceIn(l + 1f, rightBase)
+                tmpRect.set(l, markerTop, r, markerBottom)
+                canvas.drawRect(tmpRect, chapterMarkerPaint)
+                continue
+            }
+
+            if (layer == SegmentMarkLayer.POI) {
                 val centerFraction = seg.startFraction.coerceIn(0f, 1f)
                 val center =
                     if (layoutDirection == View.LAYOUT_DIRECTION_RTL) {
@@ -165,6 +204,19 @@ class SegmentedSeekBar : AppCompatSeekBar {
     }
 }
 
+private enum class SegmentMarkLayer {
+    SKIP,
+    CHAPTER,
+    POI,
+}
+
+private fun segmentMarkLayerOf(style: SegmentMarkStyle): SegmentMarkLayer =
+    when (style) {
+        SegmentMarkStyle.SKIP -> SegmentMarkLayer.SKIP
+        SegmentMarkStyle.CHAPTER -> SegmentMarkLayer.CHAPTER
+        SegmentMarkStyle.POI -> SegmentMarkLayer.POI
+    }
+
 class SegmentedProgressBar : ProgressBar {
     private val skipSegmentPaint =
         Paint(Paint.ANTI_ALIAS_FLAG).apply {
@@ -180,7 +232,24 @@ class SegmentedProgressBar : ProgressBar {
             alpha = 220
         }
 
+    private val chapterMarkerPaint =
+        Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            style = Paint.Style.FILL
+            color = ContextCompat.getColor(context, R.color.blbl_focus_white)
+            alpha = 255
+        }
+
+    private val chapterMarkerHaloPaint =
+        Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            style = Paint.Style.FILL
+            color = 0xFF000000.toInt()
+            alpha = 165
+        }
+
     private val poiMarkerHalfWidthPx = (context.resources.displayMetrics.density * 1.5f).coerceAtLeast(1f)
+    private val chapterMarkerHalfWidthPx = (context.resources.displayMetrics.density * 1.5f).coerceAtLeast(1.5f)
+    private val chapterMarkerHaloExtraPx = (context.resources.displayMetrics.density * 1.0f).coerceAtLeast(1f)
+    private val chapterMarkerExtendYPx = (context.resources.displayMetrics.density * 1.5f).coerceAtLeast(1f)
 
     private var segments: List<SegmentMark> = emptyList()
 
@@ -304,8 +373,9 @@ class SegmentedProgressBar : ProgressBar {
         val rightBase = bounds.right.toFloat()
         val range = rightBase - leftBase
         if (range > 1f && segments.isNotEmpty()) {
-            drawSegments(canvas = canvas, top = top, bottom = bottom, leftBase = leftBase, rightBase = rightBase, range = range, poiOnly = false)
-            drawSegments(canvas = canvas, top = top, bottom = bottom, leftBase = leftBase, rightBase = rightBase, range = range, poiOnly = true)
+            drawSegments(canvas = canvas, top = top, bottom = bottom, leftBase = leftBase, rightBase = rightBase, range = range, layer = SegmentMarkLayer.SKIP)
+            drawSegments(canvas = canvas, top = top, bottom = bottom, leftBase = leftBase, rightBase = rightBase, range = range, layer = SegmentMarkLayer.CHAPTER)
+            drawSegments(canvas = canvas, top = top, bottom = bottom, leftBase = leftBase, rightBase = rightBase, range = range, layer = SegmentMarkLayer.POI)
         }
         drawThumb(canvas)
     }
@@ -317,13 +387,34 @@ class SegmentedProgressBar : ProgressBar {
         leftBase: Float,
         rightBase: Float,
         range: Float,
-        poiOnly: Boolean,
+        layer: SegmentMarkLayer,
     ) {
         for (seg in segments) {
-            val isPoi = seg.style == SegmentMarkStyle.POI
-            if (isPoi != poiOnly) continue
+            val segLayer = segmentMarkLayerOf(seg.style)
+            if (segLayer != layer) continue
 
-            if (isPoi) {
+            if (layer == SegmentMarkLayer.CHAPTER) {
+                val centerFraction = seg.startFraction.coerceIn(0f, 1f)
+                val center =
+                    if (layoutDirection == View.LAYOUT_DIRECTION_RTL) {
+                        rightBase - range * centerFraction
+                    } else {
+                        leftBase + range * centerFraction
+                    }
+                val markerTop = (top - chapterMarkerExtendYPx).coerceAtLeast(0f)
+                val markerBottom = (bottom + chapterMarkerExtendYPx).coerceAtMost(height.toFloat())
+                val haloL = (center - chapterMarkerHalfWidthPx - chapterMarkerHaloExtraPx).coerceIn(leftBase, rightBase)
+                val haloR = (center + chapterMarkerHalfWidthPx + chapterMarkerHaloExtraPx).coerceIn(haloL + 1f, rightBase)
+                tmpRect.set(haloL, markerTop, haloR, markerBottom)
+                canvas.drawRect(tmpRect, chapterMarkerHaloPaint)
+                val l = (center - chapterMarkerHalfWidthPx).coerceIn(leftBase, rightBase)
+                val r = (center + chapterMarkerHalfWidthPx).coerceIn(l + 1f, rightBase)
+                tmpRect.set(l, markerTop, r, markerBottom)
+                canvas.drawRect(tmpRect, chapterMarkerPaint)
+                continue
+            }
+
+            if (layer == SegmentMarkLayer.POI) {
                 val centerFraction = seg.startFraction.coerceIn(0f, 1f)
                 val center =
                     if (layoutDirection == View.LAYOUT_DIRECTION_RTL) {

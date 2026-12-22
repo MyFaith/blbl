@@ -8,11 +8,10 @@
     android:clickable="true"
     android:focusable="true"
     android:stateListAnimator="@animator/blbl_focus_scale"
-    app:cardBackgroundColor="?attr/colorSurface"
-    app:cardCornerRadius="18dp"
+    app:cardBackgroundColor="@color/blbl_search_chip_bg_selector"
+    app:cardCornerRadius="14dp"
     app:cardElevation="0dp"
-    app:strokeColor="?attr/blblFocusStrokeColor"
-    app:strokeWidth="2dp">
+    app:strokeWidth="0dp">
 
     <TextView
         android:id="@+id/tv_keyword"

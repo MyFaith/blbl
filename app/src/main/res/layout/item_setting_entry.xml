@@ -9,13 +9,15 @@
     android:background="@drawable/bg_setting_entry"
     android:clickable="true"
     android:focusable="true"
-    android:padding="18dp"
+    android:paddingHorizontal="20dp"
+    android:paddingVertical="16dp"
     android:stateListAnimator="@animator/blbl_focus_scale">
 
     <TextView
         android:id="@+id/tv_title"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
+        android:layout_marginEnd="16dp"
         android:textColor="?attr/colorOnSurface"
         android:textSize="18sp"
         app:layout_constraintEnd_toStartOf="@id/tv_value"
@@ -26,6 +28,8 @@
         android:id="@+id/tv_value"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
+        android:ellipsize="end"
+        android:maxLines="1"
         android:textColor="?android:attr/textColorSecondary"
         android:textSize="16sp"
         app:layout_constraintBaseline_toBaselineOf="@id/tv_title"
