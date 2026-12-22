@@ -158,31 +158,20 @@ class VideoCardAdapter(
             return
         }
         animatedUpToPosition = position
+        // 只用轻量位移（避免 alpha 触发 saveLayer 离屏渲染拖垮电视 GPU）
         val density = view.resources.displayMetrics.density
-        val orderInRow = ((position - appendAnimStartPosition) % 4).coerceIn(0, 3)
-        val delayMs = orderInRow * 35L
         view.animate().cancel()
-        view.alpha = 0f
-        view.translationY = 32f * density
-        view.scaleX = 0.96f
-        view.scaleY = 0.96f
+        view.translationY = 18f * density
         view.animate()
-            .alpha(1f)
             .translationY(0f)
-            .scaleX(1f)
-            .scaleY(1f)
-            .setStartDelay(delayMs)
-            .setDuration(280L)
+            .setDuration(180L)
             .setInterpolator(appearInterpolator)
             .start()
     }
 
     private fun resetAppearAnimation(view: View) {
         view.animate().cancel()
-        if (view.alpha != 1f) view.alpha = 1f
         if (view.translationY != 0f) view.translationY = 0f
-        if (view.scaleX != 1f) view.scaleX = 1f
-        if (view.scaleY != 1f) view.scaleY = 1f
     }
 
     override fun getItemCount(): Int = items.size
@@ -429,8 +418,8 @@ class VideoCardAdapter(
                 }
             binding.ivOwnerAvatar.isVisible = ownerFaceUrl != null
             if (ownerFaceUrl != null) {
-                ImageLoader.loadInto(binding.ivOwnerAvatar, ownerFaceUrl)
-            } else {
+                ImageLoader.loadInto(binding.ivOwnerAvatar, ownerFaceUrl, maxDecodeWidthPx = 96, preferRgb565 = false)
+            } else if (binding.ivOwnerAvatar.drawable != null) {
                 binding.ivOwnerAvatar.setImageDrawable(null)
             }
 
@@ -460,7 +449,7 @@ class VideoCardAdapter(
                     } else {
                         ""
                     }
-            ImageLoader.loadInto(binding.ivCover, ImageUrl.cover(item.coverUrl))
+            ImageLoader.loadInto(binding.ivCover, ImageUrl.cover(item.coverUrl), maxDecodeWidthPx = 480, preferRgb565 = true)
 
             applyOverlayTranslations()
             bindActionOverlay(

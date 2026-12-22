@@ -1442,7 +1442,6 @@ class MainActivity : BaseActivity(), SidebarFocusHost {
             if (pos > 0) {
                 val targetPos = pos - 1
                 focusSidebarNavAt(targetPos)
-                selectTopNavAtIfNeeded(targetPos)
                 true
             } else {
                 true
@@ -1451,7 +1450,6 @@ class MainActivity : BaseActivity(), SidebarFocusHost {
             if (pos < navAdapter.itemCount - 1) {
                 val targetPos = pos + 1
                 focusSidebarNavAt(targetPos)
-                selectTopNavAtIfNeeded(targetPos)
                 true
             } else {
                 when {

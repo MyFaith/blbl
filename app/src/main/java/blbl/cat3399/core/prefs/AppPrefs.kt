@@ -607,7 +607,7 @@ class AppPrefs(context: Context) {
         set(value) = prefs.edit().putBoolean(KEY_AVOID_DISPLAY_CUTOUT, value).apply()
 
     var tabSwitchFollowsFocus: Boolean
-        get() = prefs.getBoolean(KEY_TAB_SWITCH_FOLLOWS_FOCUS, true)
+        get() = prefs.getBoolean(KEY_TAB_SWITCH_FOLLOWS_FOCUS, false)
         set(value) = prefs.edit().putBoolean(KEY_TAB_SWITCH_FOLLOWS_FOCUS, value).apply()
 
     var mainAutoHideSidebarOnEnterContent: Boolean
