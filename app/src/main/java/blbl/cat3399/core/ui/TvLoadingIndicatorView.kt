@@ -37,6 +37,9 @@ class TvLoadingIndicatorView @JvmOverloads constructor(
     }
     private val arcRect = RectF()
     private val shaderMatrix = Matrix()
+    private var cachedShader: SweepGradient? = null
+    private var cachedCx: Float = Float.NaN
+    private var cachedCy: Float = Float.NaN
     private var running: Boolean = false
 
     private val tick = object : Runnable {
@@ -99,11 +102,14 @@ class TvLoadingIndicatorView @JvmOverloads constructor(
         val size = min(availW, availH)
         if (size <= 0f) return
 
+        val cx = paddingLeft + availW / 2f
+        val cy = paddingTop + availH / 2f
+        val shader = ensureShader(cx, cy)
         val rotationDeg = ((SystemClock.uptimeMillis() % ROTATION_DURATION_MS).toFloat() / ROTATION_DURATION_MS) * 360f
         drawGradientArcSpinner(
             canvas = canvas,
-            cx = paddingLeft + availW / 2f,
-            cy = paddingTop + availH / 2f,
+            cx = cx,
+            cy = cy,
             radius = size / 2f,
             rotationDeg = rotationDeg,
             alphaFactor = 1f,
@@ -111,8 +117,18 @@ class TvLoadingIndicatorView @JvmOverloads constructor(
             arcPaint = arcPaint,
             capPaint = capPaint,
             arcRect = arcRect,
-            shaderMatrix = shaderMatrix,
+            sweepShader = shader,
         )
+    }
+
+    private fun ensureShader(cx: Float, cy: Float): SweepGradient {
+        val current = cachedShader
+        if (current != null && cachedCx == cx && cachedCy == cy) return current
+        return createGradientShader(cx, cy).also {
+            cachedShader = it
+            cachedCx = cx
+            cachedCy = cy
+        }
     }
 
     companion object {
@@ -135,6 +151,9 @@ class TvLoadingIndicatorView @JvmOverloads constructor(
             1f,
         )
 
+        internal fun createGradientShader(cx: Float, cy: Float): SweepGradient =
+            SweepGradient(cx, cy, GRADIENT_COLORS, GRADIENT_POSITIONS)
+
         internal fun drawGradientArcSpinner(
             canvas: Canvas,
             cx: Float,
@@ -146,7 +165,7 @@ class TvLoadingIndicatorView @JvmOverloads constructor(
             arcPaint: Paint,
             capPaint: Paint,
             arcRect: RectF,
-            shaderMatrix: Matrix,
+            sweepShader: SweepGradient,
         ) {
             val strokeW = (radius * 0.19f).coerceAtLeast(2.4f)
             val drawR = radius - strokeW / 2f
@@ -159,13 +178,10 @@ class TvLoadingIndicatorView @JvmOverloads constructor(
             trackPaint.color = Color.argb((32 * alphaFactor).toInt().coerceIn(0, 255), 255, 255, 255)
             canvas.drawCircle(cx, cy, drawR, trackPaint)
 
-            // 2. 白色渐变弧线（随时间旋转）
+            // 2. 白色渐变弧线（随时间旋转，复用缓存的 SweepGradient）
             canvas.save()
             canvas.rotate(rotationDeg, cx, cy)
 
-            val sweepShader = SweepGradient(cx, cy, GRADIENT_COLORS, GRADIENT_POSITIONS)
-            shaderMatrix.reset()
-            sweepShader.setLocalMatrix(shaderMatrix)
             arcPaint.shader = sweepShader
             arcPaint.strokeWidth = strokeW
             arcPaint.alpha = (255 * alphaFactor).toInt().coerceIn(0, 255)

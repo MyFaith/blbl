@@ -12,6 +12,8 @@ import blbl.cat3399.core.theme.ThemePresets
 open class BaseActivity : AppCompatActivity() {
     private var createdUiScaleFactor: Float? = null
     private var pendingUiScaleRecreate: Boolean = false
+    private val debugOverlayController by lazy { DebugOverlayController(this) }
+    private var isActivityResumed: Boolean = false
     protected var restoredState: Bundle? = null
         private set
 
@@ -30,7 +32,24 @@ open class BaseActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
+        isActivityResumed = true
         maybeRecreateOnUiScaleChanged()
+        syncDebugOverlay()
+    }
+
+    override fun onPause() {
+        isActivityResumed = false
+        debugOverlayController.sync(isResumed = false)
+        super.onPause()
+    }
+
+    override fun onDestroy() {
+        debugOverlayController.release()
+        super.onDestroy()
+    }
+
+    fun syncDebugOverlay() {
+        debugOverlayController.sync(isResumed = isActivityResumed)
     }
 
     fun reapplyWindowDisplayPolicy() {

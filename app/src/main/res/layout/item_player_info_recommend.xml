@@ -10,6 +10,7 @@
     app:cardBackgroundColor="@color/blbl_card_surface_selector"
     app:cardCornerRadius="12dp"
     app:cardElevation="0dp"
+    app:rippleColor="@android:color/transparent"
     app:strokeWidth="0dp">
 
     <LinearLayout

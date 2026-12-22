@@ -11,6 +11,7 @@
     app:cardCornerRadius="12dp"
     app:cardElevation="0dp"
     app:cardUseCompatPadding="false"
+    app:rippleColor="@android:color/transparent"
     app:strokeWidth="0dp">
 
     <androidx.constraintlayout.widget.ConstraintLayout
@@ -21,7 +22,7 @@
             android:id="@+id/iv_cover"
             android:layout_width="0dp"
             android:layout_height="0dp"
-            android:adjustViewBounds="true"
+            android:background="#26262A"
             android:scaleType="centerCrop"
             app:layout_constraintDimensionRatio="16:9"
             app:layout_constraintEnd_toEndOf="parent"
@@ -56,6 +57,7 @@
             android:maxLines="2"
             android:textColor="?attr/colorOnSurface"
             android:textSize="@dimen/video_card_title_text_size"
+            app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@id/iv_cover" />

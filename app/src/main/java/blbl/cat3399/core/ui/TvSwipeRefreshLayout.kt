@@ -3,9 +3,9 @@ package blbl.cat3399.core.ui
 import android.content.Context
 import android.graphics.Canvas
 import android.graphics.Color
-import android.graphics.Matrix
 import android.graphics.Paint
 import android.graphics.RectF
+import android.graphics.SweepGradient
 import android.os.SystemClock
 import android.util.AttributeSet
 import android.view.View
@@ -13,7 +13,7 @@ import android.widget.ImageView
 import androidx.swiperefreshlayout.widget.SwipeRefreshLayout
 
 /**
- * 替换系统默认的白色圆形转盘，在刷新时以 tvOS 风格的圆角深色胶囊 + 12 辐条加载动画呈现。
+ * 替换系统默认的白色圆形转盘，在刷新时以无描边圆角深色胶囊 + 白色渐变弧线加载动画呈现。
  * 保持与 SwipeRefreshLayout 100% API 兼容。
  */
 class TvSwipeRefreshLayout @JvmOverloads constructor(
@@ -38,9 +38,12 @@ class TvSwipeRefreshLayout @JvmOverloads constructor(
         style = Paint.Style.FILL
     }
     private val arcRect = RectF()
-    private val shaderMatrix = Matrix()
     private val pillRect = RectF()
 
+    private var systemCircleView: View? = null
+    private var cachedShader: SweepGradient? = null
+    private var cachedCx: Float = Float.NaN
+    private var cachedCy: Float = Float.NaN
     private var spinnerProgress: Float = 0f
     private var lastFrameMs: Long = 0L
 
@@ -51,14 +54,34 @@ class TvSwipeRefreshLayout @JvmOverloads constructor(
         setProgressViewOffset(false, -200, -200)
     }
 
+    override fun onViewAdded(child: View?) {
+        super.onViewAdded(child)
+        if (child is ImageView && child.javaClass.name.contains("CircleImageView")) {
+            systemCircleView = child
+            child.alpha = 0f
+            child.visibility = View.INVISIBLE
+            child.elevation = 0f
+        }
+    }
+
     private fun hideSystemCircleView() {
+        val cached = systemCircleView
+        if (cached != null) {
+            if (cached.visibility != View.INVISIBLE) {
+                cached.alpha = 0f
+                cached.visibility = View.INVISIBLE
+                cached.elevation = 0f
+            }
+            return
+        }
         for (i in 0 until childCount) {
             val child: View = getChildAt(i)
-            // SwipeRefreshLayout 内部唯一直接添加的 ImageView 即默认圆形转盘
             if (child is ImageView && child.javaClass.name.contains("CircleImageView")) {
+                systemCircleView = child
                 child.alpha = 0f
                 child.visibility = View.INVISIBLE
                 child.elevation = 0f
+                return
             }
         }
     }
@@ -76,15 +99,29 @@ class TvSwipeRefreshLayout @JvmOverloads constructor(
         }
     }
 
+    private fun ensureShader(cx: Float, cy: Float): SweepGradient {
+        val current = cachedShader
+        if (current != null && cachedCx == cx && cachedCy == cy) return current
+        return TvLoadingIndicatorView.createGradientShader(cx, cy).also {
+            cachedShader = it
+            cachedCx = cx
+            cachedCy = cy
+        }
+    }
+
     override fun dispatchDraw(canvas: Canvas) {
         super.dispatchDraw(canvas)
-        hideSystemCircleView()
+
+        val target = if (isRefreshing) 1f else 0f
+        if (target == 0f && spinnerProgress <= 0.01f) {
+            lastFrameMs = 0L
+            return
+        }
 
         val now = SystemClock.uptimeMillis()
         val dt = if (lastFrameMs > 0L) (now - lastFrameMs).coerceIn(0L, 64L) else 16L
         lastFrameMs = now
 
-        val target = if (isRefreshing) 1f else 0f
         if (spinnerProgress != target) {
             val delta = dt.toFloat() / FADE_DURATION_MS
             spinnerProgress = if (target > spinnerProgress) {
@@ -128,7 +165,7 @@ class TvSwipeRefreshLayout @JvmOverloads constructor(
             arcPaint = arcPaint,
             capPaint = capPaint,
             arcRect = arcRect,
-            shaderMatrix = shaderMatrix,
+            sweepShader = ensureShader(cx, cy),
         )
         canvas.restore()
 

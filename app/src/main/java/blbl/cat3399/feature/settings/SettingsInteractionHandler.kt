@@ -1497,6 +1497,12 @@ class SettingsInteractionHandler(
                 renderer.refreshSection(entry.id)
             }
 
+            SettingId.AppDebugOverlayEnabled -> {
+                prefs.appDebugOverlayEnabled = !prefs.appDebugOverlayEnabled
+                activity.syncDebugOverlay()
+                renderer.refreshSection(entry.id)
+            }
+
             SettingId.DynamicFollowingRecentUpdateDotEnabled -> {
                 prefs.dynamicFollowingRecentUpdateDotEnabled = !prefs.dynamicFollowingRecentUpdateDotEnabled
                 renderer.refreshSection(entry.id)

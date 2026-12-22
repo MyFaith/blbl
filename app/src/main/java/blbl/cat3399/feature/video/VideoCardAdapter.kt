@@ -7,6 +7,7 @@ import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
 import android.view.ViewGroup.MarginLayoutParams
+import android.view.animation.DecelerateInterpolator
 import androidx.core.view.isVisible
 import androidx.recyclerview.widget.RecyclerView
 import blbl.cat3399.R
@@ -32,6 +33,9 @@ class VideoCardAdapter(
     private val items = ArrayList<VideoCard>()
     private var expandedCardStableKey: String? = null
     private var selectedActionIndex: Int = 0
+    private var animatedUpToPosition: Int = -1
+    private var appendAnimStartPosition: Int = -1
+    private val appearInterpolator = DecelerateInterpolator(1.6f)
 
     private data class WatchProgressUi(
         val labelLeft: String,
@@ -56,6 +60,8 @@ class VideoCardAdapter(
     fun submit(list: List<VideoCard>) {
         items.clear()
         items.addAll(list)
+        animatedUpToPosition = -1
+        appendAnimStartPosition = 0
         if (expandedCardStableKey != null && items.none { stableKeyFor(it) == expandedCardStableKey }) {
             expandedCardStableKey = null
             selectedActionIndex = 0
@@ -66,6 +72,7 @@ class VideoCardAdapter(
     fun append(list: List<VideoCard>) {
         if (list.isEmpty()) return
         val start = items.size
+        appendAnimStartPosition = start
         items.addAll(list)
         notifyItemRangeInserted(start, list.size)
     }
@@ -77,6 +84,8 @@ class VideoCardAdapter(
         if (index < 0) return -1
         val removedKey = stableKeyFor(items[index])
         items.removeAt(index)
+        if (animatedUpToPosition >= index) animatedUpToPosition = (animatedUpToPosition - 1).coerceAtLeast(-1)
+        if (appendAnimStartPosition > index) appendAnimStartPosition--
         if (expandedCardStableKey == removedKey) {
             expandedCardStableKey = null
             selectedActionIndex = 0
@@ -123,6 +132,57 @@ class VideoCardAdapter(
             overlayUi = currentOverlayUi(item, position),
             actionDelegate = actionDelegate,
         )
+    }
+
+    override fun onViewAttachedToWindow(holder: Vh) {
+        super.onViewAttachedToWindow(holder)
+        val pos = holder.bindingAdapterPosition
+        if (pos != RecyclerView.NO_POSITION) {
+            maybeAnimateAppendAppear(holder.itemView, pos)
+        }
+    }
+
+    override fun onViewDetachedFromWindow(holder: Vh) {
+        resetAppearAnimation(holder.itemView)
+        super.onViewDetachedFromWindow(holder)
+    }
+
+    override fun onViewRecycled(holder: Vh) {
+        resetAppearAnimation(holder.itemView)
+        super.onViewRecycled(holder)
+    }
+
+    private fun maybeAnimateAppendAppear(view: View, position: Int) {
+        if (appendAnimStartPosition < 0 || position < appendAnimStartPosition || position <= animatedUpToPosition) {
+            resetAppearAnimation(view)
+            return
+        }
+        animatedUpToPosition = position
+        val density = view.resources.displayMetrics.density
+        val orderInRow = ((position - appendAnimStartPosition) % 4).coerceIn(0, 3)
+        val delayMs = orderInRow * 35L
+        view.animate().cancel()
+        view.alpha = 0f
+        view.translationY = 32f * density
+        view.scaleX = 0.96f
+        view.scaleY = 0.96f
+        view.animate()
+            .alpha(1f)
+            .translationY(0f)
+            .scaleX(1f)
+            .scaleY(1f)
+            .setStartDelay(delayMs)
+            .setDuration(280L)
+            .setInterpolator(appearInterpolator)
+            .start()
+    }
+
+    private fun resetAppearAnimation(view: View) {
+        view.animate().cancel()
+        if (view.alpha != 1f) view.alpha = 1f
+        if (view.translationY != 0f) view.translationY = 0f
+        if (view.scaleX != 1f) view.scaleX = 1f
+        if (view.scaleY != 1f) view.scaleY = 1f
     }
 
     override fun getItemCount(): Int = items.size
@@ -282,10 +342,48 @@ class VideoCardAdapter(
         private val onOverlayActionSelect: (Int) -> Unit,
         private val isOverlayExpanded: (VideoCard) -> Boolean,
     ) : RecyclerView.ViewHolder(binding.root) {
+    private var boundItem: VideoCard? = null
         private var pointerDownForLongClick: Boolean = false
+        private val marqueeStartRunnable = Runnable {
+            if (binding.root.hasFocus()) {
+                binding.tvTitle.ellipsize = TextUtils.TruncateAt.MARQUEE
+                binding.tvTitle.isSelected = true
+            }
+        }
 
         init {
             applyFixedSizing()
+            binding.root.setOnClickListener {
+                val item = boundItem ?: return@setOnClickListener
+                val pos = bindingAdapterPosition.takeIf { it != RecyclerView.NO_POSITION } ?: return@setOnClickListener
+                onItemClick(item, pos, binding.root.isFocused)
+            }
+            binding.root.setOnLongClickListener {
+                val item = boundItem ?: return@setOnLongClickListener false
+                val pos = bindingAdapterPosition.takeIf { it != RecyclerView.NO_POSITION } ?: return@setOnLongClickListener false
+                onItemLongClick(item, pos, pointerDownForLongClick)
+            }
+            binding.root.setOnTouchListener { _, event ->
+                when (event.actionMasked) {
+                    MotionEvent.ACTION_DOWN -> pointerDownForLongClick = true
+                    MotionEvent.ACTION_UP,
+                    MotionEvent.ACTION_CANCEL,
+                    -> pointerDownForLongClick = false
+                }
+                false
+            }
+            binding.root.onFocusChangeListener =
+                View.OnFocusChangeListener { _, hasFocus ->
+                    scheduleTitleMarquee(hasFocus)
+                    val item = boundItem ?: return@OnFocusChangeListener
+                    if (!hasFocus) {
+                        binding.root.post {
+                            if (bindingAdapterPosition != RecyclerView.NO_POSITION && !binding.root.hasFocus()) {
+                                onItemFocusLost(item)
+                            }
+                        }
+                    }
+                }
         }
 
         fun bind(
@@ -295,6 +393,7 @@ class VideoCardAdapter(
             overlayUi: ActionOverlayUi?,
             actionDelegate: VideoCardActionDelegate?,
         ) {
+            boundItem = item
             applyFixedSizing()
 
             binding.root.isSelected = isSelected?.invoke(item, position) == true
@@ -312,7 +411,7 @@ class VideoCardAdapter(
             binding.progressWatch.progress = watchProgressUi?.progressPermille ?: 0
 
             binding.tvTitle.text = item.title
-            updateTitleMarquee(binding.root.hasFocus())
+            scheduleTitleMarquee(binding.root.hasFocus())
             val isOwnerSubtitle = item.pubDateText == null && item.ownerName.isNotBlank()
             val subtitleText = item.pubDateText ?: item.ownerName
             binding.tvSubtitle.text = subtitleText
@@ -369,48 +468,19 @@ class VideoCardAdapter(
                 overlayUi = overlayUi,
                 actionDelegate = actionDelegate,
             )
-
-            binding.root.setOnClickListener {
-                val pos = bindingAdapterPosition.takeIf { it != RecyclerView.NO_POSITION } ?: return@setOnClickListener
-                onItemClick(item, pos, binding.root.isFocused)
-            }
-
-            binding.root.setOnLongClickListener {
-                val pos = bindingAdapterPosition.takeIf { it != RecyclerView.NO_POSITION } ?: return@setOnLongClickListener false
-                onItemLongClick(item, pos, pointerDownForLongClick)
-            }
-
-            binding.root.setOnTouchListener { _, event ->
-                when (event.actionMasked) {
-                    MotionEvent.ACTION_DOWN -> pointerDownForLongClick = true
-                    MotionEvent.ACTION_UP,
-                    MotionEvent.ACTION_CANCEL,
-                    -> pointerDownForLongClick = false
-                }
-                false
-            }
-
-            binding.root.onFocusChangeListener =
-                View.OnFocusChangeListener { _, hasFocus ->
-                    updateTitleMarquee(hasFocus)
-                    if (!hasFocus) {
-                        binding.root.post {
-                            if (bindingAdapterPosition != RecyclerView.NO_POSITION && !binding.root.hasFocus()) {
-                                onItemFocusLost(item)
-                            }
-                        }
-                    }
-                }
         }
 
-        private fun updateTitleMarquee(isFocused: Boolean) {
-            val tv = binding.tvTitle
+        private fun scheduleTitleMarquee(isFocused: Boolean) {
+            binding.tvTitle.removeCallbacks(marqueeStartRunnable)
             if (isFocused) {
-                tv.ellipsize = TextUtils.TruncateAt.MARQUEE
-                tv.isSelected = true
+                binding.tvTitle.postDelayed(marqueeStartRunnable, 400L)
             } else {
-                tv.isSelected = false
-                tv.ellipsize = TextUtils.TruncateAt.END
+                if (binding.tvTitle.isSelected) {
+                    binding.tvTitle.isSelected = false
+                }
+                if (binding.tvTitle.ellipsize != TextUtils.TruncateAt.END) {
+                    binding.tvTitle.ellipsize = TextUtils.TruncateAt.END
+                }
             }
         }
 

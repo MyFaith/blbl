@@ -11,6 +11,7 @@
     app:cardBackgroundColor="@color/blbl_search_chip_bg_selector"
     app:cardCornerRadius="14dp"
     app:cardElevation="0dp"
+    app:rippleColor="@android:color/transparent"
     app:strokeWidth="0dp">
 
     <LinearLayout

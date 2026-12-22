@@ -90,8 +90,9 @@ class LiveGridFragment : Fragment(), LivePageFocusTarget, RefreshKeyHandler {
 
         binding.recycler.adapter = adapter
         binding.recycler.setHasFixedSize(true)
+        binding.recycler.setItemViewCacheSize(20)
         binding.recycler.layoutManager = GridLayoutManager(requireContext(), spanCountForWidth())
-        (binding.recycler.itemAnimator as? androidx.recyclerview.widget.SimpleItemAnimator)?.supportsChangeAnimations = false
+        binding.recycler.itemAnimator = null
         binding.recycler.clearOnScrollListeners()
         binding.recycler.addOnScrollListener(
             object : RecyclerView.OnScrollListener() {

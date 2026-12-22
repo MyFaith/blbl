@@ -9,6 +9,7 @@
     android:stateListAnimator="@animator/blbl_focus_scale"
     app:cardBackgroundColor="?attr/colorSurface"
     app:cardCornerRadius="@dimen/player_setting_item_corner_radius"
+    app:rippleColor="@android:color/transparent"
     app:strokeColor="?attr/blblFocusStrokeColor"
     app:strokeWidth="@dimen/player_setting_item_stroke_width">
 

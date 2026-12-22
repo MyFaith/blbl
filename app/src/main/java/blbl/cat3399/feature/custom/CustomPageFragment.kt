@@ -172,7 +172,7 @@ class CustomPageFragment : Fragment(), TabContentSwitchFocusHost, BackPressHandl
 
         b.viewPager.adapter = CustomPagePagerAdapter(this, list)
         mediator =
-            TabLayoutMediator(b.tabLayout, b.viewPager) { tab, position ->
+            TabLayoutMediator(b.tabLayout, b.viewPager, true, false) { tab, position ->
                 tab.text = list.getOrNull(position)?.title ?: ""
             }.also { it.attach() }
         b.viewPager.setCurrentItem(selectedIndex.coerceIn(0, list.lastIndex), false)

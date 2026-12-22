@@ -1137,6 +1137,7 @@ internal fun PlayerActivity.handlePlaybackEnded(engine: BlblPlayerEngine) {
 
         AppPrefs.PLAYER_PLAYBACK_MODE_PAGE_LIST,
         AppPrefs.PLAYER_PLAYBACK_MODE_PARTS_LIST,
+        AppPrefs.PLAYER_PLAYBACK_MODE_PARTS_LIST_THEN_PAGE_LIST,
         AppPrefs.PLAYER_PLAYBACK_MODE_PARTS_LIST_THEN_RECOMMEND,
         AppPrefs.PLAYER_PLAYBACK_MODE_RECOMMEND,
         -> {

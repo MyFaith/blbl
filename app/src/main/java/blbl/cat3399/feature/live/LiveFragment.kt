@@ -139,7 +139,7 @@ class LiveFragment : Fragment(), LiveGridTabSwitchFocusHost, BackPressHandler, L
         val b = binding
         b.viewPager.adapter = LivePagerAdapter(this, tabs)
         mediator =
-            TabLayoutMediator(b.tabLayout, b.viewPager) { tab, position ->
+            TabLayoutMediator(b.tabLayout, b.viewPager, true, false) { tab, position ->
                 tab.text = tabs.getOrNull(position)?.title ?: ""
             }.also { it.attach() }
 

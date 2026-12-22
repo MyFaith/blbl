@@ -260,6 +260,11 @@ private fun PlayerActivity.syncBottomPanelTabUi(kind: PlayerVideoListKind) {
 private fun PlayerActivity.preferredListPanelKindForPlaybackMode(): PlayerVideoListKind {
     return when (resolvedPlaybackMode()) {
         AppPrefs.PLAYER_PLAYBACK_MODE_RECOMMEND -> PlayerVideoListKind.RECOMMEND
+        AppPrefs.PLAYER_PLAYBACK_MODE_PARTS_LIST_THEN_PAGE_LIST ->
+            when {
+                partsListItems.isNotEmpty() || partsListFetchJob?.isActive == true -> PlayerVideoListKind.PARTS
+                else -> PlayerVideoListKind.PAGE
+            }
         AppPrefs.PLAYER_PLAYBACK_MODE_PARTS_LIST_THEN_RECOMMEND ->
             when {
                 partsListItems.isNotEmpty() || partsListFetchJob?.isActive == true -> PlayerVideoListKind.PARTS

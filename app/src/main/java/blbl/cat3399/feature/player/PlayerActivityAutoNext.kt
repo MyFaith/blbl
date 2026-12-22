@@ -42,6 +42,7 @@ private fun autoNextModeAllowsNext(mode: String): Boolean {
     return when (mode) {
         AppPrefs.PLAYER_PLAYBACK_MODE_PAGE_LIST,
         AppPrefs.PLAYER_PLAYBACK_MODE_PARTS_LIST,
+        AppPrefs.PLAYER_PLAYBACK_MODE_PARTS_LIST_THEN_PAGE_LIST,
         AppPrefs.PLAYER_PLAYBACK_MODE_PARTS_LIST_THEN_RECOMMEND,
         AppPrefs.PLAYER_PLAYBACK_MODE_RECOMMEND,
         -> true
@@ -72,7 +73,9 @@ private fun PlayerActivity.shouldShowAutoNextHintFallback(mode: String): Boolean
     val hasPendingPartsResolution = hasPendingPartsAutoNextResolution()
     val hasPendingRecommendResolution = hasPendingRecommendAutoNextResolution()
     return when (mode) {
-        AppPrefs.PLAYER_PLAYBACK_MODE_PARTS_LIST -> hasPendingPartsResolution
+        AppPrefs.PLAYER_PLAYBACK_MODE_PARTS_LIST,
+        AppPrefs.PLAYER_PLAYBACK_MODE_PARTS_LIST_THEN_PAGE_LIST,
+        -> hasPendingPartsResolution
         AppPrefs.PLAYER_PLAYBACK_MODE_PARTS_LIST_THEN_RECOMMEND ->
             hasPendingPartsResolution || hasPendingRecommendResolution
         AppPrefs.PLAYER_PLAYBACK_MODE_RECOMMEND -> hasPendingRecommendResolution
@@ -205,6 +208,9 @@ internal fun PlayerActivity.resolveAutoNextTargetByPlaybackMode(preloadRecommend
     return when (resolvedPlaybackMode()) {
         AppPrefs.PLAYER_PLAYBACK_MODE_PAGE_LIST -> resolvePageAutoNextTarget()
         AppPrefs.PLAYER_PLAYBACK_MODE_PARTS_LIST -> resolvePartsAutoNextTarget()
+        AppPrefs.PLAYER_PLAYBACK_MODE_PARTS_LIST_THEN_PAGE_LIST ->
+            resolvePartsAutoNextTarget()
+                ?: resolvePageAutoNextTarget()
         AppPrefs.PLAYER_PLAYBACK_MODE_PARTS_LIST_THEN_RECOMMEND ->
             resolvePartsAutoNextTarget()
                 ?: resolveRecommendedAutoNextTarget(preloadRecommendation = preloadRecommendation)

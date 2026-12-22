@@ -4,6 +4,7 @@ internal object PlayerPlaybackModes {
     val ordered = listOf(
         // Temporarily hidden from user-facing pickers, but keep runtime support for existing configs.
         // AppPrefs.PLAYER_PLAYBACK_MODE_PARTS_LIST_THEN_RECOMMEND,
+        AppPrefs.PLAYER_PLAYBACK_MODE_PARTS_LIST_THEN_PAGE_LIST,
         AppPrefs.PLAYER_PLAYBACK_MODE_PARTS_LIST,
         AppPrefs.PLAYER_PLAYBACK_MODE_PAGE_LIST,
         AppPrefs.PLAYER_PLAYBACK_MODE_RECOMMEND,
@@ -20,6 +21,7 @@ internal object PlayerPlaybackModes {
             AppPrefs.PLAYER_PLAYBACK_MODE_EXIT,
             AppPrefs.PLAYER_PLAYBACK_MODE_PAGE_LIST,
             AppPrefs.PLAYER_PLAYBACK_MODE_PARTS_LIST,
+            AppPrefs.PLAYER_PLAYBACK_MODE_PARTS_LIST_THEN_PAGE_LIST,
             AppPrefs.PLAYER_PLAYBACK_MODE_PARTS_LIST_THEN_RECOMMEND,
             AppPrefs.PLAYER_PLAYBACK_MODE_RECOMMEND,
             -> raw
@@ -30,6 +32,7 @@ internal object PlayerPlaybackModes {
 
     fun label(code: String): String {
         return when (normalize(code)) {
+            AppPrefs.PLAYER_PLAYBACK_MODE_PARTS_LIST_THEN_PAGE_LIST -> "合集/分P优先，其次视频列表"
             AppPrefs.PLAYER_PLAYBACK_MODE_PARTS_LIST_THEN_RECOMMEND -> "播放完合集/分P后播放推荐视频"
             AppPrefs.PLAYER_PLAYBACK_MODE_PARTS_LIST -> "播放合集/分P视频"
             AppPrefs.PLAYER_PLAYBACK_MODE_PAGE_LIST -> "播放视频列表"

@@ -96,7 +96,7 @@ class CategoryFragment : Fragment(), VideoGridTabSwitchFocusHost, BackPressHandl
             "pager init count=${zones.size} offscreen=${b.viewPager.offscreenPageLimit} t=${SystemClock.uptimeMillis()}",
         )
         mediator =
-            TabLayoutMediator(b.tabLayout, b.viewPager) { tab, position ->
+            TabLayoutMediator(b.tabLayout, b.viewPager, true, false) { tab, position ->
                 tab.text = zones.getOrNull(position)?.title.orEmpty()
             }.also { it.attach() }
 

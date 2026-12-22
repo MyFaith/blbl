@@ -468,6 +468,12 @@ class SettingsRenderer(
                         "如果直播遇到问题,请关闭此功能",
                     ),
                     SettingEntry(SettingId.PlayerDebugEnabled, "显示视频调试信息", if (prefs.playerDebugEnabled) "开" else "关", null),
+                    SettingEntry(
+                        SettingId.AppDebugOverlayEnabled,
+                        "调试模式",
+                        if (prefs.appDebugOverlayEnabled) "开" else "关",
+                        "在屏幕左下角固定显示帧率、耗时、内存与图片缓存",
+                    ),
                 )
 
             "弹幕设置" ->

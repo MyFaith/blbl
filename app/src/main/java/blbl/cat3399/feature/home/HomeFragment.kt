@@ -130,7 +130,7 @@ class HomeFragment : Fragment(), VideoGridTabSwitchFocusHost, BackPressHandler {
 
         b.viewPager.adapter = HomePagerAdapter(this, tabs)
         mediator =
-            TabLayoutMediator(b.tabLayout, b.viewPager) { tab, position ->
+            TabLayoutMediator(b.tabLayout, b.viewPager, true, false) { tab, position ->
                 tab.text = tabs.getOrNull(position)?.let { getString(it.titleRes) }.orEmpty()
             }.also { it.attach() }
 

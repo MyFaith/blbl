@@ -84,7 +84,7 @@ class MyTabsFragment : Fragment(), MyTabContentSwitchFocusHost, BackPressHandler
 
         b.viewPager.adapter = MyPagerAdapter(this, tabs)
         mediator =
-            TabLayoutMediator(b.tabLayout, b.viewPager) { tab, position ->
+            TabLayoutMediator(b.tabLayout, b.viewPager, true, false) { tab, position ->
                 tab.text = tabs.getOrNull(position)?.let { getString(it.titleRes) }.orEmpty()
             }.also { it.attach() }
 

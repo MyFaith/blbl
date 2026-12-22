@@ -9,6 +9,7 @@
     android:stateListAnimator="@animator/blbl_comment_card_focus_scale"
     app:cardBackgroundColor="@android:color/black"
     app:cardCornerRadius="@dimen/player_comment_item_corner_radius"
+    app:rippleColor="@android:color/transparent"
     app:strokeColor="?attr/blblFocusStrokeColor"
     app:strokeWidth="@dimen/player_comment_item_stroke_width">
 
