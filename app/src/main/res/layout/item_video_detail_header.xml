@@ -317,7 +317,7 @@
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_marginTop="24dp"
-        android:background="@color/blbl_search_chip_bg_selector"
+        android:background="@drawable/bg_detail_desc"
         android:clickable="false"
         android:focusable="false"
         android:orientation="vertical"

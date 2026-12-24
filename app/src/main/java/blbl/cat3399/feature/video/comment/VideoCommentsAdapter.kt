@@ -126,7 +126,7 @@ internal class VideoCommentsAdapter(
             rootClickFromTouch = false
             val ctx = binding.root.context
             val previewUserColor = ContextCompat.getColor(ctx, R.color.blbl_blue)
-            binding.root.setCardBackgroundColor(ContextCompat.getColor(ctx, android.R.color.black))
+            binding.root.setCardBackgroundColor(ContextCompat.getColorStateList(ctx, R.color.blbl_card_surface_selector))
 
             binding.tvContextTag.text = item.contextTag.orEmpty()
             binding.tvContextTag.visibility = if (item.contextTag.isNullOrBlank()) View.GONE else View.VISIBLE
