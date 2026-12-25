@@ -399,6 +399,8 @@ object BiliApi {
 
     suspend fun liveRoomInfo(roomId: Long): LiveRoomInfo = LiveApi.liveRoomInfo(roomId = roomId)
 
+    suspend fun liveMasterInfo(uid: Long): Pair<String?, String?> = LiveApi.liveMasterInfo(uid = uid)
+
     suspend fun liveRoomEntryAction(roomId: Long) = LiveApi.liveRoomEntryAction(roomId = roomId)
 
     suspend fun livePlayUrl(roomId: Long, qn: Int, highBitrateEnabled: Boolean): LivePlayUrl =

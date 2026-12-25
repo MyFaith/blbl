@@ -63,6 +63,7 @@ internal object PlayerSettingKeys {
     const val DANMAKU_ALLOW_SPECIAL = "danmaku_allow_special"
     const val DEBUG_INFO = "debug_info"
     const val PERSISTENT_BOTTOM_PROGRESS = "persistent_bottom_progress"
+    const val HIGH_ENERGY_PROGRESS = "high_energy_progress"
     const val PERSISTENT_CLOCK = "persistent_clock"
     const val CHAPTERS = "chapters"
 }
@@ -427,6 +428,13 @@ internal fun PlayerActivity.handleSettingsItemClick(item: PlayerSettingsAdapter.
                 afterApplied = { updatePersistentBottomProgressBarVisibility() },
             )
 
+        PlayerSettingKeys.HIGH_ENERGY_PROGRESS -> {
+            val appPrefs = BiliClient.prefs
+            appPrefs.playerHighEnergyProgressEnabled = !appPrefs.playerHighEnergyProgressEnabled
+            updateHighEnergyProgressVisibility()
+            refreshSettingsPanel()
+        }
+
         PlayerSettingKeys.PERSISTENT_CLOCK -> {
             val appPrefs = BiliClient.prefs
             appPrefs.playerPersistentClockEnabled = !appPrefs.playerPersistentClockEnabled
@@ -537,6 +545,11 @@ private fun PlayerActivity.buildRootSettingsItems(
             PlayerSettingKeys.PERSISTENT_BOTTOM_PROGRESS,
             "底部常驻进度条",
             session.persistentBottomProgressEnabled.switchText(),
+        ),
+        settingItem(
+            PlayerSettingKeys.HIGH_ENERGY_PROGRESS,
+            "高能进度条",
+            BiliClient.prefs.playerHighEnergyProgressEnabled.switchText(),
         ),
         settingItem(
             PlayerSettingKeys.PERSISTENT_CLOCK,

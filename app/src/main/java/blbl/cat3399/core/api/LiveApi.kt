@@ -209,6 +209,21 @@ internal object LiveApi {
         )
     }
 
+    suspend fun liveMasterInfo(uid: Long): Pair<String?, String?> {
+        if (uid <= 0L) return null to null
+        val url =
+            BiliClient.withQuery(
+                "https://api.live.bilibili.com/live_user/v1/Master/info",
+                mapOf("uid" to uid.toString()),
+            )
+        val json = BiliClient.getJson(url)
+        if (json.optInt("code", 0) != 0) return null to null
+        val info = json.optJSONObject("data")?.optJSONObject("info") ?: return null to null
+        val uname = info.optString("uname", "").trim().takeIf { it.isNotBlank() }
+        val face = info.optString("face", "").trim().takeIf { it.isNotBlank() }
+        return uname to face
+    }
+
     suspend fun liveRoomEntryAction(roomId: Long) {
         if (roomId <= 0L) error("live_room_entry_invalid_room_id")
         val csrf = BiliClient.cookies.getCookieValue("bili_jct").orEmpty().trim()

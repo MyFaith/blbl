@@ -607,7 +607,7 @@ class AppPrefs(context: Context) {
         set(value) = prefs.edit().putBoolean(KEY_AVOID_DISPLAY_CUTOUT, value).apply()
 
     var tabSwitchFollowsFocus: Boolean
-        get() = prefs.getBoolean(KEY_TAB_SWITCH_FOLLOWS_FOCUS, false)
+        get() = prefs.getBoolean(KEY_TAB_SWITCH_FOLLOWS_FOCUS, true)
         set(value) = prefs.edit().putBoolean(KEY_TAB_SWITCH_FOLLOWS_FOCUS, value).apply()
 
     var mainAutoHideSidebarOnEnterContent: Boolean
@@ -736,6 +736,28 @@ class AppPrefs(context: Context) {
     var playerPersistentBottomProgressEnabled: Boolean
         get() = prefs.getBoolean(KEY_PLAYER_PERSISTENT_BOTTOM_PROGRESS, false)
         set(value) = prefs.edit().putBoolean(KEY_PLAYER_PERSISTENT_BOTTOM_PROGRESS, value).apply()
+
+    var playerHighEnergyProgressEnabled: Boolean
+        get() = prefs.getBoolean(KEY_PLAYER_HIGH_ENERGY_PROGRESS, true)
+        set(value) = prefs.edit().putBoolean(KEY_PLAYER_HIGH_ENERGY_PROGRESS, value).apply()
+
+    var dlnaCastEnabled: Boolean
+        get() = prefs.getBoolean(KEY_DLNA_CAST_ENABLED, true)
+        set(value) = prefs.edit().putBoolean(KEY_DLNA_CAST_ENABLED, value).apply()
+
+    val dlnaCastUuid: String
+        get() {
+            val existing = prefs.getString(KEY_DLNA_CAST_UUID, null)?.trim().orEmpty()
+            if (existing.length >= 16) return existing
+            val chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"
+            val generated =
+                buildString(35) {
+                    val rng = java.security.SecureRandom()
+                    repeat(35) { append(chars[rng.nextInt(chars.length)]) }
+                }
+            prefs.edit().putString(KEY_DLNA_CAST_UUID, generated).apply()
+            return generated
+        }
 
     var playerPersistentClockEnabled: Boolean
         get() = prefs.getBoolean(KEY_PLAYER_PERSISTENT_CLOCK, false)
@@ -1135,6 +1157,9 @@ class AppPrefs(context: Context) {
         private const val KEY_PLAYER_DOWN_KEY_OSD_FOCUS_TARGET = "player_down_key_osd_focus_target"
         private const val KEY_PLAYER_TOGGLE_PLAY_STATE_SHOW_OSD = "player_toggle_play_state_show_osd"
         private const val KEY_PLAYER_PERSISTENT_BOTTOM_PROGRESS = "player_persistent_bottom_progress"
+        private const val KEY_PLAYER_HIGH_ENERGY_PROGRESS = "player_high_energy_progress"
+        private const val KEY_DLNA_CAST_ENABLED = "dlna_cast_enabled"
+        private const val KEY_DLNA_CAST_UUID = "dlna_cast_uuid"
         private const val KEY_PLAYER_PERSISTENT_CLOCK = "player_persistent_clock"
         private const val KEY_PLAYER_TOUCH_GESTURES_ENABLED = "player_touch_gestures_enabled"
         private const val KEY_PLAYER_VIDEOSHOT_PREVIEW_SIZE = "player_videoshot_preview_size"

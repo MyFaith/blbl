@@ -83,8 +83,10 @@ class LiveAreaDetailFragment : Fragment() {
                     startActivity(
                         Intent(requireContext(), LivePlayerActivity::class.java)
                             .putExtra(LivePlayerActivity.EXTRA_ROOM_ID, room.roomId)
+                            .putExtra(LivePlayerActivity.EXTRA_UID, room.uid)
                             .putExtra(LivePlayerActivity.EXTRA_TITLE, room.title)
-                            .putExtra(LivePlayerActivity.EXTRA_UNAME, room.uname),
+                            .putExtra(LivePlayerActivity.EXTRA_UNAME, room.uname)
+                            .putExtra(LivePlayerActivity.EXTRA_FACE, room.faceUrl),
                     )
                 }
         }

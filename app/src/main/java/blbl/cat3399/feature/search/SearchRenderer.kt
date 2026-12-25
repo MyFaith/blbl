@@ -532,7 +532,7 @@ class SearchRenderer internal constructor(
 
         val tabLayout = binding.tabLayout
         tabLayout.postIfAlive(isAlive = { !released }) {
-            tabLayout.enableDpadTabFocus(selectOnFocus = false)
+            tabLayout.enableDpadTabFocus(selectOnFocusProvider = { BiliClient.prefs.tabSwitchFollowsFocus })
             val tabStrip = tabLayout.getChildAt(0) as? ViewGroup ?: return@postIfAlive
             for (i in 0 until tabStrip.childCount) {
                 tabStrip.getChildAt(i).setOnKeyListener { _, keyCode, event ->

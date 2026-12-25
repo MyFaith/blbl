@@ -1398,7 +1398,10 @@ class MainActivity : BaseActivity(), SidebarFocusHost {
         val isAvatarOrLogin = focused == binding.ivSidebarUser || focused == binding.btnSidebarLogin
         if (isAvatarOrLogin) {
             return if (left) {
-                focusSidebarNavAt(navAdapter.itemCount - 1)
+                val targetPos = navAdapter.itemCount - 1
+                val focusedNav = focusSidebarNavAt(targetPos)
+                if (focusedNav) selectTopNavAtIfNeeded(targetPos)
+                focusedNav
             } else {
                 binding.btnTopSearch.requestFocus()
                 true
@@ -1418,7 +1421,12 @@ class MainActivity : BaseActivity(), SidebarFocusHost {
                         true
                     }
 
-                    else -> focusSidebarNavAt(navAdapter.itemCount - 1)
+                    else -> {
+                        val targetPos = navAdapter.itemCount - 1
+                        val focusedNav = focusSidebarNavAt(targetPos)
+                        if (focusedNav) selectTopNavAtIfNeeded(targetPos)
+                        focusedNav
+                    }
                 }
             } else {
                 binding.btnSidebarSettings.requestFocus()
@@ -1442,6 +1450,7 @@ class MainActivity : BaseActivity(), SidebarFocusHost {
             if (pos > 0) {
                 val targetPos = pos - 1
                 focusSidebarNavAt(targetPos)
+                selectTopNavAtIfNeeded(targetPos)
                 true
             } else {
                 true
@@ -1450,6 +1459,7 @@ class MainActivity : BaseActivity(), SidebarFocusHost {
             if (pos < navAdapter.itemCount - 1) {
                 val targetPos = pos + 1
                 focusSidebarNavAt(targetPos)
+                selectTopNavAtIfNeeded(targetPos)
                 true
             } else {
                 when {
@@ -1463,6 +1473,7 @@ class MainActivity : BaseActivity(), SidebarFocusHost {
     }
 
     private fun selectTopNavAtIfNeeded(position: Int) {
+        if (!BiliClient.prefs.tabSwitchFollowsFocus) return
         val items = MainRootNavRegistry.sidebarItems(this).filter { it.id != SidebarNavAdapter.ID_SEARCH }
         val item = items.getOrNull(position) ?: return
         if (navAdapter.selectedNavId() != item.id) {

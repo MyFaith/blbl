@@ -160,6 +160,7 @@ private fun PlayerActivity.startPostFirstFrameEnhancements(
                 trace?.log("subtitle:skip", "reason=$subtitleSkipReason")
                 loadVideoShotAfterFirstFrame(bvid = bvid, cid = cid, playbackToken = playbackToken)
                 loadViewPointsAfterFirstFrame(bvid = bvid, cid = cid, playbackToken = playbackToken)
+                loadHighEnergyProgressAfterFirstFrame(bvid = bvid, cid = cid, playbackToken = playbackToken)
                 trace?.log("enhance:done")
             } catch (throwable: Throwable) {
                 if (throwable is CancellationException) throw throwable
@@ -244,6 +245,7 @@ internal fun PlayerActivity.resetPlaybackStateForNewMedia(
     traceFirstFrameLogged = false
     startupEnhancementJob?.cancel()
     startupEnhancementJob = null
+    clearHighEnergyProgress()
     subtitleLoadJob?.cancel()
     subtitleLoadJob = null
     currentVideoDetail = null

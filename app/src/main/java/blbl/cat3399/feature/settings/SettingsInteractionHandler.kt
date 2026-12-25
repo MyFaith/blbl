@@ -1503,6 +1503,16 @@ class SettingsInteractionHandler(
                 renderer.refreshSection(entry.id)
             }
 
+            SettingId.DlnaCastEnabled -> {
+                prefs.dlnaCastEnabled = !prefs.dlnaCastEnabled
+                if (prefs.dlnaCastEnabled) {
+                    blbl.cat3399.feature.cast.BiliCastServer.startIfEnabled(activity)
+                } else {
+                    blbl.cat3399.feature.cast.BiliCastServer.stop()
+                }
+                renderer.refreshSection(entry.id)
+            }
+
             SettingId.DynamicFollowingRecentUpdateDotEnabled -> {
                 prefs.dynamicFollowingRecentUpdateDotEnabled = !prefs.dynamicFollowingRecentUpdateDotEnabled
                 renderer.refreshSection(entry.id)
@@ -1551,6 +1561,11 @@ class SettingsInteractionHandler(
 
             SettingId.PlayerPersistentBottomProgressEnabled -> {
                 prefs.playerPersistentBottomProgressEnabled = !prefs.playerPersistentBottomProgressEnabled
+                renderer.refreshSection(entry.id)
+            }
+
+            SettingId.PlayerHighEnergyProgressEnabled -> {
+                prefs.playerHighEnergyProgressEnabled = !prefs.playerHighEnergyProgressEnabled
                 renderer.refreshSection(entry.id)
             }
 

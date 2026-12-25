@@ -82,8 +82,10 @@ internal fun PlayerActivity.updateProgressUi() {
                 .coerceIn(0, PlayerActivity.SEEK_MAX)
         if (!uiScrubbing) {
             binding.seekProgress.progress = actualProgress
+            blbl.cat3399.feature.cast.BiliCastServer.sendProgress(duration / 1000L, pos / 1000L)
         }
         val pNow = ((uiPos.toDouble() / duration.toDouble()) * PlayerActivity.SEEK_MAX).toInt().coerceIn(0, PlayerActivity.SEEK_MAX)
+        updateHighEnergyProgressFraction(pNow.toFloat() / PlayerActivity.SEEK_MAX.toFloat())
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
             binding.progressPersistentBottom.setProgress(actualProgress, true)
         } else {

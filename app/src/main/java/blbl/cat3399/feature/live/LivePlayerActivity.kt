@@ -226,8 +226,10 @@ class LivePlayerActivity : BaseActivity() {
         resetBufferingOverlayState()
 
         roomId = intent.getLongExtra(EXTRA_ROOM_ID, 0L)
+        roomUid = intent.getLongExtra(EXTRA_UID, 0L).takeIf { it > 0L } ?: 0L
         roomTitle = intent.getStringExtra(EXTRA_TITLE).orEmpty()
         roomUname = intent.getStringExtra(EXTRA_UNAME).orEmpty()
+        roomFace = intent.getStringExtra(EXTRA_FACE)?.trim()?.takeIf { it.isNotBlank() }
         if (roomId <= 0L) {
             AppToast.show(this, "缺少 room_id")
             finish()
@@ -517,6 +519,7 @@ class LivePlayerActivity : BaseActivity() {
         upQuickCard.setupActions()
         upQuickCard.setOwner(mid = roomUid, name = roomUname, avatar = roomFace)
         upQuickCard.refreshFollowStateIfNeeded(force = false)
+        fetchLiveMasterFaceIfNeeded()
     }
 
     private fun updateLiveUpQuickCardOwner(info: BiliApi.LiveRoomInfo) {
@@ -533,6 +536,28 @@ class LivePlayerActivity : BaseActivity() {
                 ?: roomFace
         upQuickCard.setOwner(mid = roomUid, name = roomUname, avatar = roomFace)
         upQuickCard.refreshFollowStateIfNeeded(force = false)
+        fetchLiveMasterFaceIfNeeded()
+    }
+
+    private fun fetchLiveMasterFaceIfNeeded() {
+        val uid = roomUid
+        if (uid <= 0L || (!roomFace.isNullOrBlank() && roomUname.isNotBlank())) return
+        lifecycleScope.launch {
+            val (uname, face) = runCatching { BiliApi.liveMasterInfo(uid) }.getOrNull() ?: return@launch
+            if (roomUid != uid) return@launch
+            var changed = false
+            if (roomFace.isNullOrBlank() && !face.isNullOrBlank()) {
+                roomFace = face
+                changed = true
+            }
+            if (roomUname.isBlank() && !uname.isNullOrBlank()) {
+                roomUname = uname
+                changed = true
+            }
+            if (changed) {
+                upQuickCard.setOwner(mid = roomUid, name = roomUname, avatar = roomFace)
+            }
+        }
     }
 
     override fun onStop() {
@@ -1175,8 +1200,10 @@ class LivePlayerActivity : BaseActivity() {
                 val restart =
                     Intent(this, LivePlayerActivity::class.java).apply {
                         putExtra(EXTRA_ROOM_ID, roomId)
+                        putExtra(EXTRA_UID, roomUid)
                         putExtra(EXTRA_TITLE, roomTitle)
                         putExtra(EXTRA_UNAME, roomUname)
+                        roomFace?.let { putExtra(EXTRA_FACE, it) }
                         putExtra(EXTRA_ENGINE_SWITCH_SESSION_JSON, sessionJson)
                     }
                 startActivity(restart)
@@ -2336,8 +2363,10 @@ class LivePlayerActivity : BaseActivity() {
 
     companion object {
         const val EXTRA_ROOM_ID = "room_id"
+        const val EXTRA_UID = "uid"
         const val EXTRA_TITLE = "title"
         const val EXTRA_UNAME = "uname"
+        const val EXTRA_FACE = "face"
 
         private const val EXTRA_ENGINE_SWITCH_SESSION_JSON = "engine_switch_session_json"
         private const val LIVE_QN_ORIGINAL = 10_000

@@ -988,13 +988,13 @@ class UpDetailActivity : BaseActivity() {
 
         val normalBg =
             if (isFollowed) {
-                Color.parseColor("#1F1F24")
+                Color.parseColor("#34343C")
             } else {
-                Color.parseColor("#2E2E33")
+                Color.parseColor("#3E3E48")
             }
         val normalFg =
             if (isFollowed) {
-                Color.parseColor("#A1A1A6")
+                Color.parseColor("#D8D8E0")
             } else {
                 Color.parseColor("#F5F5F7")
             }

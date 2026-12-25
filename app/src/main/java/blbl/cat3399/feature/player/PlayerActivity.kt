@@ -301,6 +301,9 @@ class PlayerActivity : BaseActivity() {
     internal var autoSkipSegments: List<SkipSegment> = emptyList()
     internal var currentViewPoints: List<VideoViewPoint> = emptyList()
     internal var currentViewPointsLoadedKey: String? = null
+    internal var currentHighEnergyValues: FloatArray? = null
+    internal var currentHighEnergyLoadedKey: String? = null
+    internal var highEnergyLoadJob: Job? = null
     internal val autoSkipHandledSegmentIds = HashSet<String>()
     internal var autoSkipPending: PendingAutoSkip? = null
     internal var autoNextPending: AutoNextTarget? = null
@@ -1424,8 +1427,42 @@ class PlayerActivity : BaseActivity() {
         if (hasFocus) Immersive.apply(this, BiliClient.prefs.fullscreenEnabled)
     }
 
+    private val castDelegate =
+        object : blbl.cat3399.feature.cast.BiliCastPlayerDelegate {
+            override fun onCastPause() {
+                player?.pause()
+                updatePlayPauseIcon(isPlaying = false)
+                blbl.cat3399.feature.cast.BiliCastServer.sendPlayState(blbl.cat3399.feature.cast.BiliCastServer.PlayStatus.PAUSED)
+            }
+
+            override fun onCastResume() {
+                player?.play()
+                updatePlayPauseIcon(isPlaying = true)
+                blbl.cat3399.feature.cast.BiliCastServer.sendPlayState(blbl.cat3399.feature.cast.BiliCastServer.PlayStatus.PLAYING)
+            }
+
+            override fun onCastSeekSeconds(seconds: Long) {
+                val targetMs = (seconds.coerceAtLeast(0L)) * 1_000L
+                player?.seekTo(targetMs)
+                requestDanmakuSegmentsForPosition(targetMs, immediate = true)
+            }
+
+            override fun onCastSwitchDanmaku(open: Boolean) {
+                if (session.danmaku.enabled != open) {
+                    session = session.copy(danmaku = session.danmaku.copy(enabled = open))
+                    binding.danmakuView.invalidate()
+                    updateDanmakuButton()
+                }
+            }
+
+            override fun onCastStop() {
+                finish()
+            }
+        }
+
     override fun onResume() {
         super.onResume()
+        blbl.cat3399.feature.cast.BiliCastServer.registerPlayerDelegate(castDelegate)
         PlayerOsdSizing.applyTheme(this)
         PlayerUiMode.applyVideo(this, binding)
         applyOsdButtonsVisibility()
@@ -1878,6 +1915,8 @@ class PlayerActivity : BaseActivity() {
     }
 
     override fun onPause() {
+        blbl.cat3399.feature.cast.BiliCastServer.unregisterPlayerDelegate(castDelegate)
+        blbl.cat3399.feature.cast.BiliCastServer.sendPlayState(blbl.cat3399.feature.cast.BiliCastServer.PlayStatus.STOP)
         exitTracePauseAtMs = SystemClock.elapsedRealtime()
         if (exitCleanupRequested || isFinishing || exitTraceStartAtMs > 0L) {
             exitTraceStart("onPause")
@@ -2167,6 +2206,7 @@ class PlayerActivity : BaseActivity() {
                             keySeekPreviewPosMs = previewPos
                         }
                         binding.tvTime.text = formatTimeWithChapter(previewPos, duration)
+                        updateHighEnergyProgressFraction(progress.toFloat() / SEEK_MAX.toFloat())
 
                         val hasVideoShot =
                             currentVideoShot != null &&

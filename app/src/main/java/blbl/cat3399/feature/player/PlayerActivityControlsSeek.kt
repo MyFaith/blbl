@@ -228,6 +228,7 @@ internal fun PlayerActivity.ensureBottomBarConstraintSets() {
             set.clone(binding.bottomBar)
             set.setVisibility(R.id.controls_row, View.VISIBLE)
             set.setVisibility(R.id.tv_time, View.VISIBLE)
+            set.setVisibilityMode(R.id.high_energy_curve, ConstraintSet.VISIBILITY_MODE_IGNORE)
         }
 }
 

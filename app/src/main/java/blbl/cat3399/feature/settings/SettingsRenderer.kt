@@ -425,6 +425,12 @@ class SettingsRenderer(
                         null,
                     ),
                     SettingEntry(
+                        SettingId.PlayerHighEnergyProgressEnabled,
+                        "高能进度条",
+                        if (prefs.playerHighEnergyProgressEnabled) "开" else "关",
+                        "在播放进度条上方显示弹幕热度曲线",
+                    ),
+                    SettingEntry(
                         SettingId.PlayerPersistentClockEnabled,
                         "常驻时间显示",
                         if (prefs.playerPersistentClockEnabled) "开" else "关",
@@ -473,6 +479,12 @@ class SettingsRenderer(
                         "调试模式",
                         if (prefs.appDebugOverlayEnabled) "开" else "关",
                         "在屏幕左下角固定显示帧率、耗时、内存与图片缓存",
+                    ),
+                    SettingEntry(
+                        SettingId.DlnaCastEnabled,
+                        "手机投屏接收",
+                        if (prefs.dlnaCastEnabled) "开" else "关",
+                        "开启后可在手机 B 站投屏列表选择「blbl 小电视」，支持高清与弹幕播放",
                     ),
                 )
 
