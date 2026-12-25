@@ -14,4 +14,5 @@
     <item name="tag_user_scale_tab_custom_view" type="id" />
     <item name="tag_user_scale_tab_text_appearance_res" type="id" />
     <item name="tag_progress_anim" type="id" />
+    <item name="tag_card_sheen_state" type="id" />
 </resources>

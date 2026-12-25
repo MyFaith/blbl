@@ -97,10 +97,10 @@ class SegmentedSeekBar : AppCompatSeekBar {
 
         val left =
             if (hasValidBounds) b.left
-            else max(paddingLeft, thumbOffset).coerceAtLeast(0)
+            else 0
         val right =
             if (hasValidBounds) b.right
-            else (width - max(paddingRight, thumbOffset)).coerceAtLeast(left + 1)
+            else (width - paddingLeft - paddingRight).coerceAtLeast(left + 1)
 
         val contentTop = paddingTop
         val contentBottom = (height - paddingBottom).coerceAtLeast(contentTop + 1)
@@ -128,10 +128,8 @@ class SegmentedSeekBar : AppCompatSeekBar {
         val top = bounds.top.toFloat()
         val bottom = bounds.bottom.toFloat()
 
-        val leftInset = max(paddingLeft, thumbOffset).toFloat()
-        val rightInset = max(paddingRight, thumbOffset).toFloat()
-        val leftBase = leftInset
-        val rightBase = (width.toFloat() - rightInset)
+        val leftBase = paddingLeft.toFloat()
+        val rightBase = (width - paddingRight).toFloat()
         val range = rightBase - leftBase
         if (range <= 1f) return
 

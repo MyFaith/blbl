@@ -122,6 +122,7 @@ internal fun PlayerActivity.findCurrentChapter(posMs: Long): VideoViewPoint? {
 }
 
 internal fun PlayerActivity.formatTimeWithChapter(posMs: Long, durationMs: Long): String {
+    updateChapterBadgeUi(posMs)
     return "${formatHms(posMs)} / ${formatHms(durationMs)}"
 }
 
@@ -131,6 +132,9 @@ internal fun PlayerActivity.updateChapterBadgeUi(posMs: Long) {
         if (binding.tvChapterBadge.visibility != View.GONE) {
             binding.tvChapterBadge.visibility = View.GONE
         }
+        if (binding.tvSeekOsdChapter.visibility != View.GONE) {
+            binding.tvSeekOsdChapter.visibility = View.GONE
+        }
         return
     }
     if (binding.tvChapterBadge.text?.toString() != chapterTitle) {
@@ -138,6 +142,12 @@ internal fun PlayerActivity.updateChapterBadgeUi(posMs: Long) {
     }
     if (binding.tvChapterBadge.visibility != View.VISIBLE) {
         binding.tvChapterBadge.visibility = View.VISIBLE
+    }
+    if (binding.tvSeekOsdChapter.text?.toString() != chapterTitle) {
+        binding.tvSeekOsdChapter.text = chapterTitle
+    }
+    if (binding.tvSeekOsdChapter.visibility != View.VISIBLE) {
+        binding.tvSeekOsdChapter.visibility = View.VISIBLE
     }
 }
 

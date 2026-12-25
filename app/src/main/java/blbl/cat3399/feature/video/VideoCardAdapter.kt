@@ -7,13 +7,13 @@ import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
 import android.view.ViewGroup.MarginLayoutParams
-import android.view.animation.DecelerateInterpolator
 import androidx.core.view.isVisible
 import androidx.recyclerview.widget.RecyclerView
 import blbl.cat3399.R
 import blbl.cat3399.core.image.ImageLoader
 import blbl.cat3399.core.image.ImageUrl
 import blbl.cat3399.core.model.VideoCard
+import blbl.cat3399.core.ui.CardMotionEffects
 import blbl.cat3399.core.ui.DpadItemKeyHandler
 import blbl.cat3399.core.ui.cloneInUserScale
 import blbl.cat3399.core.ui.setDpadItemKeyHandler
@@ -33,9 +33,7 @@ class VideoCardAdapter(
     private val items = ArrayList<VideoCard>()
     private var expandedCardStableKey: String? = null
     private var selectedActionIndex: Int = 0
-    private var animatedUpToPosition: Int = -1
-    private var appendAnimStartPosition: Int = -1
-    private val appearInterpolator = DecelerateInterpolator(1.6f)
+    private val rippleController = CardMotionEffects.DiagonalRippleController()
 
     private data class WatchProgressUi(
         val labelLeft: String,
@@ -60,8 +58,7 @@ class VideoCardAdapter(
     fun submit(list: List<VideoCard>) {
         items.clear()
         items.addAll(list)
-        animatedUpToPosition = -1
-        appendAnimStartPosition = 0
+        rippleController.onSubmit()
         if (expandedCardStableKey != null && items.none { stableKeyFor(it) == expandedCardStableKey }) {
             expandedCardStableKey = null
             selectedActionIndex = 0
@@ -72,7 +69,7 @@ class VideoCardAdapter(
     fun append(list: List<VideoCard>) {
         if (list.isEmpty()) return
         val start = items.size
-        appendAnimStartPosition = start
+        rippleController.onAppend(start)
         items.addAll(list)
         notifyItemRangeInserted(start, list.size)
     }
@@ -84,8 +81,7 @@ class VideoCardAdapter(
         if (index < 0) return -1
         val removedKey = stableKeyFor(items[index])
         items.removeAt(index)
-        if (animatedUpToPosition >= index) animatedUpToPosition = (animatedUpToPosition - 1).coerceAtLeast(-1)
-        if (appendAnimStartPosition > index) appendAnimStartPosition--
+        rippleController.onRemove(index)
         if (expandedCardStableKey == removedKey) {
             expandedCardStableKey = null
             selectedActionIndex = 0
@@ -134,44 +130,31 @@ class VideoCardAdapter(
         )
     }
 
+    override fun onAttachedToRecyclerView(recyclerView: RecyclerView) {
+        super.onAttachedToRecyclerView(recyclerView)
+        rippleController.attach(recyclerView)
+    }
+
+    override fun onDetachedFromRecyclerView(recyclerView: RecyclerView) {
+        rippleController.detach(recyclerView)
+        super.onDetachedFromRecyclerView(recyclerView)
+    }
+
     override fun onViewAttachedToWindow(holder: Vh) {
         super.onViewAttachedToWindow(holder)
-        val pos = holder.bindingAdapterPosition
-        if (pos != RecyclerView.NO_POSITION) {
-            maybeAnimateAppendAppear(holder.itemView, pos)
-        }
+        rippleController.onViewAttached(holder)
     }
 
     override fun onViewDetachedFromWindow(holder: Vh) {
-        resetAppearAnimation(holder.itemView)
+        rippleController.reset(holder.itemView)
+        holder.resetCoverMotion()
         super.onViewDetachedFromWindow(holder)
     }
 
     override fun onViewRecycled(holder: Vh) {
-        resetAppearAnimation(holder.itemView)
+        rippleController.reset(holder.itemView)
+        holder.resetCoverMotion()
         super.onViewRecycled(holder)
-    }
-
-    private fun maybeAnimateAppendAppear(view: View, position: Int) {
-        if (appendAnimStartPosition < 0 || position < appendAnimStartPosition || position <= animatedUpToPosition) {
-            resetAppearAnimation(view)
-            return
-        }
-        animatedUpToPosition = position
-        // 只用轻量位移（避免 alpha 触发 saveLayer 离屏渲染拖垮电视 GPU）
-        val density = view.resources.displayMetrics.density
-        view.animate().cancel()
-        view.translationY = 18f * density
-        view.animate()
-            .translationY(0f)
-            .setDuration(180L)
-            .setInterpolator(appearInterpolator)
-            .start()
-    }
-
-    private fun resetAppearAnimation(view: View) {
-        view.animate().cancel()
-        if (view.translationY != 0f) view.translationY = 0f
     }
 
     override fun getItemCount(): Int = items.size
@@ -364,6 +347,7 @@ class VideoCardAdapter(
             binding.root.onFocusChangeListener =
                 View.OnFocusChangeListener { _, hasFocus ->
                     scheduleTitleMarquee(hasFocus)
+                    CardMotionEffects.applyFocusCoverMotion(binding.ivCover, hasFocus, enableZoom = true)
                     val item = boundItem ?: return@OnFocusChangeListener
                     if (!hasFocus) {
                         binding.root.post {
@@ -373,6 +357,10 @@ class VideoCardAdapter(
                         }
                     }
                 }
+        }
+
+        fun resetCoverMotion() {
+            CardMotionEffects.resetFocusCoverMotion(binding.ivCover)
         }
 
         fun bind(
