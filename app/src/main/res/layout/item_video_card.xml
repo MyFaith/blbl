@@ -16,7 +16,8 @@
 
     <androidx.constraintlayout.widget.ConstraintLayout
         android:layout_width="match_parent"
-        android:layout_height="wrap_content">
+        android:layout_height="wrap_content"
+        android:duplicateParentState="true">
 
         <androidx.constraintlayout.widget.ConstraintLayout
             android:id="@+id/cl_cover"
@@ -96,8 +97,9 @@
                         android:layout_height="@dimen/video_card_action_icon_watch_later_size"
                         android:layout_gravity="center"
                         android:contentDescription="@string/video_card_action_watch_later"
+                        android:duplicateParentState="true"
                         android:src="@drawable/ic_video_card_watch_later"
-                        android:tint="@android:color/white" />
+                        app:tint="@color/blbl_action_icon_tint" />
                 </FrameLayout>
 
                 <FrameLayout
@@ -117,8 +119,9 @@
                         android:layout_height="@dimen/video_card_action_icon_detail_size"
                         android:layout_gravity="center"
                         android:contentDescription="@string/video_card_action_open_detail"
+                        android:duplicateParentState="true"
                         android:src="@drawable/ic_player_detail"
-                        android:tint="@android:color/white" />
+                        app:tint="@color/blbl_action_icon_tint" />
                 </FrameLayout>
 
                 <FrameLayout
@@ -138,8 +141,9 @@
                         android:layout_height="@dimen/video_card_action_icon_up_size"
                         android:layout_gravity="center"
                         android:contentDescription="@string/video_card_action_open_up"
+                        android:duplicateParentState="true"
                         android:src="@drawable/ic_player_up"
-                        android:tint="@android:color/white" />
+                        app:tint="@color/blbl_action_icon_tint" />
                 </FrameLayout>
 
                 <FrameLayout
@@ -159,8 +163,9 @@
                         android:layout_height="@dimen/video_card_action_icon_dismiss_size"
                         android:layout_gravity="center"
                         android:contentDescription="@string/video_card_action_not_interested"
+                        android:duplicateParentState="true"
                         android:src="@drawable/ic_video_card_delete"
-                        android:tint="@android:color/white" />
+                        app:tint="@color/blbl_action_icon_tint" />
                 </FrameLayout>
             </LinearLayout>
 
@@ -308,7 +313,8 @@
             android:scrollHorizontally="true"
             android:singleLine="true"
             android:textStyle="bold"
-            android:textColor="?attr/colorOnSurface"
+            android:duplicateParentState="true"
+            android:textColor="@color/blbl_card_primary_text_selector"
             android:textSize="@dimen/video_card_title_text_size"
             app:layout_constraintBottom_toTopOf="@id/ll_subtitle"
             app:layout_constraintEnd_toEndOf="parent"
@@ -322,6 +328,7 @@
             android:layout_marginHorizontal="10dp"
             android:layout_marginTop="0dp"
             android:layout_marginBottom="8dp"
+            android:duplicateParentState="true"
             android:gravity="center_vertical"
             android:orientation="horizontal"
             app:layout_constraintBottom_toBottomOf="parent"
@@ -344,9 +351,10 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
+                android:duplicateParentState="true"
                 android:ellipsize="end"
                 android:maxLines="1"
-                android:textColor="?android:attr/textColorSecondary"
+                android:textColor="@color/blbl_card_secondary_text_selector"
                 android:textSize="@dimen/video_card_subtitle_text_size" />
 
             <TextView
@@ -354,9 +362,10 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="8dp"
+                android:duplicateParentState="true"
                 android:ellipsize="end"
                 android:maxLines="1"
-                android:textColor="?android:attr/textColorSecondary"
+                android:textColor="@color/blbl_card_secondary_text_selector"
                 android:textSize="@dimen/video_card_subtitle_text_size" />
 
         </LinearLayout>

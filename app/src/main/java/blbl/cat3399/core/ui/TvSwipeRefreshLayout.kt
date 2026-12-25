@@ -4,8 +4,6 @@ import android.content.Context
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
-import android.graphics.RectF
-import android.graphics.SweepGradient
 import android.os.SystemClock
 import android.util.AttributeSet
 import android.view.View
@@ -13,7 +11,7 @@ import android.widget.ImageView
 import androidx.swiperefreshlayout.widget.SwipeRefreshLayout
 
 /**
- * 替换系统默认的白色圆形转盘，在刷新时以无描边圆角深色胶囊 + 白色渐变弧线加载动画呈现。
+ * 替换系统默认的白色圆形转盘，在刷新时以无底框的三圆点波浪跳动动画呈现。
  * 保持与 SwipeRefreshLayout 100% API 兼容。
  */
 class TvSwipeRefreshLayout @JvmOverloads constructor(
@@ -24,26 +22,19 @@ class TvSwipeRefreshLayout @JvmOverloads constructor(
     private val density = resources.displayMetrics.density
     private val pillBgPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.FILL
-        color = Color.parseColor("#E0222226")
+        color = Color.parseColor("#E626262A")
     }
-    private val trackPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        style = Paint.Style.STROKE
-        color = Color.parseColor("#24FFFFFF")
-    }
-    private val arcPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        style = Paint.Style.STROKE
-        strokeCap = Paint.Cap.BUTT
-    }
-    private val capPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+    private val pillRect = android.graphics.RectF()
+    private val dotPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.FILL
+        color = Color.WHITE
     }
-    private val arcRect = RectF()
-    private val pillRect = RectF()
+    private val shadowPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        style = Paint.Style.FILL
+        color = Color.BLACK
+    }
 
     private var systemCircleView: View? = null
-    private var cachedShader: SweepGradient? = null
-    private var cachedCx: Float = Float.NaN
-    private var cachedCy: Float = Float.NaN
     private var spinnerProgress: Float = 0f
     private var lastFrameMs: Long = 0L
 
@@ -99,16 +90,6 @@ class TvSwipeRefreshLayout @JvmOverloads constructor(
         }
     }
 
-    private fun ensureShader(cx: Float, cy: Float): SweepGradient {
-        val current = cachedShader
-        if (current != null && cachedCx == cx && cachedCy == cy) return current
-        return TvLoadingIndicatorView.createGradientShader(cx, cy).also {
-            cachedShader = it
-            cachedCx = cx
-            cachedCy = cy
-        }
-    }
-
     override fun dispatchDraw(canvas: Canvas) {
         super.dispatchDraw(canvas)
 
@@ -137,35 +118,33 @@ class TvSwipeRefreshLayout @JvmOverloads constructor(
         }
 
         val ease = 1f - (1f - spinnerProgress) * (1f - spinnerProgress)
-        val pillSize = 48f * density
-        val radius = 16f * density
-        val topOffset = (16f - (1f - ease) * 14f) * density
+        val boxW = 68f * density
+        val boxH = 34f * density
+        val cornerR = 12f * density
+        val topOffset = (16f - (1f - ease) * 10f) * density
         val cx = width / 2f
-        val cy = topOffset + pillSize / 2f
+        val cy = topOffset + boxH / 2f
 
-        val half = pillSize / 2f
-        pillRect.set(cx - half, cy - half, cx + half, cy + half)
+        pillRect.set(cx - boxW / 2f, cy - boxH / 2f, cx + boxW / 2f, cy + boxH / 2f)
 
         canvas.save()
-        val scale = 0.88f + 0.12f * ease
+        val scale = 0.9f + 0.1f * ease
         canvas.scale(scale, scale, cx, cy)
 
-        pillBgPaint.alpha = (224 * ease).toInt().coerceIn(0, 255)
-        canvas.drawRoundRect(pillRect, radius, radius, pillBgPaint)
+        pillBgPaint.alpha = (230 * ease).toInt().coerceIn(0, 255)
+        canvas.drawRoundRect(pillRect, cornerR, cornerR, pillBgPaint)
 
-        val rotationDeg = ((now % TvLoadingIndicatorView.ROTATION_DURATION_MS).toFloat() / TvLoadingIndicatorView.ROTATION_DURATION_MS) * 360f
-        TvLoadingIndicatorView.drawGradientArcSpinner(
+        TvLoadingIndicatorView.drawBouncingDots(
             canvas = canvas,
             cx = cx,
             cy = cy,
-            radius = 12f * density,
-            rotationDeg = rotationDeg,
+            dotRadius = 3.6f * density,
+            spacing = 13f * density,
+            bounceAmplitude = 4.8f * density,
+            nowMs = now,
             alphaFactor = ease,
-            trackPaint = trackPaint,
-            arcPaint = arcPaint,
-            capPaint = capPaint,
-            arcRect = arcRect,
-            sweepShader = ensureShader(cx, cy),
+            dotPaint = dotPaint,
+            shadowPaint = shadowPaint,
         )
         canvas.restore()
 

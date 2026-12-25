@@ -3,13 +3,12 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="@dimen/following_item_height"
-    android:layout_marginVertical="@dimen/following_item_margin_v"
-    android:layout_marginHorizontal="@dimen/following_item_margin_h"
+    android:layout_margin="0dp"
     android:clickable="true"
     android:focusable="true"
     android:stateListAnimator="@animator/blbl_focus_scale"
-    app:cardBackgroundColor="@color/blbl_card_surface_selector"
-    app:cardCornerRadius="10dp"
+    app:cardBackgroundColor="@color/blbl_top_nav_chip_bg"
+    app:cardCornerRadius="0dp"
     app:cardElevation="0dp"
     app:rippleColor="@android:color/transparent"
     app:strokeWidth="0dp">
@@ -18,9 +17,10 @@
         android:id="@+id/container"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
+        android:duplicateParentState="true"
         android:gravity="center_vertical"
         android:orientation="horizontal"
-        android:paddingHorizontal="@dimen/following_container_padding_h">
+        android:paddingHorizontal="16dp">
 
         <View
             android:id="@+id/v_selected"
@@ -32,7 +32,8 @@
 
         <FrameLayout
             android:layout_width="@dimen/following_avatar_size"
-            android:layout_height="@dimen/following_avatar_size">
+            android:layout_height="@dimen/following_avatar_size"
+            android:duplicateParentState="true">
 
             <com.google.android.material.imageview.ShapeableImageView
                 android:id="@+id/iv_avatar"
@@ -60,8 +61,9 @@
             android:layout_weight="1"
             android:ellipsize="end"
             android:gravity="center_vertical"
+            android:duplicateParentState="true"
             android:maxLines="1"
-            android:textColor="?attr/colorOnSurface"
+            android:textColor="@color/blbl_card_primary_text_selector"
             android:textSize="@dimen/following_name_text_size" />
     </LinearLayout>
 </com.google.android.material.card.MaterialCardView>

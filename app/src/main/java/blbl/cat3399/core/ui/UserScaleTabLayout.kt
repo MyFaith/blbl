@@ -101,13 +101,20 @@ class UserScaleTabLayout @JvmOverloads constructor(
     }
 
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
-        super.onMeasure(widthMeasureSpec, heightMeasureSpec)
+        val effectiveHeightSpec =
+            if (layoutParams?.height == ViewGroup.LayoutParams.WRAP_CONTENT && MeasureSpec.getMode(heightMeasureSpec) != MeasureSpec.EXACTLY) {
+                val targetHeightPx = (40f * resources.displayMetrics.density).toInt().coerceAtLeast(1)
+                MeasureSpec.makeMeasureSpec(targetHeightPx, MeasureSpec.EXACTLY)
+            } else {
+                heightMeasureSpec
+            }
+        super.onMeasure(widthMeasureSpec, effectiveHeightSpec)
         // Keep our custom tab views updated BEFORE the next measurement pass is committed.
         // This is cheap (tab count is small), and ensures scrollable-mode tabs are measured with the scaled size.
         val textChanged = updateUserScaleTabTextViews(requestLayoutIfChanged = false)
         val modeChanged = maybeAdjustTabModeForTextFit()
         if (textChanged || modeChanged) {
-            super.onMeasure(widthMeasureSpec, heightMeasureSpec)
+            super.onMeasure(widthMeasureSpec, effectiveHeightSpec)
             maybeAdjustTabModeForTextFit()
             updateUserScaleTabTextViews(requestLayoutIfChanged = false)
         }

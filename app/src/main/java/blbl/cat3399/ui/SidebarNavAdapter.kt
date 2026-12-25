@@ -120,9 +120,17 @@ class SidebarNavAdapter(
             binding.card.isSelected = selected
             val activeTint = ThemeColor.resolve(ctx, R.attr.blblOnPageBackdrop, R.color.blbl_text)
             val inactiveTint = ThemeColor.resolve(ctx, R.attr.blblOnPageBackdropSecondary, R.color.blbl_text_secondary)
-            val tint = if (selected) activeTint else inactiveTint
-            binding.ivIcon.imageTintList = ColorStateList.valueOf(tint)
-            binding.tvLabel.setTextColor(tint)
+            val normalTint = if (selected) activeTint else inactiveTint
+            val focusedTint = 0xFF111113.toInt()
+            val states =
+                arrayOf(
+                    intArrayOf(android.R.attr.state_pressed),
+                    intArrayOf(android.R.attr.state_focused),
+                    intArrayOf(),
+                )
+            val csl = ColorStateList(states, intArrayOf(focusedTint, focusedTint, normalTint))
+            binding.ivIcon.imageTintList = csl
+            binding.tvLabel.setTextColor(csl)
         }
     }
 

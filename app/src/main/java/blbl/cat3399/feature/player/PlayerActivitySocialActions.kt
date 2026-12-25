@@ -65,26 +65,32 @@ internal fun PlayerActivity.updateActionButtonsUi() {
     updatePlayerInfoActionUi()
 }
 
+private fun PlayerActivity.socialActionIconTint(active: Boolean): android.content.res.ColorStateList {
+    val normalColor = ContextCompat.getColor(this, if (active) R.color.blbl_blue else R.color.blbl_text)
+    val focusedColor = 0xFF111113.toInt()
+    val states =
+        arrayOf(
+            intArrayOf(android.R.attr.state_pressed),
+            intArrayOf(android.R.attr.state_focused),
+            intArrayOf(),
+        )
+    return android.content.res.ColorStateList(states, intArrayOf(focusedColor, focusedColor, normalColor))
+}
+
 internal fun PlayerActivity.updateLikeButtonUi() {
-    val active = actionLiked
-    val colorRes = if (active) R.color.blbl_blue else R.color.blbl_text
-    binding.btnLike.imageTintList = ContextCompat.getColorStateList(this, colorRes)
+    binding.btnLike.imageTintList = socialActionIconTint(actionLiked)
     binding.btnLike.isEnabled = true
     binding.btnLike.alpha = 1.0f
 }
 
 internal fun PlayerActivity.updateCoinButtonUi() {
-    val active = actionCoinCount > 0
-    val colorRes = if (active) R.color.blbl_blue else R.color.blbl_text
-    binding.btnCoin.imageTintList = ContextCompat.getColorStateList(this, colorRes)
+    binding.btnCoin.imageTintList = socialActionIconTint(actionCoinCount > 0)
     binding.btnCoin.isEnabled = true
     binding.btnCoin.alpha = 1.0f
 }
 
 internal fun PlayerActivity.updateFavButtonUi() {
-    val active = actionFavored
-    val colorRes = if (active) R.color.blbl_blue else R.color.blbl_text
-    binding.btnFav.imageTintList = ContextCompat.getColorStateList(this, colorRes)
+    binding.btnFav.imageTintList = socialActionIconTint(actionFavored)
     binding.btnFav.isEnabled = true
     binding.btnFav.alpha = 1.0f
 }

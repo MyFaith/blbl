@@ -128,9 +128,10 @@
                     <TextView
                         android:layout_width="match_parent"
                         android:layout_height="match_parent"
+                        android:duplicateParentState="true"
                         android:gravity="center"
                         android:text="@string/search_clear"
-                        android:textColor="?attr/colorOnSurface"
+                        android:textColor="@color/blbl_card_primary_text_selector"
                         android:textSize="15sp"
                         android:textStyle="bold" />
                 </com.google.android.material.card.MaterialCardView>
@@ -151,9 +152,10 @@
                     <TextView
                         android:layout_width="match_parent"
                         android:layout_height="match_parent"
+                        android:duplicateParentState="true"
                         android:gravity="center"
                         android:text="@string/search_backspace"
-                        android:textColor="?attr/colorOnSurface"
+                        android:textColor="@color/blbl_card_primary_text_selector"
                         android:textSize="15sp"
                         android:textStyle="bold" />
                 </com.google.android.material.card.MaterialCardView>
@@ -190,9 +192,10 @@
                     <TextView
                         android:layout_width="match_parent"
                         android:layout_height="match_parent"
+                        android:duplicateParentState="true"
                         android:gravity="center"
                         android:text="@string/search_action"
-                        android:textColor="?attr/colorOnSurface"
+                        android:textColor="@color/blbl_card_primary_text_selector"
                         android:textSize="16sp"
                         android:textStyle="bold" />
                 </com.google.android.material.card.MaterialCardView>
@@ -249,9 +252,10 @@
                 <TextView
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
+                    android:duplicateParentState="true"
                     android:gravity="center"
                     android:text="@string/search_clear_history"
-                    android:textColor="?android:attr/textColorSecondary"
+                    android:textColor="@color/blbl_card_secondary_text_selector"
                     android:textSize="14sp"
                     android:textStyle="bold" />
             </com.google.android.material.card.MaterialCardView>
@@ -325,7 +329,7 @@
             android:focusable="true"
             android:stateListAnimator="@animator/blbl_focus_scale"
             app:cardBackgroundColor="@color/blbl_search_chip_bg_selector"
-            app:cardCornerRadius="999dp"
+            app:cardCornerRadius="12dp"
             app:cardElevation="0dp"
             app:strokeWidth="0dp"
             app:layout_constraintBottom_toBottomOf="@id/tab_layout"
@@ -335,6 +339,7 @@
             <LinearLayout
                 android:layout_width="wrap_content"
                 android:layout_height="match_parent"
+                android:duplicateParentState="true"
                 android:gravity="center"
                 android:orientation="horizontal"
                 android:paddingHorizontal="12dp">
@@ -344,8 +349,9 @@
                     android:layout_height="18dp"
                     android:layout_marginEnd="6dp"
                     android:contentDescription="@string/search_sort_totalrank"
+                    android:duplicateParentState="true"
                     android:src="@drawable/ic_sort"
-                    app:tint="?android:attr/textColorSecondary" />
+                    app:tint="@color/blbl_card_secondary_text_selector" />
 
                 <TextView
                     android:id="@+id/tv_sort"

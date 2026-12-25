@@ -24,11 +24,11 @@
             android:id="@+id/recycler_following"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
-            android:clipChildren="false"
-            android:clipToPadding="false"
+            android:clipChildren="true"
+            android:clipToPadding="true"
             android:descendantFocusability="afterDescendants"
             android:focusable="true"
-            android:padding="@dimen/dynamic_following_list_padding" />
+            android:padding="0dp" />
     </com.google.android.material.card.MaterialCardView>
 
     <blbl.cat3399.core.ui.TvSwipeRefreshLayout

@@ -145,8 +145,7 @@ object SponsorBlockApi {
             return SubmitResult(state = SubmitState.ERROR, detail = "invalid_args")
         }
 
-        val baseUrl = BiliClient.prefs.playerAutoSkipServerBaseUrl
-        val url = "$baseUrl/api/skipSegments"
+        val primaryBaseUrl = BiliClient.prefs.playerAutoSkipServerBaseUrl
         val bodyText =
             buildSubmitSkipSegmentsJson(
                 bvid = safeBvid,
@@ -156,6 +155,36 @@ object SponsorBlockApi {
                 videoDurationMs = videoDurationMs,
                 segments = validSegments,
             ).toString()
+
+        val primary = submitSkipSegmentsOnce(baseUrl = primaryBaseUrl, bvid = safeBvid, cid = cid, bodyText = bodyText)
+        val shouldRetryFallback =
+            primary.state == SubmitState.ERROR &&
+                (primary.httpCode == 0 || primary.httpCode >= 500) &&
+                primaryBaseUrl != AppPrefs.FALLBACK_PLAYER_AUTO_SKIP_SERVER_BASE_URL
+        if (!shouldRetryFallback) {
+            return primary
+        }
+
+        AppLog.w(
+            TAG,
+            "submitSkipSegments primary failed, retry fallback base=${AppPrefs.FALLBACK_PLAYER_AUTO_SKIP_SERVER_BASE_URL} " +
+                "bvid=$safeBvid cid=$cid detail=${primary.detail.orEmpty()}",
+        )
+        return submitSkipSegmentsOnce(
+            baseUrl = AppPrefs.FALLBACK_PLAYER_AUTO_SKIP_SERVER_BASE_URL,
+            bvid = safeBvid,
+            cid = cid,
+            bodyText = bodyText,
+        )
+    }
+
+    private suspend fun submitSkipSegmentsOnce(
+        baseUrl: String,
+        bvid: String,
+        cid: Long,
+        bodyText: String,
+    ): SubmitResult {
+        val url = "$baseUrl/api/skipSegments"
         return runCatching {
             BiliClient.requestStringResponse(
                 url = url,
@@ -171,7 +200,7 @@ object SponsorBlockApi {
                         state = SubmitState.ERROR,
                         httpCode = response.code,
                         detail = "http_${response.code}: ${extractErrorMessage(response.body)}",
-                    ).also { logSubmitResult(safeBvid, cid, it) }
+                    ).also { logSubmitResult(bvid, cid, it) }
                 }
                 val parsed =
                     runCatching { parseSubmitResponse(response.body) }
@@ -180,22 +209,44 @@ object SponsorBlockApi {
                                 state = SubmitState.ERROR,
                                 httpCode = response.code,
                                 detail = "parse:${t.message.orEmpty()}",
-                            ).also { logSubmitResult(safeBvid, cid, it) }
+                            ).also { logSubmitResult(bvid, cid, it) }
                         }
                 SubmitResult(
                     state = SubmitState.SUCCESS,
                     segments = parsed,
                     httpCode = response.code,
                     detail = "base=$baseUrl",
-                ).also { logSubmitResult(safeBvid, cid, it) }
+                ).also { logSubmitResult(bvid, cid, it) }
             },
             onFailure = { t ->
                 SubmitResult(
                     state = SubmitState.ERROR,
                     detail = "${t.javaClass.simpleName}:${t.message.orEmpty()} base=$baseUrl",
-                ).also { logSubmitResult(safeBvid, cid, it) }
+                ).also { logSubmitResult(bvid, cid, it) }
             },
         )
+    }
+
+    fun formatSubmitErrorForUser(result: SubmitResult): String {
+        val raw = result.detail.orEmpty().lowercase()
+        return when {
+            result.httpCode == 409 || raw.contains("duplicate") || raw.contains("already") ->
+                "该时间段已有相同标记，无需重复上传"
+            result.httpCode == 429 || raw.contains("rate") || raw.contains("too many") ->
+                "提交过于频繁，请稍后再试"
+            result.httpCode == 403 ->
+                "当前暂不支持上传该片段，请稍后再试"
+            result.httpCode == 400 && (raw.contains("short") || raw.contains("duration") || raw.contains("time")) ->
+                "片段时间无效或过短，请调整起止位置后再试"
+            result.httpCode == 400 ->
+                "片段内容未通过校验，请调整时间范围后再试"
+            result.httpCode >= 500 ->
+                "空降服务器暂时繁忙，请稍后再试"
+            result.httpCode == 0 ->
+                "网络连接异常，请检查网络后重试"
+            else ->
+                "上传失败，请稍后重试"
+        }
     }
 
     private suspend fun querySkipSegments(bvid: String, cid: Long?, forceRefresh: Boolean): FetchResult {

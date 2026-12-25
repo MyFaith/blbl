@@ -15,7 +15,8 @@
 
     <androidx.constraintlayout.widget.ConstraintLayout
         android:layout_width="match_parent"
-        android:layout_height="wrap_content">
+        android:layout_height="wrap_content"
+        android:duplicateParentState="true">
 
         <ImageView
             android:id="@+id/iv_cover"
@@ -38,8 +39,9 @@
             android:ellipsize="end"
             android:lines="1"
             android:maxLines="1"
+            android:duplicateParentState="true"
             android:textStyle="bold"
-            android:textColor="?attr/colorOnSurface"
+            android:textColor="@color/blbl_card_primary_text_selector"
             android:textSize="15sp"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
@@ -53,7 +55,8 @@
             android:layout_marginBottom="10dp"
             android:ellipsize="end"
             android:maxLines="1"
-            android:textColor="?android:attr/textColorSecondary"
+            android:duplicateParentState="true"
+            android:textColor="@color/blbl_card_secondary_text_selector"
             android:textSize="12sp"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toEndOf="parent"

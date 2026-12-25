@@ -16,6 +16,7 @@
     <androidx.constraintlayout.widget.ConstraintLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:duplicateParentState="true"
         android:padding="@dimen/player_comment_item_padding">
 
         <TextView
@@ -24,7 +25,8 @@
             android:layout_height="wrap_content"
             android:ellipsize="end"
             android:maxLines="1"
-            android:textColor="?android:attr/textColorSecondary"
+            android:duplicateParentState="true"
+            android:textColor="@color/blbl_card_secondary_text_selector"
             android:textSize="@dimen/player_comment_context_tag_text_size"
             android:visibility="gone"
             app:layout_constraintStart_toStartOf="parent"
@@ -48,7 +50,8 @@
             android:layout_marginStart="@dimen/player_comment_user_margin_start"
             android:ellipsize="end"
             android:maxLines="1"
-            android:textColor="?attr/colorOnSurface"
+            android:duplicateParentState="true"
+            android:textColor="@color/blbl_card_primary_text_selector"
             android:textSize="@dimen/player_comment_user_text_size"
             android:textStyle="bold"
             app:layout_constrainedWidth="true"
@@ -96,6 +99,7 @@
             android:layout_height="wrap_content"
             android:baselineAligned="true"
             android:baselineAlignedChildIndex="0"
+            android:duplicateParentState="true"
             android:gravity="center_vertical"
             android:orientation="horizontal"
             app:layout_constraintBaseline_toBaselineOf="@id/tv_user"
@@ -107,7 +111,8 @@
                 android:layout_height="wrap_content"
                 android:ellipsize="end"
                 android:maxLines="1"
-                android:textColor="?android:attr/textColorSecondary"
+                android:duplicateParentState="true"
+                android:textColor="@color/blbl_card_secondary_text_selector"
                 android:textSize="@dimen/player_comment_time_text_size" />
 
             <ImageView
@@ -116,18 +121,20 @@
                 android:layout_height="@dimen/player_comment_like_icon_size"
                 android:layout_marginStart="@dimen/player_comment_like_icon_margin_start"
                 android:contentDescription="@null"
+                android:duplicateParentState="true"
                 android:importantForAccessibility="no"
                 android:src="@drawable/ic_action_like"
-                app:tint="?android:attr/textColorSecondary" />
+                app:tint="@color/blbl_card_secondary_text_selector" />
 
             <TextView
                 android:id="@+id/tv_like"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="@dimen/player_comment_like_count_margin_start"
+                android:duplicateParentState="true"
                 android:ellipsize="end"
                 android:maxLines="1"
-                android:textColor="?android:attr/textColorSecondary"
+                android:textColor="@color/blbl_card_secondary_text_selector"
                 android:textSize="@dimen/player_comment_meta_text_size"
                 android:visibility="gone" />
 
@@ -140,7 +147,8 @@
             android:layout_marginTop="@dimen/player_comment_message_margin_top"
             android:ellipsize="end"
             android:maxLines="6"
-            android:textColor="?attr/colorOnSurface"
+            android:duplicateParentState="true"
+            android:textColor="@color/blbl_card_primary_text_selector"
             android:textSize="@dimen/player_comment_message_text_size"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="@id/tv_user"
@@ -214,6 +222,7 @@
             android:id="@+id/row_reply_preview"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
+            android:duplicateParentState="true"
             android:orientation="vertical"
             android:paddingTop="@dimen/player_comment_reply_preview_padding_top"
             android:visibility="gone"
@@ -227,7 +236,8 @@
             android:layout_height="wrap_content"
             android:ellipsize="end"
             android:maxLines="1"
-            android:textColor="?android:attr/textColorSecondary"
+            android:duplicateParentState="true"
+            android:textColor="@color/blbl_card_secondary_text_selector"
             android:textSize="@dimen/player_comment_reply_preview_text_size" />
 
             <TextView
@@ -235,9 +245,10 @@
                 android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/player_comment_reply_preview_margin_top"
+            android:duplicateParentState="true"
             android:ellipsize="end"
             android:maxLines="1"
-            android:textColor="?android:attr/textColorSecondary"
+            android:textColor="@color/blbl_card_secondary_text_selector"
             android:textSize="@dimen/player_comment_reply_preview_text_size"
             android:visibility="gone" />
 

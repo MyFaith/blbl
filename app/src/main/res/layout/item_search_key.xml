@@ -18,9 +18,10 @@
         android:id="@+id/tv_label"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
+        android:duplicateParentState="true"
         android:gravity="center"
         android:text="A"
-        android:textColor="?attr/colorOnSurface"
+        android:textColor="@color/blbl_card_primary_text_selector"
         android:textSize="18sp"
         android:textStyle="bold" />
 </com.google.android.material.card.MaterialCardView>

@@ -138,6 +138,14 @@ class SegmentedSeekBar : AppCompatSeekBar {
         drawSegments(canvas = canvas, top = top, bottom = bottom, leftBase = leftBase, rightBase = rightBase, range = range, layer = SegmentMarkLayer.SKIP)
         drawSegments(canvas = canvas, top = top, bottom = bottom, leftBase = leftBase, rightBase = rightBase, range = range, layer = SegmentMarkLayer.CHAPTER)
         drawSegments(canvas = canvas, top = top, bottom = bottom, leftBase = leftBase, rightBase = rightBase, range = range, layer = SegmentMarkLayer.POI)
+
+        // Redraw thumb on top so segment overlays never cover the playback icon.
+        thumb?.let { thumbDrawable ->
+            val saveCount = canvas.save()
+            canvas.translate((paddingLeft - thumbOffset).toFloat(), paddingTop.toFloat())
+            thumbDrawable.draw(canvas)
+            canvas.restoreToCount(saveCount)
+        }
     }
 
     private fun drawSegments(

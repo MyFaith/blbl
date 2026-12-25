@@ -48,7 +48,6 @@
     <color name="blbl_accent_blue_container">#2B29B6F6</color>
     <color name="blbl_accent_blue_weak">#5729B6F6</color>
     <color name="blbl_accent_blue_pressed">#7829B6F6</color>
-    <color name="player_button_tint">#F5F7FC</color>
     <color name="blbl_purple">#FFFFFF</color>
     <color name="blbl_blue">#29B6F6</color>
     <color name="player_comment_thread_root_bg">#2429B6F6</color>

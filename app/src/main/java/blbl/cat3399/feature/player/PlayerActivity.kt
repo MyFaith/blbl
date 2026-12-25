@@ -315,6 +315,8 @@ class PlayerActivity : BaseActivity() {
     internal var lastReportAtMs: Long = 0L
     internal var lastReportedProgressSec: Long = -1L
     internal var currentViewDurationMs: Long? = null
+    private var removeWatchLaterOnExitRequested: Boolean = false
+    private var removeWatchLaterAidOnExit: Long? = null
     private var exitCleanupRequested: Boolean = false
     private var exitCleanupReason: String? = null
     private var exitTraceStartAtMs: Long = 0L
@@ -736,6 +738,8 @@ class PlayerActivity : BaseActivity() {
         val cidExtra = intent.getLongExtra(EXTRA_CID, -1L).takeIf { it > 0 }
         val epIdExtra = intent.getLongExtra(EXTRA_EP_ID, -1L).takeIf { it > 0 }
         val aidExtra = intent.getLongExtra(EXTRA_AID, -1L).takeIf { it > 0 }
+        removeWatchLaterOnExitRequested = intent.getBooleanExtra(EXTRA_REMOVE_WATCH_LATER_ON_EXIT, false)
+        removeWatchLaterAidOnExit = if (removeWatchLaterOnExitRequested) aidExtra else null
         val seasonIdExtra = intent.getLongExtra(EXTRA_SEASON_ID, -1L).takeIf { it > 0 }
         val startPositionMsExtra =
             intent.getLongExtra(EXTRA_START_POSITION_MS, -1L)
@@ -1427,42 +1431,8 @@ class PlayerActivity : BaseActivity() {
         if (hasFocus) Immersive.apply(this, BiliClient.prefs.fullscreenEnabled)
     }
 
-    private val castDelegate =
-        object : blbl.cat3399.feature.cast.BiliCastPlayerDelegate {
-            override fun onCastPause() {
-                player?.pause()
-                updatePlayPauseIcon(isPlaying = false)
-                blbl.cat3399.feature.cast.BiliCastServer.sendPlayState(blbl.cat3399.feature.cast.BiliCastServer.PlayStatus.PAUSED)
-            }
-
-            override fun onCastResume() {
-                player?.play()
-                updatePlayPauseIcon(isPlaying = true)
-                blbl.cat3399.feature.cast.BiliCastServer.sendPlayState(blbl.cat3399.feature.cast.BiliCastServer.PlayStatus.PLAYING)
-            }
-
-            override fun onCastSeekSeconds(seconds: Long) {
-                val targetMs = (seconds.coerceAtLeast(0L)) * 1_000L
-                player?.seekTo(targetMs)
-                requestDanmakuSegmentsForPosition(targetMs, immediate = true)
-            }
-
-            override fun onCastSwitchDanmaku(open: Boolean) {
-                if (session.danmaku.enabled != open) {
-                    session = session.copy(danmaku = session.danmaku.copy(enabled = open))
-                    binding.danmakuView.invalidate()
-                    updateDanmakuButton()
-                }
-            }
-
-            override fun onCastStop() {
-                finish()
-            }
-        }
-
     override fun onResume() {
         super.onResume()
-        blbl.cat3399.feature.cast.BiliCastServer.registerPlayerDelegate(castDelegate)
         PlayerOsdSizing.applyTheme(this)
         PlayerUiMode.applyVideo(this, binding)
         applyOsdButtonsVisibility()
@@ -1915,8 +1885,6 @@ class PlayerActivity : BaseActivity() {
     }
 
     override fun onPause() {
-        blbl.cat3399.feature.cast.BiliCastServer.unregisterPlayerDelegate(castDelegate)
-        blbl.cat3399.feature.cast.BiliCastServer.sendPlayState(blbl.cat3399.feature.cast.BiliCastServer.PlayStatus.STOP)
         exitTracePauseAtMs = SystemClock.elapsedRealtime()
         if (exitCleanupRequested || isFinishing || exitTraceStartAtMs > 0L) {
             exitTraceStart("onPause")
@@ -1935,7 +1903,16 @@ class PlayerActivity : BaseActivity() {
         }
     }
 
+    private fun consumeRemoveWatchLaterOnExitIfNeeded() {
+        if (!removeWatchLaterOnExitRequested) return
+        val aid = removeWatchLaterAidOnExit ?: currentAid?.takeIf { it > 0L } ?: return
+        removeWatchLaterOnExitRequested = false
+        removeWatchLaterAidOnExit = null
+        blbl.cat3399.feature.cast.WatchLaterRelayMonitor.removeSingleWatchLaterInBackground(aid)
+    }
+
     override fun finish() {
+        consumeRemoveWatchLaterOnExitIfNeeded()
         exitTraceStart("finish()")
         exitTraceLog(
             "finish:call",
@@ -1956,6 +1933,7 @@ class PlayerActivity : BaseActivity() {
     }
 
     override fun onDestroy() {
+        consumeRemoveWatchLaterOnExitIfNeeded()
         val t0 = SystemClock.elapsedRealtime()
         exitTraceDestroyAtMs = t0
         if (exitCleanupRequested || isFinishing || exitTraceStartAtMs > 0L) {
@@ -2460,7 +2438,8 @@ class PlayerActivity : BaseActivity() {
     }
 
     internal fun updateDanmakuButton() {
-        binding.btnDanmaku.imageTintList = null
+        binding.btnDanmaku.imageTintList =
+            ContextCompat.getColorStateList(this, blbl.cat3399.R.color.player_button_tint)
         binding.btnDanmaku.isSelected = session.danmaku.enabled
     }
 
@@ -2486,13 +2465,21 @@ class PlayerActivity : BaseActivity() {
 
         binding.btnSubtitle.isEnabled = true
         binding.btnSubtitle.alpha = 1.0f
-        val colorRes =
+        binding.btnSubtitle.imageTintList =
             if (session.subtitleEnabled) {
-                blbl.cat3399.R.color.blbl_blue
+                val activeNormal = ContextCompat.getColor(this, blbl.cat3399.R.color.blbl_blue)
+                val focusedTint = 0xFF111113.toInt()
+                android.content.res.ColorStateList(
+                    arrayOf(
+                        intArrayOf(android.R.attr.state_pressed),
+                        intArrayOf(android.R.attr.state_focused),
+                        intArrayOf(),
+                    ),
+                    intArrayOf(focusedTint, focusedTint, activeNormal),
+                )
             } else {
-                blbl.cat3399.R.color.player_button_tint
+                ContextCompat.getColorStateList(this, blbl.cat3399.R.color.player_button_tint)
             }
-        binding.btnSubtitle.imageTintList = ContextCompat.getColorStateList(this, colorRes)
     }
 
     internal fun toggleSubtitles(exo: ExoPlayer) {
@@ -3794,6 +3781,7 @@ class PlayerActivity : BaseActivity() {
         const val EXTRA_START_POSITION_MS = "start_position_ms"
         const val EXTRA_PLAYLIST_TOKEN = "playlist_token"
         const val EXTRA_PLAYLIST_INDEX = "playlist_index"
+        const val EXTRA_REMOVE_WATCH_LATER_ON_EXIT = "remove_watch_later_on_exit"
         internal const val EXTRA_ENGINE_SWITCH_RESUME_POSITION_MS = "engine_switch_resume_position_ms"
         internal const val EXTRA_ENGINE_SWITCH_RESUME_PLAY_WHEN_READY = "engine_switch_resume_play_when_ready"
         internal const val EXTRA_ENGINE_SWITCH_SESSION_JSON = "engine_switch_session_json"
@@ -3827,8 +3815,8 @@ class PlayerActivity : BaseActivity() {
         internal const val AUTO_NEXT_TITLE_MAX_CHARS = 18
         internal const val SEEK_OSD_HIDE_DELAY_MS = 1_500L
         internal const val VIDEOSHOT_PREVIEW_HIDE_AFTER_SEEK_MS = 500L
-        internal const val AUTO_SKIP_START_WINDOW_MS = 1_000L
-        internal const val AUTO_SKIP_DELAY_MS = 2_000L
+        internal const val AUTO_SKIP_START_WINDOW_MS = 3_000L
+        internal const val AUTO_SKIP_DELAY_MS = 3_000L
         internal const val AUTO_SKIP_UNDO_WINDOW_MS = 5_000L
         internal const val AUTO_RESUME_BACK_RESTART_WINDOW_MS = 3_000L
         internal const val KEY_STEP_SEEK_COMMIT_DELAY_MS = 450L

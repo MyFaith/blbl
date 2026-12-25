@@ -73,8 +73,9 @@
             android:focusable="true"
             android:stateListAnimator="@animator/blbl_focus_scale"
             app:cardBackgroundColor="@color/blbl_top_nav_chip_bg"
-            app:cardCornerRadius="999dp"
+            app:cardCornerRadius="12dp"
             app:cardElevation="0dp"
+            app:rippleColor="@android:color/transparent"
             app:strokeWidth="0dp">
 
             <ImageView
@@ -83,9 +84,10 @@
                 android:layout_height="match_parent"
                 android:layout_margin="9dp"
                 android:contentDescription="@null"
+                android:duplicateParentState="true"
                 android:scaleType="fitCenter"
                 android:src="@drawable/ic_nav_search"
-                app:tint="?attr/blblOnPageBackdropSecondary" />
+                app:tint="@color/blbl_tab_text_color" />
         </com.google.android.material.card.MaterialCardView>
 
         <com.google.android.material.card.MaterialCardView
@@ -98,8 +100,9 @@
             android:focusable="true"
             android:stateListAnimator="@animator/blbl_focus_scale"
             app:cardBackgroundColor="@color/blbl_top_nav_chip_bg"
-            app:cardCornerRadius="999dp"
+            app:cardCornerRadius="12dp"
             app:cardElevation="0dp"
+            app:rippleColor="@android:color/transparent"
             app:strokeWidth="0dp">
 
             <ImageView
@@ -107,9 +110,10 @@
                 android:layout_height="match_parent"
                 android:layout_margin="9dp"
                 android:contentDescription="@null"
+                android:duplicateParentState="true"
                 android:scaleType="fitCenter"
                 android:src="@drawable/ic_nav_settings"
-                app:tint="?attr/blblOnPageBackdropSecondary" />
+                app:tint="@color/blbl_tab_text_color" />
         </com.google.android.material.card.MaterialCardView>
 
         <TextClock

@@ -454,8 +454,18 @@ class VideoDetailHeaderAdapter(
             binding.btnFav.isVisible = showActions
             binding.btnComments.isVisible = showCommentsAction && onCommentsClick != null
             if (showActions) {
-                val activeColor = ContextCompat.getColorStateList(binding.root.context, blbl.cat3399.R.color.blbl_blue)
-                val inactiveColor = ContextCompat.getColorStateList(binding.root.context, blbl.cat3399.R.color.blbl_text_secondary)
+                val ctx = binding.root.context
+                val activeNormal = ContextCompat.getColor(ctx, blbl.cat3399.R.color.blbl_blue)
+                val inactiveNormal = ContextCompat.getColor(ctx, blbl.cat3399.R.color.blbl_text_secondary)
+                val focusedTint = 0xFF111113.toInt()
+                val states =
+                    arrayOf(
+                        intArrayOf(android.R.attr.state_pressed),
+                        intArrayOf(android.R.attr.state_focused),
+                        intArrayOf(),
+                    )
+                val activeColor = android.content.res.ColorStateList(states, intArrayOf(focusedTint, focusedTint, activeNormal))
+                val inactiveColor = android.content.res.ColorStateList(states, intArrayOf(focusedTint, focusedTint, inactiveNormal))
                 binding.ivLike.imageTintList = if (actionLiked) activeColor else inactiveColor
                 binding.ivCoin.imageTintList = if (actionCoinCount > 0) activeColor else inactiveColor
                 binding.ivFav.imageTintList = if (actionFavored) activeColor else inactiveColor

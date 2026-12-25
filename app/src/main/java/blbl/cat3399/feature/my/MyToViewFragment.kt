@@ -140,6 +140,17 @@ class MyToViewFragment : Fragment(), MyTabSwitchFocusTarget, RefreshKeyHandler {
             dpadGridController?.parkFocusForDataSetReset()
             reload()
         }
+        blbl.cat3399.feature.cast.WatchLaterRelayMonitor.addOnRemovedListener(onRelayWatchLaterRemoved)
+    }
+
+    private val onRelayWatchLaterRemoved: (Long) -> Unit = { removedAid ->
+        if (_binding != null && this::adapter.isInitialized) {
+            val current = adapter.snapshot()
+            val filtered = current.filterNot { it.aid == removedAid }
+            if (filtered.size != current.size) {
+                adapter.submit(filtered)
+            }
+        }
     }
 
     override fun onResume() {
@@ -231,7 +242,10 @@ class MyToViewFragment : Fragment(), MyTabSwitchFocusTarget, RefreshKeyHandler {
                 if (pendingFocusFirstItemAfterRefresh) {
                     dpadGridController?.parkFocusForDataSetReset()
                 }
-                adapter.submit(VideoCardVisibilityFilter.filterVisible(list))
+                val filtered =
+                    VideoCardVisibilityFilter.filterVisible(list)
+                        .filterNot { blbl.cat3399.feature.cast.WatchLaterRelayMonitor.isPendingRemoval(it.aid) }
+                adapter.submit(filtered)
                 _binding?.recycler?.postIfAlive(isAlive = { _binding != null }) {
                     if (pendingFocusFirstItemAfterRefresh) {
                         pendingFocusFirstItemAfterRefresh = false
@@ -258,6 +272,7 @@ class MyToViewFragment : Fragment(), MyTabSwitchFocusTarget, RefreshKeyHandler {
     }
 
     override fun onDestroyView() {
+        blbl.cat3399.feature.cast.WatchLaterRelayMonitor.removeOnRemovedListener(onRelayWatchLaterRemoved)
         initialLoadTriggered = false
         dpadGridController?.release()
         dpadGridController = null

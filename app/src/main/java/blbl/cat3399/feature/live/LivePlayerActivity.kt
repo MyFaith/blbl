@@ -1952,7 +1952,8 @@ class LivePlayerActivity : BaseActivity() {
     }
 
     private fun updateDanmakuButton() {
-        binding.btnDanmaku.imageTintList = null
+        binding.btnDanmaku.imageTintList =
+            ContextCompat.getColorStateList(this, R.color.player_button_tint)
         binding.btnDanmaku.isSelected = session.danmaku.enabled
     }
 

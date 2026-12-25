@@ -763,12 +763,15 @@ private fun PlayerActivity.submitSponsorSubmitSegments(category: SponsorSubmitCa
                     }
                     AppToast.show(this@submitSponsorSubmitSegments, "已上传${apiSegments.size}段片段")
                 } else {
-                    AppToast.showLong(this@submitSponsorSubmitSegments, submitResult.detail ?: "上传失败")
+                    AppToast.showLong(
+                        this@submitSponsorSubmitSegments,
+                        SponsorBlockApi.formatSubmitErrorForUser(submitResult),
+                    )
                 }
             } catch (t: Throwable) {
                 if (t is CancellationException) throw t
                 AppLog.w(SPONSOR_SUBMIT_TAG, "upload failed bvid=$bvid cid=$cid", t)
-                AppToast.showLong(this@submitSponsorSubmitSegments, t.message ?: "上传失败")
+                AppToast.showLong(this@submitSponsorSubmitSegments, "上传失败，请稍后重试")
             } finally {
                 sponsorSubmitPanelState.submitting = false
                 sponsorSubmitUploadJob = null

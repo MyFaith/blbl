@@ -1503,12 +1503,12 @@ class SettingsInteractionHandler(
                 renderer.refreshSection(entry.id)
             }
 
-            SettingId.DlnaCastEnabled -> {
-                prefs.dlnaCastEnabled = !prefs.dlnaCastEnabled
-                if (prefs.dlnaCastEnabled) {
-                    blbl.cat3399.feature.cast.BiliCastServer.startIfEnabled(activity)
+            SettingId.WatchLaterRelayEnabled -> {
+                prefs.watchLaterRelayEnabled = !prefs.watchLaterRelayEnabled
+                if (prefs.watchLaterRelayEnabled) {
+                    blbl.cat3399.feature.cast.WatchLaterRelayMonitor.startIfEnabled()
                 } else {
-                    blbl.cat3399.feature.cast.BiliCastServer.stop()
+                    blbl.cat3399.feature.cast.WatchLaterRelayMonitor.stop()
                 }
                 renderer.refreshSection(entry.id)
             }

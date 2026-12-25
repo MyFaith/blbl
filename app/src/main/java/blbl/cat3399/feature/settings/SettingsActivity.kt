@@ -196,12 +196,13 @@ class SettingsActivity : BaseActivity() {
         if (FocusTreeUtils.isDescendantOf(focused, binding.recyclerRight)) {
             val rightPosition = focusedAdapterPosition(binding.recyclerRight, focused)
             return when (keyCode) {
-                KeyEvent.KEYCODE_DPAD_UP ->
-                    shouldStopSettingsVerticalFocus(
-                        position = rightPosition,
-                        itemCount = rightAdapter.itemCount,
-                        direction = SettingsVerticalDirection.Up,
-                    )
+                KeyEvent.KEYCODE_DPAD_UP -> {
+                    when (rightPosition) {
+                        RecyclerView.NO_POSITION -> true
+                        0 -> binding.btnBack.requestFocus()
+                        else -> false
+                    }
+                }
 
                 KeyEvent.KEYCODE_DPAD_DOWN ->
                     shouldStopSettingsVerticalFocus(

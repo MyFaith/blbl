@@ -9,7 +9,7 @@ import blbl.cat3399.core.log.CrashTracker
 import blbl.cat3399.core.emote.ReplyEmotePanelRepository
 import blbl.cat3399.core.net.BiliClient
 import blbl.cat3399.core.net.WebCookieMaintainer
-import blbl.cat3399.feature.cast.BiliCastServer
+import blbl.cat3399.feature.cast.WatchLaterRelayMonitor
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -34,7 +34,7 @@ class BlblApp : Application() {
             object : ActivityLifecycleCallbacks {
                 override fun onActivityStarted(activity: Activity) {
                     if (startedActivityCount == 0) {
-                        BiliCastServer.startIfEnabled(this@BlblApp)
+                        WatchLaterRelayMonitor.startIfEnabled()
                     }
                     startedActivityCount++
                 }
@@ -42,13 +42,18 @@ class BlblApp : Application() {
                 override fun onActivityStopped(activity: Activity) {
                     startedActivityCount = (startedActivityCount - 1).coerceAtLeast(0)
                     if (startedActivityCount == 0) {
-                        BiliCastServer.stop()
+                        WatchLaterRelayMonitor.stop()
                     }
                 }
 
                 override fun onActivityCreated(activity: Activity, savedInstanceState: Bundle?) = Unit
-                override fun onActivityResumed(activity: Activity) = Unit
-                override fun onActivityPaused(activity: Activity) = Unit
+                override fun onActivityResumed(activity: Activity) {
+                    WatchLaterRelayMonitor.onActivityResumed(activity)
+                }
+
+                override fun onActivityPaused(activity: Activity) {
+                    WatchLaterRelayMonitor.onActivityPaused(activity)
+                }
                 override fun onActivitySaveInstanceState(activity: Activity, outState: Bundle) = Unit
                 override fun onActivityDestroyed(activity: Activity) = Unit
             },

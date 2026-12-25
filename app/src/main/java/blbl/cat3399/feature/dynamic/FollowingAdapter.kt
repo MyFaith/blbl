@@ -1,11 +1,13 @@
 package blbl.cat3399.feature.dynamic
 
+import android.content.res.ColorStateList
 import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.core.view.isVisible
 import androidx.recyclerview.widget.RecyclerView
 import blbl.cat3399.core.image.ImageLoader
 import blbl.cat3399.core.image.ImageUrl
+import blbl.cat3399.core.net.BiliClient
 import blbl.cat3399.core.ui.ThemeColor
 import blbl.cat3399.core.ui.cloneInUserScale
 import blbl.cat3399.databinding.ItemFollowingBinding
@@ -44,8 +46,8 @@ class FollowingAdapter(
         if (sameItems) {
             val prevPos = items.indexOfFirst { it.mid == prevSelected }
             val newPos = items.indexOfFirst { it.mid == selectedMid }
-            if (prevPos >= 0) notifyItemChanged(prevPos)
-            if (newPos >= 0 && newPos != prevPos) notifyItemChanged(newPos)
+            if (prevPos >= 0) notifyItemChanged(prevPos, PAYLOAD_SELECTION)
+            if (newPos >= 0 && newPos != prevPos) notifyItemChanged(newPos, PAYLOAD_SELECTION)
             return
         }
 
@@ -69,35 +71,60 @@ class FollowingAdapter(
     override fun onBindViewHolder(holder: Vh, position: Int) =
         holder.bind(items[position], items[position].mid == selectedMid, onClick)
 
+    override fun onBindViewHolder(holder: Vh, position: Int, payloads: MutableList<Any>) {
+        if (payloads.contains(PAYLOAD_SELECTION)) {
+            holder.bindSelectionOnly(items[position], items[position].mid == selectedMid)
+            return
+        }
+        onBindViewHolder(holder, position)
+    }
+
     override fun getItemCount(): Int = items.size
 
     class Vh(private val binding: ItemFollowingBinding) : RecyclerView.ViewHolder(binding.root) {
         fun bind(item: FollowingUi, selected: Boolean, onClick: (FollowingUi) -> Unit) {
             binding.tvName.text = item.name
-            val ctx = binding.root.context
-            val primaryText = ThemeColor.resolve(ctx, MaterialR.attr.colorOnSurface, blbl.cat3399.R.color.blbl_text)
-            val secondaryText = ThemeColor.resolve(ctx, android.R.attr.textColorSecondary, blbl.cat3399.R.color.blbl_text_secondary)
+            binding.ivAvatar.isDuplicateParentStateEnabled = false
             if (item.isAll) {
                 binding.ivAvatar.setImageResource(blbl.cat3399.R.drawable.ic_all)
-                binding.ivAvatar.imageTintList =
-                    android.content.res.ColorStateList.valueOf(
-                        primaryText,
-                    )
             } else {
                 binding.ivAvatar.imageTintList = null
                 ImageLoader.loadInto(binding.ivAvatar, ImageUrl.avatar(item.avatarUrl))
             }
             binding.vAvatarUpdateDot.isVisible = !item.isAll && item.showRecentUpdateDot
-            binding.vSelected.visibility = if (selected) android.view.View.VISIBLE else android.view.View.GONE
-            binding.root.isSelected = selected
-            binding.tvName.setTextColor(
-                if (selected) primaryText else secondaryText,
-            )
+            bindSelectionOnly(item, selected)
             binding.root.setOnClickListener { onClick(item) }
+            binding.root.setOnFocusChangeListener { _, hasFocus ->
+                applyVisualColors(item = item, selected = binding.root.isSelected, focused = hasFocus)
+                if (hasFocus && !binding.root.isSelected && BiliClient.prefs.tabSwitchFollowsFocus) {
+                    onClick(item)
+                }
+            }
+        }
+
+        fun bindSelectionOnly(item: FollowingUi, selected: Boolean) {
+            binding.vSelected.visibility = android.view.View.GONE
+            binding.root.isSelected = selected
+            applyVisualColors(item = item, selected = selected, focused = binding.root.isFocused)
+        }
+
+        private fun applyVisualColors(item: FollowingUi, selected: Boolean, focused: Boolean) {
+            val ctx = binding.root.context
+            val color =
+                when {
+                    focused -> 0xFF111113.toInt()
+                    selected -> ThemeColor.resolve(ctx, MaterialR.attr.colorOnSurface, blbl.cat3399.R.color.blbl_text)
+                    else -> ThemeColor.resolve(ctx, android.R.attr.textColorSecondary, blbl.cat3399.R.color.blbl_text_secondary)
+                }
+            binding.tvName.setTextColor(color)
+            if (item.isAll) {
+                binding.ivAvatar.imageTintList = ColorStateList.valueOf(color)
+            }
         }
     }
 
     companion object {
         const val MID_ALL: Long = -1L
+        private const val PAYLOAD_SELECTION = "selection"
     }
 }

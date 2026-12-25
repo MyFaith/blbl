@@ -654,8 +654,8 @@ class DynamicFragment : Fragment(), RefreshKeyHandler, BackPressHandler {
         }
         if (changed) binding.cardFollowing.layoutParams = cardLp
 
-        if (binding.recyclerFollowing.paddingLeft != padding || binding.recyclerFollowing.paddingTop != padding || binding.recyclerFollowing.paddingRight != padding || binding.recyclerFollowing.paddingBottom != padding) {
-            binding.recyclerFollowing.setPadding(padding, padding, padding, padding)
+        if (binding.recyclerFollowing.paddingLeft != 0 || binding.recyclerFollowing.paddingTop != 0 || binding.recyclerFollowing.paddingRight != 0 || binding.recyclerFollowing.paddingBottom != 0) {
+            binding.recyclerFollowing.setPadding(0, 0, 0, 0)
         }
     }
 

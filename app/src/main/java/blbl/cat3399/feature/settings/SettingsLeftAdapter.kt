@@ -2,9 +2,8 @@ package blbl.cat3399.feature.settings
 
 import android.view.LayoutInflater
 import android.view.ViewGroup
-import blbl.cat3399.R
-import blbl.cat3399.core.ui.ThemeColor
 import androidx.recyclerview.widget.RecyclerView
+import blbl.cat3399.core.net.BiliClient
 import blbl.cat3399.databinding.ItemSettingsLeftBinding
 
 class SettingsLeftAdapter(
@@ -28,8 +27,8 @@ class SettingsLeftAdapter(
         if (position !in items.indices || position == selected) return
         val oldSelected = selected
         selected = position
-        if (oldSelected in items.indices) notifyItemChanged(oldSelected)
-        notifyItemChanged(position)
+        if (oldSelected in items.indices) notifyItemChanged(oldSelected, PAYLOAD_SELECTION)
+        notifyItemChanged(position, PAYLOAD_SELECTION)
     }
 
     override fun getItemId(position: Int): Long {
@@ -50,25 +49,34 @@ class SettingsLeftAdapter(
         }
     }
 
+    override fun onBindViewHolder(holder: Vh, position: Int, payloads: MutableList<Any>) {
+        if (payloads.contains(PAYLOAD_SELECTION)) {
+            holder.bindSelectionOnly(position == selected)
+            return
+        }
+        onBindViewHolder(holder, position)
+    }
+
     override fun getItemCount(): Int = items.size
 
     class Vh(private val binding: ItemSettingsLeftBinding) : RecyclerView.ViewHolder(binding.root) {
-        fun bind(text: String, selected: Boolean, onClick: () -> Unit) {
+        fun bind(text: String, selected: Boolean, onSelect: () -> Unit) {
             binding.tvTitle.text = text
             binding.root.isSelected = selected
-            val ctx = binding.root.context
-            binding.root.setCardBackgroundColor(
-                if (selected) {
-                    ThemeColor.resolve(
-                        context = ctx,
-                        attr = R.attr.blblAccentContainer,
-                        fallbackRes = R.color.blbl_accent_violet_container,
-                    )
-                } else {
-                    0x00000000
-                },
-            )
-            binding.root.setOnClickListener { onClick() }
+            binding.root.setOnClickListener { onSelect() }
+            binding.root.setOnFocusChangeListener { _, hasFocus ->
+                if (hasFocus && !binding.root.isSelected && BiliClient.prefs.tabSwitchFollowsFocus) {
+                    onSelect()
+                }
+            }
         }
+
+        fun bindSelectionOnly(selected: Boolean) {
+            binding.root.isSelected = selected
+        }
+    }
+
+    companion object {
+        private const val PAYLOAD_SELECTION = "selection"
     }
 }

@@ -75,8 +75,8 @@
         android:gravity="center_horizontal"
         android:importantForAccessibility="no"
         android:orientation="vertical"
-        android:paddingHorizontal="@dimen/player_buffering_padding_h"
-        android:paddingVertical="@dimen/player_buffering_padding_v"
+        android:paddingHorizontal="22dp"
+        android:paddingVertical="14dp"
         android:visibility="gone"
         app:layout_constraintBottom_toBottomOf="@id/player_view"
         app:layout_constraintEnd_toEndOf="@id/player_view"
@@ -85,14 +85,14 @@
 
         <blbl.cat3399.core.ui.TvLoadingIndicatorView
             android:id="@+id/progress_buffering"
-            android:layout_width="@dimen/player_buffering_indicator_size"
-            android:layout_height="@dimen/player_buffering_indicator_size" />
+            android:layout_width="56dp"
+            android:layout_height="26dp" />
 
         <TextView
             android:id="@+id/tv_buffering"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/player_buffering_text_margin_top"
+            android:layout_marginTop="6dp"
             android:ellipsize="end"
             android:maxLines="1"
             android:text="@string/player_loading"
@@ -441,7 +441,7 @@
             android:id="@+id/seek_progress"
             android:layout_width="0dp"
             android:layout_height="@dimen/player_seekbar_touch_height"
-            android:background="?attr/blblFocusBgRound"
+            android:background="@drawable/bg_player_seekbar_focus"
             android:layout_marginHorizontal="0dp"
             android:layout_marginBottom="6dp"
             android:nextFocusUp="@id/btn_up_quick_profile"

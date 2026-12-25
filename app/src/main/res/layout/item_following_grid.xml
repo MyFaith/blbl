@@ -50,10 +50,11 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="@dimen/following_grid_name_margin_top"
+        android:duplicateParentState="true"
         android:ellipsize="end"
         android:gravity="center"
         android:maxLines="1"
-        android:textColor="?attr/colorOnSurface"
+        android:textColor="@color/blbl_card_primary_text_selector"
         android:textSize="@dimen/following_grid_name_text_size"
         android:textStyle="bold" />
 
@@ -62,10 +63,11 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="@dimen/following_grid_sign_margin_top"
+        android:duplicateParentState="true"
         android:ellipsize="end"
         android:gravity="center"
         android:maxLines="1"
-        android:textColor="?android:attr/textColorSecondary"
+        android:textColor="@color/blbl_card_secondary_text_selector"
         android:textSize="@dimen/following_grid_sign_text_size" />
 
 </LinearLayout>

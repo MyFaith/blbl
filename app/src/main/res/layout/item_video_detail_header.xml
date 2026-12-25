@@ -114,6 +114,7 @@
         <LinearLayout
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:duplicateParentState="true"
             android:gravity="center_vertical"
             android:orientation="horizontal"
             android:paddingStart="4dp"
@@ -134,10 +135,11 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="10dp"
+                android:duplicateParentState="true"
                 android:ellipsize="end"
                 android:maxWidth="300dp"
                 android:maxLines="1"
-                android:textColor="?attr/colorOnSurface"
+                android:textColor="@color/blbl_card_primary_text_selector"
                 android:textSize="16sp"
                 android:textStyle="bold" />
         </LinearLayout>
@@ -189,9 +191,10 @@
             android:layout_width="match_parent"
             android:layout_height="match_parent"
             android:contentDescription="@string/app_name"
+            android:duplicateParentState="true"
             android:padding="11dp"
             android:src="@drawable/ic_action_like"
-            app:tint="?attr/colorOnSurface" />
+            app:tint="@color/blbl_card_primary_text_selector" />
     </blbl.cat3399.feature.player.HoldProgressCardView>
 
     <com.google.android.material.card.MaterialCardView
@@ -215,9 +218,10 @@
             android:layout_width="match_parent"
             android:layout_height="match_parent"
             android:contentDescription="@string/app_name"
+            android:duplicateParentState="true"
             android:padding="11dp"
             android:src="@drawable/ic_action_coin"
-            app:tint="?attr/colorOnSurface" />
+            app:tint="@color/blbl_card_primary_text_selector" />
     </com.google.android.material.card.MaterialCardView>
 
     <com.google.android.material.card.MaterialCardView
@@ -241,9 +245,10 @@
             android:layout_width="match_parent"
             android:layout_height="match_parent"
             android:contentDescription="@string/app_name"
+            android:duplicateParentState="true"
             android:padding="11dp"
             android:src="@drawable/ic_action_fav"
-            app:tint="?attr/colorOnSurface" />
+            app:tint="@color/blbl_card_primary_text_selector" />
     </com.google.android.material.card.MaterialCardView>
 
     <com.google.android.material.card.MaterialCardView
@@ -267,9 +272,10 @@
             android:layout_width="match_parent"
             android:layout_height="match_parent"
             android:contentDescription="@string/player_btn_comments"
+            android:duplicateParentState="true"
             android:padding="11dp"
             android:src="@drawable/ic_comment"
-            app:tint="?attr/colorOnSurface" />
+            app:tint="@color/blbl_card_primary_text_selector" />
     </com.google.android.material.card.MaterialCardView>
 
     <androidx.constraintlayout.widget.Barrier
@@ -292,7 +298,7 @@
         android:stateListAnimator="@animator/blbl_focus_scale"
         android:text="@string/my_btn_followed"
         android:textAllCaps="false"
-        android:textColor="?attr/colorOnSurface"
+        android:textColor="@color/blbl_card_primary_text_selector"
         android:textSize="16sp"
         android:textStyle="bold"
         android:visibility="gone"
@@ -332,17 +338,19 @@
             android:id="@+id/tv_desc"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:duplicateParentState="true"
             android:lineSpacingExtra="3dp"
             android:maxLines="3"
-            android:textColor="?android:attr/textColorSecondary"
+            android:textColor="@color/blbl_card_secondary_text_selector"
             android:textSize="15sp" />
 
         <TextView
             android:id="@+id/tv_desc_more_indicator"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:duplicateParentState="true"
             android:text="..."
-            android:textColor="?android:attr/textColorSecondary"
+            android:textColor="@color/blbl_card_secondary_text_selector"
             android:textSize="15sp"
             android:visibility="gone" />
     </LinearLayout>
@@ -368,11 +376,12 @@
             android:id="@+id/tv_tab"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:duplicateParentState="true"
             android:ellipsize="end"
             android:maxLines="1"
             android:paddingHorizontal="12dp"
             android:paddingVertical="6dp"
-            android:textColor="?attr/colorOnSurface"
+            android:textColor="@color/blbl_card_primary_text_selector"
             android:textSize="14sp" />
     </com.google.android.material.card.MaterialCardView>
 
@@ -432,6 +441,7 @@
         <LinearLayout
             android:layout_width="wrap_content"
             android:layout_height="match_parent"
+            android:duplicateParentState="true"
             android:gravity="center"
             android:orientation="horizontal"
             android:paddingHorizontal="10dp">
@@ -442,14 +452,16 @@
                 android:layout_height="16dp"
                 android:layout_marginEnd="6dp"
                 android:contentDescription="@string/my_episode_order"
+                android:duplicateParentState="true"
                 android:src="@drawable/ic_sort"
-                app:tint="?android:attr/textColorSecondary" />
+                app:tint="@color/blbl_card_secondary_text_selector" />
 
             <TextView
                 android:id="@+id/tv_parts_order"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:textColor="?android:attr/textColorSecondary"
+                android:duplicateParentState="true"
+                android:textColor="@color/blbl_card_secondary_text_selector"
                 android:textSize="13sp" />
         </LinearLayout>
     </com.google.android.material.card.MaterialCardView>

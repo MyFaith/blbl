@@ -423,8 +423,6 @@ internal class VideoCommentsPanelController(
 
         views.sortHot.isSelected = hotSelected
         views.sortNew.isSelected = newSelected
-        views.sortHot.setTextColor(if (hotSelected) selected else unselected)
-        views.sortNew.setTextColor(if (newSelected) selected else unselected)
     }
 
     private fun reloadComments() {

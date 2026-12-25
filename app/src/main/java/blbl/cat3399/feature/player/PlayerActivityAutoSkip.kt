@@ -82,7 +82,6 @@ internal fun PlayerActivity.updateProgressUi() {
                 .coerceIn(0, PlayerActivity.SEEK_MAX)
         if (!uiScrubbing) {
             binding.seekProgress.progress = actualProgress
-            blbl.cat3399.feature.cast.BiliCastServer.sendProgress(duration / 1000L, pos / 1000L)
         }
         val pNow = ((uiPos.toDouble() / duration.toDouble()) * PlayerActivity.SEEK_MAX).toInt().coerceIn(0, PlayerActivity.SEEK_MAX)
         updateHighEnergyProgressFraction(pNow.toFloat() / PlayerActivity.SEEK_MAX.toFloat())
@@ -264,11 +263,11 @@ internal fun PlayerActivity.cancelPendingAutoSkip(reason: String, markIgnored: B
     trace?.log("skipseg:cancel", "reason=$reason ignored=${if (markIgnored) 1 else 0}")
 }
 
-internal fun PlayerActivity.showAutoSkipHint(segment: SkipSegment) {
-    dismissAutoSkipHint()
+internal fun PlayerActivity.showAutoSkipHint(segment: SkipSegment, remainSeconds: Int = 3) {
     val label = autoSkipCategoryLabel(segment.category)
-    val range = "${formatHms(segment.startMs)}→${formatHms(segment.endMs)}"
-    val msg = "将要跳过${label}片段（$range），按返回取消"
+    val sec = remainSeconds.coerceAtLeast(1)
+    val msg = "${sec}秒后将跳过${label}片段，按返回取消"
+    if (autoSkipHintVisible && autoSkipHintText == msg) return
     autoSkipHintVisible = true
     autoSkipHintText = msg
     showSeekHint(msg, hold = true)
@@ -338,10 +337,13 @@ internal fun PlayerActivity.maybeTickAutoSkipSegments(posMs: Long) {
             dismissAutoSkipHint()
             return
         }
-        if (now < pending.dueAtElapsedMs) return
+        if (now < pending.dueAtElapsedMs) {
+            val remainSec = kotlin.math.ceil((pending.dueAtElapsedMs - now) / 1000.0).toInt().coerceAtLeast(1)
+            showAutoSkipHint(pending.segment, remainSeconds = remainSec)
+            return
+        }
 
         val seg = pending.segment
-        if (posMs < seg.startMs) return
         if (posMs >= seg.endMs) {
             autoSkipPending = null
             dismissAutoSkipHint()
@@ -364,9 +366,11 @@ internal fun PlayerActivity.maybeTickAutoSkipSegments(posMs: Long) {
     val windowEndMs = posMs + PlayerActivity.AUTO_SKIP_START_WINDOW_MS
     val candidate = findAutoSkipCandidate(autoSkipSegments, autoSkipHandledSegmentIds, posMs, windowEndMs) ?: return
 
-    autoSkipPending = PendingAutoSkip(token = autoSkipToken, segment = candidate, dueAtElapsedMs = now + PlayerActivity.AUTO_SKIP_DELAY_MS)
+    val delayMs = PlayerActivity.AUTO_SKIP_DELAY_MS
+    autoSkipPending = PendingAutoSkip(token = autoSkipToken, segment = candidate, dueAtElapsedMs = now + delayMs)
     trace?.log("skipseg:pending", "id=${candidate.id} cat=${candidate.category ?: ""} src=${candidate.source}")
-    showAutoSkipHint(candidate)
+    val initialSec = kotlin.math.ceil(delayMs / 1000.0).toInt().coerceAtLeast(1)
+    showAutoSkipHint(candidate, remainSeconds = initialSec)
 }
 
 internal fun PlayerActivity.maybeStartAutoSkipSegments(

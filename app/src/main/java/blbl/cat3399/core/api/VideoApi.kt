@@ -120,6 +120,7 @@ internal object VideoApi {
             val msg = json.optString("message", json.optString("msg", ""))
             throw BiliApiException(apiCode = code, apiMessage = msg)
         }
+        blbl.cat3399.feature.cast.WatchLaterRelayMonitor.markLocallyAdded(bvid = safeBvid, aid = safeAid)
     }
 
     suspend fun toViewDelete(aid: Long) {

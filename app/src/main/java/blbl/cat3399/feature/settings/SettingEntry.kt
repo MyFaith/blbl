@@ -75,7 +75,7 @@ enum class SettingId(
     PlayerCustomShortcuts("player_custom_shortcuts"),
     PlayerDebugEnabled("player_debug_enabled"),
     AppDebugOverlayEnabled("app_debug_overlay_enabled"),
-    DlnaCastEnabled("dlna_cast_enabled"),
+    WatchLaterRelayEnabled("watch_later_relay_enabled"),
     DynamicFollowingRecentUpdateDotEnabled("dynamic_following_recent_update_dot_enabled"),
     PlayerDoubleBackToExit("player_double_back_to_exit"),
     PlayerDownKeyOsdFocusTarget("player_down_key_osd_focus_target"),

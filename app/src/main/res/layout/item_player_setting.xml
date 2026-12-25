@@ -6,16 +6,16 @@
     android:layout_marginBottom="@dimen/player_setting_item_margin_bottom"
     android:clickable="true"
     android:focusable="true"
-    android:stateListAnimator="@animator/blbl_focus_scale"
-    app:cardBackgroundColor="?attr/colorSurface"
+    android:stateListAnimator="@animator/blbl_setting_focus_scale"
+    app:cardBackgroundColor="@color/blbl_card_surface_selector"
     app:cardCornerRadius="@dimen/player_setting_item_corner_radius"
     app:rippleColor="@android:color/transparent"
-    app:strokeColor="?attr/blblFocusStrokeColor"
-    app:strokeWidth="@dimen/player_setting_item_stroke_width">
+    app:strokeWidth="0dp">
 
     <androidx.constraintlayout.widget.ConstraintLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:duplicateParentState="true"
         android:paddingHorizontal="16dp"
         android:paddingVertical="@dimen/player_setting_item_padding">
 
@@ -23,9 +23,10 @@
             android:id="@+id/tv_title"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
+            android:duplicateParentState="true"
             android:ellipsize="end"
             android:maxLines="1"
-            android:textColor="?attr/colorOnSurface"
+            android:textColor="@color/blbl_card_primary_text_selector"
             android:textSize="@dimen/player_setting_item_title_text_size"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toStartOf="@id/tv_subtitle"
@@ -37,10 +38,11 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginStart="@dimen/player_setting_item_subtitle_margin_start"
+            android:duplicateParentState="true"
             android:ellipsize="end"
             android:gravity="end"
             android:maxLines="1"
-            android:textColor="?android:attr/textColorSecondary"
+            android:textColor="@color/blbl_card_secondary_text_selector"
             android:textSize="@dimen/player_setting_item_subtitle_text_size"
             app:layout_constraintBaseline_toBaselineOf="@id/tv_title"
             app:layout_constraintEnd_toEndOf="parent"

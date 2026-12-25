@@ -413,9 +413,14 @@ class SearchRenderer internal constructor(
         }
 
         input.setOnClickListener { enterImeEditMode() }
-        binding.cardSearchBar.setCardBackgroundColor(if (input.hasFocus()) 0x38FFFFFF else 0x16FFFFFF)
+        fun applySearchBarFocusVisual(focused: Boolean) {
+            binding.cardSearchBar.setCardBackgroundColor(if (focused) 0xFFFFFFFF.toInt() else 0x16FFFFFF)
+            input.setTextColor(if (focused) 0xFF111113.toInt() else 0xFFF5F5F7.toInt())
+            input.setHintTextColor(if (focused) 0xFF666670.toInt() else 0xFFA1A1A6.toInt())
+        }
+        applySearchBarFocusVisual(input.hasFocus())
         input.setOnFocusChangeListener { _, hasFocus ->
-            binding.cardSearchBar.setCardBackgroundColor(if (hasFocus) 0x38FFFFFF else 0x16FFFFFF)
+            applySearchBarFocusVisual(hasFocus)
             binding.cardSearchBar.animate()
                 .scaleX(if (hasFocus) 1.015f else 1f)
                 .scaleY(if (hasFocus) 1.015f else 1f)

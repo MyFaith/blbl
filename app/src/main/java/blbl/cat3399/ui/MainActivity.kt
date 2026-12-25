@@ -1157,13 +1157,6 @@ class MainActivity : BaseActivity(), SidebarFocusHost {
 
     private fun syncTopSearchSelectedState(selected: Boolean) {
         binding.btnTopSearch.isSelected = selected
-        val tint =
-            if (selected) {
-                blbl.cat3399.core.ui.ThemeColor.resolve(this, R.attr.blblOnPageBackdrop, R.color.blbl_text)
-            } else {
-                blbl.cat3399.core.ui.ThemeColor.resolve(this, R.attr.blblOnPageBackdropSecondary, R.color.blbl_text_secondary)
-            }
-        binding.ivTopSearch.imageTintList = android.content.res.ColorStateList.valueOf(tint)
     }
 
     private fun focusSidebarSelectedNav(): Boolean {

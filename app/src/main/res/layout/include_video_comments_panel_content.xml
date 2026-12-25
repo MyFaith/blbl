@@ -40,7 +40,7 @@
             android:paddingVertical="@dimen/player_comment_sort_chip_padding_v"
             android:stateListAnimator="@animator/blbl_focus_scale"
             android:text="@string/player_comment_sort_hot"
-            android:textColor="?attr/colorOnSurface"
+            android:textColor="@color/player_list_tab_text"
             android:textSize="@dimen/player_comment_sort_chip_text_size" />
 
         <TextView
@@ -58,7 +58,7 @@
             android:paddingVertical="@dimen/player_comment_sort_chip_padding_v"
             android:stateListAnimator="@animator/blbl_focus_scale"
             android:text="@string/player_comment_sort_new"
-            android:textColor="?attr/colorOnSurface"
+            android:textColor="@color/player_list_tab_text"
             android:textSize="@dimen/player_comment_sort_chip_text_size" />
     </LinearLayout>
 

@@ -481,10 +481,10 @@ class SettingsRenderer(
                         "在屏幕左下角固定显示帧率、耗时、内存与图片缓存",
                     ),
                     SettingEntry(
-                        SettingId.DlnaCastEnabled,
-                        "手机投屏接收",
-                        if (prefs.dlnaCastEnabled) "开" else "关",
-                        "开启后可在手机 B 站投屏列表选择「blbl 小电视」，支持高清与弹幕播放",
+                        SettingId.WatchLaterRelayEnabled,
+                        "稍后再看接力播放",
+                        if (prefs.watchLaterRelayEnabled) "开" else "关",
+                        "检测到手机新增「稍后再看」时弹窗提醒立即播放，退出播放后自动移除该条",
                     ),
                 )
 
