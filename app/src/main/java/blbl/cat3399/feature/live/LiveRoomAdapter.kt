@@ -17,7 +17,6 @@ class LiveRoomAdapter(
     private val onClick: (position: Int, room: LiveRoomCard) -> Unit,
 ) : RecyclerView.Adapter<LiveRoomAdapter.Vh>() {
     private val items = ArrayList<LiveRoomCard>()
-    private val rippleController = CardMotionEffects.DiagonalRippleController()
 
     init {
         setHasStableIds(true)
@@ -31,14 +30,12 @@ class LiveRoomAdapter(
     fun submit(list: List<LiveRoomCard>) {
         items.clear()
         items.addAll(list)
-        rippleController.onSubmit()
         notifyDataSetChanged()
     }
 
     fun append(list: List<LiveRoomCard>) {
         if (list.isEmpty()) return
         val start = items.size
-        rippleController.onAppend(start)
         items.addAll(list)
         notifyItemRangeInserted(start, list.size)
     }
@@ -57,29 +54,12 @@ class LiveRoomAdapter(
 
     override fun onBindViewHolder(holder: Vh, position: Int) = holder.bind(items[position], onClick)
 
-    override fun onAttachedToRecyclerView(recyclerView: RecyclerView) {
-        super.onAttachedToRecyclerView(recyclerView)
-        rippleController.attach(recyclerView)
-    }
-
-    override fun onDetachedFromRecyclerView(recyclerView: RecyclerView) {
-        rippleController.detach(recyclerView)
-        super.onDetachedFromRecyclerView(recyclerView)
-    }
-
-    override fun onViewAttachedToWindow(holder: Vh) {
-        super.onViewAttachedToWindow(holder)
-        rippleController.onViewAttached(holder)
-    }
-
     override fun onViewDetachedFromWindow(holder: Vh) {
-        rippleController.reset(holder.itemView)
         holder.resetCoverMotion()
         super.onViewDetachedFromWindow(holder)
     }
 
     override fun onViewRecycled(holder: Vh) {
-        rippleController.reset(holder.itemView)
         holder.resetCoverMotion()
         super.onViewRecycled(holder)
     }

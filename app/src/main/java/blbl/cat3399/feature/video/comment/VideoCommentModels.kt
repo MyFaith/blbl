@@ -61,6 +61,11 @@ internal fun parseVideoCommentReplyItem(
             emptyList()
         }
     val isUp = upMid > 0L && mid == upMid
+    val location =
+        obj.optJSONObject("reply_control")
+            ?.optString("location", "")
+            ?.trim()
+            ?.takeIf { it.isNotBlank() }
 
     return VideoCommentItem(
         key = rpid.toString(),
@@ -83,6 +88,7 @@ internal fun parseVideoCommentReplyItem(
         contextTag = contextTag,
         canOpenThread = canOpenThread,
         isUp = isUp,
+        location = location,
     )
 }
 
@@ -136,6 +142,7 @@ internal data class VideoCommentItem(
     val canOpenThread: Boolean = false,
     val isThreadRoot: Boolean = false,
     val isUp: Boolean = false,
+    val location: String? = null,
 )
 
 private fun parseVideoCommentReplyPreviewList(arr: JSONArray, limit: Int = 2): List<VideoCommentReplyPreview> {

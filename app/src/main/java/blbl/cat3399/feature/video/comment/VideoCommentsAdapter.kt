@@ -137,7 +137,9 @@ internal class VideoCommentsAdapter(
                 isSeniorMember = item.isSeniorMember,
             )
             binding.tvUpBadge.visibility = if (item.isUp) View.VISIBLE else View.GONE
-            binding.tvTime.text = Format.pubDateText(item.ctimeSec)
+            val timeText = Format.pubDateText(item.ctimeSec)
+            val loc = item.location?.trim()?.takeIf { it.isNotBlank() }
+            binding.tvTime.text = if (loc != null) "$timeText · $loc" else timeText
             val hasLikes = item.likeCount > 0L
             binding.ivLike.visibility = if (hasLikes) View.VISIBLE else View.GONE
             binding.tvLike.text = if (hasLikes) Format.count(item.likeCount) else ""

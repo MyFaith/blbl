@@ -11,105 +11,20 @@ import android.graphics.Shader
 import android.graphics.drawable.Drawable
 import android.view.View
 import androidx.core.view.animation.PathInterpolatorCompat
-import androidx.recyclerview.widget.GridLayoutManager
-import androidx.recyclerview.widget.RecyclerView
 import blbl.cat3399.R
 
 /**
- * 全应用统一的卡片动效组件：
- * 1. 对角线涟漪弹出（按二维坐标 row + col 从左上斜扫向右下，原地轻弹不改 Y 坐标，绝不破坏顶部间距）
- * 2. 焦点封面微推镜 + 慢速玻璃掠光（基于 ViewOverlay，兼容 Android 5+，零额外 View 层级）
+ * 全应用统一的卡片聚焦封面动效：
+ * 焦点封面微推镜 + 慢速玻璃掠光（基于 ViewOverlay，兼容 Android 5+，零额外 View 层级）。
  */
 object CardMotionEffects {
-    private val rippleInterpolator = PathInterpolatorCompat.create(0.33f, 0.82f, 0.38f, 1f)
     private val coverZoomInterpolator = PathInterpolatorCompat.create(0.33f, 0.82f, 0.38f, 1f)
     private val sheenInterpolator = PathInterpolatorCompat.create(0.35f, 0.15f, 0.35f, 0.95f)
-
-    private const val RIPPLE_START_SCALE = 0.90f
-    private const val RIPPLE_DURATION_MS = 680L
-    private const val RIPPLE_STEP_DELAY_MS = 85L
-    private const val RIPPLE_MAX_DIAG_STEPS = 7
 
     private const val COVER_FOCUS_SCALE = 1.07f
     private const val COVER_ZOOM_IN_MS = 640L
     private const val COVER_ZOOM_OUT_MS = 320L
     private const val SHEEN_DURATION_MS = 2200L
-
-    class DiagonalRippleController {
-        private var attachedRecyclerView: RecyclerView? = null
-        private var batchStartPosition: Int = -1
-        private var animatedUpToPosition: Int = -1
-
-        fun attach(recyclerView: RecyclerView) {
-            attachedRecyclerView = recyclerView
-        }
-
-        fun detach(recyclerView: RecyclerView) {
-            if (attachedRecyclerView === recyclerView) attachedRecyclerView = null
-        }
-
-        fun onSubmit() {
-            batchStartPosition = 0
-            animatedUpToPosition = -1
-        }
-
-        fun onAppend(startPosition: Int) {
-            batchStartPosition = startPosition
-        }
-
-        fun onRemove(index: Int) {
-            if (animatedUpToPosition >= index) {
-                animatedUpToPosition = (animatedUpToPosition - 1).coerceAtLeast(-1)
-            }
-            if (batchStartPosition > index) {
-                batchStartPosition--
-            }
-        }
-
-        fun onViewAttached(holder: RecyclerView.ViewHolder) {
-            val pos = holder.bindingAdapterPosition
-            if (pos == RecyclerView.NO_POSITION) return
-            val view = holder.itemView
-            if (batchStartPosition < 0 || pos < batchStartPosition || pos <= animatedUpToPosition) {
-                reset(view)
-                return
-            }
-            animatedUpToPosition = pos
-            if (view.isFocused) {
-                reset(view)
-                return
-            }
-            val spanCount =
-                (attachedRecyclerView?.layoutManager as? GridLayoutManager)
-                    ?.spanCount
-                    ?.coerceAtLeast(1)
-                    ?: 4
-            val rel = (pos - batchStartPosition).coerceAtLeast(0)
-            val row = rel / spanCount
-            val col = rel % spanCount
-            val diagStep = (row + col).coerceAtMost(RIPPLE_MAX_DIAG_STEPS)
-            val delayMs = diagStep * RIPPLE_STEP_DELAY_MS
-
-            view.animate().cancel()
-            view.scaleX = RIPPLE_START_SCALE
-            view.scaleY = RIPPLE_START_SCALE
-            view.animate()
-                .scaleX(1f)
-                .scaleY(1f)
-                .setStartDelay(delayMs)
-                .setDuration(RIPPLE_DURATION_MS)
-                .setInterpolator(rippleInterpolator)
-                .start()
-        }
-
-        fun reset(view: View) {
-            view.animate().cancel()
-            if (!view.isFocused) {
-                if (view.scaleX != 1f) view.scaleX = 1f
-                if (view.scaleY != 1f) view.scaleY = 1f
-            }
-        }
-    }
 
     /**
      * 焦点封面微推镜 + 慢速玻璃掠光（聚焦时平滑推镜并掠过一道慢速玻璃高光，失焦时平滑复原）。

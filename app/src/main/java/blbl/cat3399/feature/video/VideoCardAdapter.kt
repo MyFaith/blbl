@@ -33,7 +33,6 @@ class VideoCardAdapter(
     private val items = ArrayList<VideoCard>()
     private var expandedCardStableKey: String? = null
     private var selectedActionIndex: Int = 0
-    private val rippleController = CardMotionEffects.DiagonalRippleController()
 
     private data class WatchProgressUi(
         val labelLeft: String,
@@ -58,7 +57,6 @@ class VideoCardAdapter(
     fun submit(list: List<VideoCard>) {
         items.clear()
         items.addAll(list)
-        rippleController.onSubmit()
         if (expandedCardStableKey != null && items.none { stableKeyFor(it) == expandedCardStableKey }) {
             expandedCardStableKey = null
             selectedActionIndex = 0
@@ -69,7 +67,6 @@ class VideoCardAdapter(
     fun append(list: List<VideoCard>) {
         if (list.isEmpty()) return
         val start = items.size
-        rippleController.onAppend(start)
         items.addAll(list)
         notifyItemRangeInserted(start, list.size)
     }
@@ -81,7 +78,6 @@ class VideoCardAdapter(
         if (index < 0) return -1
         val removedKey = stableKeyFor(items[index])
         items.removeAt(index)
-        rippleController.onRemove(index)
         if (expandedCardStableKey == removedKey) {
             expandedCardStableKey = null
             selectedActionIndex = 0
@@ -130,29 +126,12 @@ class VideoCardAdapter(
         )
     }
 
-    override fun onAttachedToRecyclerView(recyclerView: RecyclerView) {
-        super.onAttachedToRecyclerView(recyclerView)
-        rippleController.attach(recyclerView)
-    }
-
-    override fun onDetachedFromRecyclerView(recyclerView: RecyclerView) {
-        rippleController.detach(recyclerView)
-        super.onDetachedFromRecyclerView(recyclerView)
-    }
-
-    override fun onViewAttachedToWindow(holder: Vh) {
-        super.onViewAttachedToWindow(holder)
-        rippleController.onViewAttached(holder)
-    }
-
     override fun onViewDetachedFromWindow(holder: Vh) {
-        rippleController.reset(holder.itemView)
         holder.resetCoverMotion()
         super.onViewDetachedFromWindow(holder)
     }
 
     override fun onViewRecycled(holder: Vh) {
-        rippleController.reset(holder.itemView)
         holder.resetCoverMotion()
         super.onViewRecycled(holder)
     }

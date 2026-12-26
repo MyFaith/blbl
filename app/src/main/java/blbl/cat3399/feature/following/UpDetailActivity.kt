@@ -286,6 +286,8 @@ class UpDetailActivity : BaseActivity() {
         binding.tvFansCount.text = "-"
         binding.tvLikesCount.text = "-"
         binding.tvPlayCount.text = "-"
+        binding.tvIpLocation.text = ""
+        binding.tvIpLocation.isVisible = false
         val avatar = intent.getStringExtra(EXTRA_AVATAR)
         blbl.cat3399.core.image.ImageLoader.loadInto(binding.ivAvatar, blbl.cat3399.core.image.ImageUrl.avatar(avatar))
     }
@@ -593,6 +595,8 @@ class UpDetailActivity : BaseActivity() {
         binding.tvFansCount.text = "-"
         binding.tvLikesCount.text = "-"
         binding.tvPlayCount.text = "-"
+        binding.tvIpLocation.text = ""
+        binding.tvIpLocation.isVisible = false
         lifecycleScope.launch {
             val info =
                 try {
@@ -612,8 +616,28 @@ class UpDetailActivity : BaseActivity() {
                 blbl.cat3399.core.image.ImageLoader.loadInto(binding.ivAvatar, blbl.cat3399.core.image.ImageUrl.avatar(info.faceUrl))
                 isFollowed = info.isFollowed
                 updateFollowUi()
+                val accIp = info.ipLocation?.trim()?.takeIf { it.isNotBlank() }
+                if (accIp != null) {
+                    binding.tvIpLocation.text = if (accIp.startsWith("IP")) accIp else "IP属地：$accIp"
+                    binding.tvIpLocation.isVisible = true
+                }
             } else if (!loadedInitialInfo) {
                 binding.tvName.text = binding.tvName.text.takeIf { it.isNotBlank() } ?: "加载失败"
+            }
+
+            if (!binding.tvIpLocation.isVisible) {
+                val ipLoc =
+                    try {
+                        BiliApi.spaceIpLocation(mid)
+                    } catch (t: Throwable) {
+                        if (t is CancellationException) throw t
+                        AppLog.w("UpDetail", "spaceIpLocation failed mid=$mid", t)
+                        null
+                    }
+                if (token == headerRequestToken && !ipLoc.isNullOrBlank()) {
+                    binding.tvIpLocation.text = ipLoc
+                    binding.tvIpLocation.isVisible = true
+                }
             }
 
             val relation =

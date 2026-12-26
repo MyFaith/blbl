@@ -211,6 +211,7 @@ object BiliApi {
         val faceUrl: String?,
         val sign: String?,
         val isFollowed: Boolean,
+        val ipLocation: String? = null,
     )
 
     data class HasMorePage<T>(
@@ -2007,13 +2008,55 @@ object BiliApi {
             throw BiliApiException(apiCode = code, apiMessage = msg)
         }
         val data = json.optJSONObject("data") ?: JSONObject()
+        val ipLoc = data.optString("ip_location", "").trim().takeIf { it.isNotBlank() }
         return SpaceAccInfo(
             mid = data.optLong("mid").takeIf { it > 0 } ?: mid,
             name = data.optString("name", ""),
             faceUrl = data.optString("face").trim().takeIf { it.isNotBlank() },
             sign = data.optString("sign").trim().takeIf { it.isNotBlank() },
             isFollowed = data.optBoolean("is_followed", false),
+            ipLocation = ipLoc,
         )
+    }
+
+    suspend fun spaceIpLocation(mid: Long): String? {
+        if (mid <= 0L) return null
+        val accessKey = BiliClient.prefs.appAuthSession?.accessKey?.trim().orEmpty()
+        val rawParams =
+            buildMap {
+                put("vmid", mid.toString())
+                put("mobi_app", "android_hd")
+                put("build", "2020100")
+                if (accessKey.isNotBlank()) put("access_key", accessKey)
+            }
+        val params = blbl.cat3399.core.net.AppSigner.signQuery(rawParams)
+        val url = BiliClient.withQuery("https://app.bilibili.com/x/v2/space", params)
+        val headers =
+            mapOf(
+                "User-Agent" to "Mozilla/5.0 BiliDroid/2.2.0 (bbcallen@gmail.com) os/android model/2505DRP06G mobi_app/android_hd build/2020100 channel/yingyongbao innerVer/2020100 osVer/15 network/2",
+                "Referer" to "https://app.bilibili.com",
+                "X-Blbl-Skip-Origin" to "1",
+            )
+        val json = BiliClient.getJson(url = url, headers = headers, noCookies = true)
+        if (json.optInt("code", -1) != 0) return null
+        val card = json.optJSONObject("data")?.optJSONObject("card") ?: return null
+        val spaceTags = card.optJSONArray("space_tag")
+        if (spaceTags != null) {
+            for (i in 0 until spaceTags.length()) {
+                val tag = spaceTags.optJSONObject(i) ?: continue
+                val type = tag.optString("type", "").trim()
+                val title = tag.optString("title", "").trim()
+                if (title.isBlank()) continue
+                if (type.equals("location", ignoreCase = true) || title.contains("IP属地") || title.contains("IP")) {
+                    return if (title.startsWith("IP")) title else "IP属地：$title"
+                }
+            }
+        }
+        val fallback = card.optString("ip_location", "").trim()
+        if (fallback.isNotBlank()) {
+            return if (fallback.startsWith("IP")) fallback else "IP属地：$fallback"
+        }
+        return null
     }
 
     suspend fun modifyRelation(

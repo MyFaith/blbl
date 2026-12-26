@@ -15,7 +15,6 @@ class LiveAreaAdapter(
     private val onClick: (position: Int, area: LiveAreaParent.Child) -> Unit,
 ) : RecyclerView.Adapter<LiveAreaAdapter.Vh>() {
     private val items = ArrayList<LiveAreaParent.Child>()
-    private val rippleController = CardMotionEffects.DiagonalRippleController()
 
     init {
         setHasStableIds(true)
@@ -29,7 +28,6 @@ class LiveAreaAdapter(
     fun submit(list: List<LiveAreaParent.Child>) {
         items.clear()
         items.addAll(list)
-        rippleController.onSubmit()
         notifyDataSetChanged()
     }
 
@@ -47,29 +45,12 @@ class LiveAreaAdapter(
 
     override fun onBindViewHolder(holder: Vh, position: Int) = holder.bind(items[position], onClick)
 
-    override fun onAttachedToRecyclerView(recyclerView: RecyclerView) {
-        super.onAttachedToRecyclerView(recyclerView)
-        rippleController.attach(recyclerView)
-    }
-
-    override fun onDetachedFromRecyclerView(recyclerView: RecyclerView) {
-        rippleController.detach(recyclerView)
-        super.onDetachedFromRecyclerView(recyclerView)
-    }
-
-    override fun onViewAttachedToWindow(holder: Vh) {
-        super.onViewAttachedToWindow(holder)
-        rippleController.onViewAttached(holder)
-    }
-
     override fun onViewDetachedFromWindow(holder: Vh) {
-        rippleController.reset(holder.itemView)
         holder.resetCoverMotion()
         super.onViewDetachedFromWindow(holder)
     }
 
     override fun onViewRecycled(holder: Vh) {
-        rippleController.reset(holder.itemView)
         holder.resetCoverMotion()
         super.onViewRecycled(holder)
     }

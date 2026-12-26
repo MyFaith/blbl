@@ -15,7 +15,6 @@ class FavFolderAdapter(
     private val onClick: (position: Int, folder: FavFolder) -> Unit,
 ) : RecyclerView.Adapter<FavFolderAdapter.Vh>() {
     private val items = ArrayList<FavFolder>()
-    private val rippleController = CardMotionEffects.DiagonalRippleController()
 
     init {
         setHasStableIds(true)
@@ -29,7 +28,6 @@ class FavFolderAdapter(
     fun submit(list: List<FavFolder>) {
         items.clear()
         items.addAll(list)
-        rippleController.onSubmit()
         notifyDataSetChanged()
     }
 
@@ -47,29 +45,12 @@ class FavFolderAdapter(
 
     override fun onBindViewHolder(holder: Vh, position: Int) = holder.bind(items[position], onClick)
 
-    override fun onAttachedToRecyclerView(recyclerView: RecyclerView) {
-        super.onAttachedToRecyclerView(recyclerView)
-        rippleController.attach(recyclerView)
-    }
-
-    override fun onDetachedFromRecyclerView(recyclerView: RecyclerView) {
-        rippleController.detach(recyclerView)
-        super.onDetachedFromRecyclerView(recyclerView)
-    }
-
-    override fun onViewAttachedToWindow(holder: Vh) {
-        super.onViewAttachedToWindow(holder)
-        rippleController.onViewAttached(holder)
-    }
-
     override fun onViewDetachedFromWindow(holder: Vh) {
-        rippleController.reset(holder.itemView)
         holder.resetCoverMotion()
         super.onViewDetachedFromWindow(holder)
     }
 
     override fun onViewRecycled(holder: Vh) {
-        rippleController.reset(holder.itemView)
         holder.resetCoverMotion()
         super.onViewRecycled(holder)
     }
